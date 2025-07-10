@@ -3,10 +3,10 @@ import { pool } from "../libs/database.js";
 const roleMiddleware = (allowedRoles = []) => {
 	return async (req, res, next) => {
 		try {
-			const userId = req.body.user?.userId;
+			const userId = req.user?.userId || req.body.user?.userId || null;
 
 			if (!userId) {
-				return res.status(401).json({ status: "auth_failed", message: "No user information found." });
+				return res.status(401).json({ status: "auth_failed", message: `No user information found. ${req.user}` });
 			}
 
 			// Query the user's role
