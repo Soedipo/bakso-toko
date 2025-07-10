@@ -11,12 +11,10 @@ const roleMiddleware = (allowedRoles = []) => {
 
 			// Query the user's role
 			const result = await pool.query(
-				`
-          SELECT r.name
-          FROM userss u
-          LEFT JOIN roless r ON u.role_id = r.id
-          WHERE u.id = $1
-        `,
+				`SELECT r.name FROM userss u 
+                LEFT JOIN roless r 
+                ON u.role_id = r.id 
+                WHERE u.id = $1`,
 				[userId]
 			);
 
