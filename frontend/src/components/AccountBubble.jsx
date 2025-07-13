@@ -1,0 +1,68 @@
+import React, { useState, useRef, useEffect } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faUserCircle, faSignOutAlt } from "@fortawesome/free-solid-svg-icons";
+
+import { useNavigate } from "react-router-dom";
+import clsx from "clsx";
+import useStore from "../hooks/store/useStore";
+
+export const AccountBubble = () => {
+	const { user, signOut } = useStore();
+	const [open, setOpen] = useState(false);
+	const navigate = useNavigate();
+	const dropdownRef = useRef(null);
+
+	const onLogout = () => {
+		signOut();
+		localStorage.removeItem("user");
+		navigate("/login");
+	};
+
+	// Close dropdown when clicking outside
+	useEffect(() => {
+		const handleClickOutside = (e) => {
+			if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+				setOpen(false);
+			}
+		};
+		document.addEventListener("mousedown", handleClickOutside);
+		return () => {
+			document.removeEventListener("mousedown", handleClickOutside);
+		};
+	}, []);
+
+	if (!user) return null;
+
+	return (
+		<div className="absolute right-0 top-0 inline-block text-left" ref={dropdownRef}>
+			<button
+				onClick={() => setOpen(!open)}
+				className="flex items-center gap-2 p-3 hover:bg-zinc-700 rounded transition-colors duration-150"
+			>
+				<FontAwesomeIcon icon={faUserCircle} className="text-2xl text-white" />
+				<span className="font-medium text-xl text-white">{user.username}</span>
+			</button>
+
+			{open && (
+				<div
+					className={clsx(
+						"absolute right-0 mt-2 w-56 origin-top-right rounded bg-white shadow-lg ring-1 ring-black ring-opacity-5",
+						"z-50"
+					)}
+				>
+					<div className="px-4 py-3">
+						<p className="text-sm font-medium">{user.username}</p>
+						{user.role && <p className="text-xs text-zinc-500 capitalize">{user.role}</p>}
+					</div>
+					<button
+						onClick={onLogout}
+						className="flex items-center gap-2 w-full px-4 py-2 text-left text-sm hover:bg-zinc-100 text-red-400"
+					>
+						<FontAwesomeIcon icon={faSignOutAlt} className="text-red-400"/>
+						Log out
+					</button>
+				</div>
+			)}
+		</div>
+	);
+};
