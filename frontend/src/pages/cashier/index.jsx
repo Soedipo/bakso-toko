@@ -4,6 +4,8 @@ import { FilterButtons } from "../../components/FilterButtons";
 import { SearchBar } from "../../components/SearchBar";
 import { Cart } from "../../components/Cart";
 import { SideNav } from "../../components/SideNav";
+import { faSignOutAlt } from "@fortawesome/free-solid-svg-icons";
+import { AccountBubble } from "../../components/AccountBubble";
 
 const dummyItems = [
 	{
@@ -108,12 +110,11 @@ const Cashier = () => {
 
 	return (
 		<>
-			{/* <SideNav /> */}
-			<div className="flex flex-col w-screen h-screen p-4 bg-gray-600 relative">
+			<AccountBubble />
+			<div className="flex flex-col w-screen h-screen p-4 bg-gray-600">
 				<div className="h-[5%]">
 					<h1 className="text-xl font-bold mb-4 justify-center text-center">Kasir</h1>
 				</div>
-				{/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative"> */}
 				<div className="flex w-full h-[90%] justify-center gap-2">
 					<div className="flex flex-col w-1/2 bg-gray-200 p-4 rounded shadow">
 						<h2 className="text-xl font-semibold">Items</h2>

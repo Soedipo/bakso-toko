@@ -13,7 +13,7 @@ export const Cart = ({ cartItems, onAddQty, onRemoveQty, onSetQty, onCheckout })
 				<h2 className="text-xl font-semibold mb-2">Cart</h2>
 			</div>
 			{cartItems.length === 0 ? (
-				<div className="flex h-[75%] justify-center items-center text-center">
+				<div className="flex h-[80%] justify-center items-center text-center">
 					<div className="text-gray-500 text-lg">No items in cart.</div>
 				</div>
 			) : (

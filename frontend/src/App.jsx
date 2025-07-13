@@ -62,11 +62,11 @@ function App() {
 					path: "/product",
 					element: <Product />,
 				},
+				{
+					path: "/register",
+					element: <Register />,
+				},
 			],
-		},
-		{
-			path: "/register",
-			element: <Register />,
 		},
 	]);
 
