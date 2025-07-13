@@ -1,4 +1,5 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { LinkToButton } from "./LinkToButton";
 import useStore from "../hooks/store/useStore";
 
 export const SideNav = () => {
@@ -14,22 +15,16 @@ export const SideNav = () => {
 		<div className="side-nav fixed left-0 top-0 bg-zinc-800 text-white w-64 h-screen p-4">
 			<h2 className="text-xl font-bold mb-4">Administrator Page</h2>
 			<ul className="flex flex-col gap-2">
-				{/* <li className="hover:bg-zinc-700 p-2 rounded">
-          <a href="#reports">Reports/Dashboard</a>
-        </li> */}
-				<Link to="/account" className="hover:bg-zinc-700 p-2 rounded">
-					Account
-				</Link>
-				<Link to="/product" className="hover:bg-zinc-700 p-2 rounded">
-					Product
-				</Link>
-				<Link to="/register" className="hover:bg-zinc-700 p-2 rounded">
-					Register Account
-				</Link>
+				<LinkToButton link="/dashboard" title="Dashboard" variant="navbar" allowedRoles={["admin"]} />
+				<LinkToButton link="/product" title="Product" variant="navbar" allowedRoles={["admin"]} />
+				<LinkToButton link="/register" title="Register Account" variant="navbar" allowedRoles={["admin"]} />
+
 				<button onClick={onLogout}>
-					<Link to="/login" className="hover:bg-red-600 active:bg-red-700 bg-red-700 p-2 rounded">
-						Sign-out
-					</Link>
+					<LinkToButton
+						link="/login"
+						title="Logout"
+						className="hover:bg-red-600 active:bg-red-700 bg-red-700 p-2 rounded"
+					/>
 				</button>
 			</ul>
 		</div>
