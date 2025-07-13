@@ -65,6 +65,7 @@ CREATE TABLE productss (
     stock_quantity INTEGER NOT NULL DEFAULT 0,
     category_id INTEGER REFERENCES productss_categoriess(id) ON DELETE SET NULL,
     created_by INTEGER REFERENCES userss(id) ON DELETE SET NULL,
+    image VARCHAR(255), -- <<== image filename
     createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
