@@ -25,6 +25,8 @@ export const LinkToButton = ({
 		"p-2 rounded",
 		variant === "navbar" &&
 			clsx("hover:bg-zinc-700 transition-colors duration-150", isActive && "bg-zinc-700 text-white"),
+		variant === "cashier" &&
+			clsx("hover:bg-yellow-500 bg-yellow-600 transition-colors duration-150"),
 		variant === "custom" && "hover:underline",
 		className
 	);

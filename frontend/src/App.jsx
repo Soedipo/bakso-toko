@@ -40,12 +40,12 @@ function App() {
 			element: <Login />,
 		},
 		{
-			path: "/cashier",
-			element: <Cashier />,
-		},
-		{
 			element: <RootAdmin />,
 			children: [
+				{
+					path: "/cashier",
+					element: <Cashier />,
+				},
 				{
 					path: "/",
 					element: <Navigate to="/dashboard" />,

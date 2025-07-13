@@ -7,6 +7,7 @@ import api from "../../libs/apiCall";
 import { toast } from "sonner";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { LoadingSpinner } from "../../components/LoadingSpinner";
 
 const Register = () => {
 	const [loading, setLoading] = useState();
@@ -83,7 +84,7 @@ const Register = () => {
 							{errors.role && <p className="text-red-500 text-sm">{errors.role.message}</p>}
 						</div>
 						<button type="submit" className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded mt-2">
-							{loading && <FontAwesomeIcon icon={faSpinner} spin className="text-white" />}
+							<LoadingSpinner loading={loading} />
 							Register
 						</button>
 					</form>

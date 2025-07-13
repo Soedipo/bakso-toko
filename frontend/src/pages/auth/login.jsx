@@ -10,6 +10,7 @@ import { tr } from "zod/v4/locales";
 import api from "../../libs/apiCall";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { LoadingSpinner } from "../../components/LoadingSpinner";
 
 const Login = () => {
 	const { user, setCredentials } = useStore((state) => state);
@@ -80,7 +81,7 @@ const Login = () => {
 							type="submit"
 							className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded mt-2 flex items-center justify-center gap-2"
 						>
-							{loading && <FontAwesomeIcon icon={faSpinner} spin className="text-white" />}
+							<LoadingSpinner loading={loading} />
 							Log in
 						</button>
 					</form>

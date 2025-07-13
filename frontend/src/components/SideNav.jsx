@@ -21,6 +21,7 @@ export const SideNav = () => {
 					<LinkToButton link="/dashboard" title="Dashboard" variant="navbar" allowedRoles={["admin"]} />
 					<LinkToButton link="/product" title="Product" variant="navbar" allowedRoles={["admin"]} />
 					<LinkToButton link="/register" title="Register Account" variant="navbar" allowedRoles={["admin"]} />
+					<LinkToButton link="/cashier" title="Go To Cashier" variant="cashier" allowedRoles={["admin", "cashier"]} />
 				</ul>
 			</div>
 		</>

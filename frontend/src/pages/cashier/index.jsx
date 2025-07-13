@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { ItemList } from "../../components/ItemList";
 import { FilterButtons } from "../../components/FilterButtons";
 import { SearchBar } from "../../components/SearchBar";
@@ -6,6 +6,10 @@ import { Cart } from "../../components/Cart";
 import { SideNav } from "../../components/SideNav";
 import { faSignOutAlt } from "@fortawesome/free-solid-svg-icons";
 import { AccountBubble } from "../../components/AccountBubble";
+import { toast } from "sonner";
+import api from "../../libs/apiCall";
+import useStore from "../../hooks/store/useStore";
+import { LoadingSpinner } from "../../components/LoadingSpinner";
 
 const dummyItems = [
 	{
@@ -52,32 +56,35 @@ const dummyItems = [
 	},
 ];
 
-const categories = [
-	"All",
-	"Food",
-	"Drink",
-	"Drink",
-	"Drink",
-	"Drink",
-	"Drink",
-	"Drink",
-	"Drink",
-	"Drink",
-	"Drink",
-	"Drink",
-	"Drink",
-	"Drink",
-];
-
 const Cashier = () => {
+	const { user } = useStore();
+	const [loadingFilter, setLoadingFilter] = useState(false);
+	const [loadingItem, setLoadingItem] = useState(false);
+
+	const [categories, setCategories] = useState([]);
 	const [cartItems, setCartItems] = useState([]);
 	const [selectedCategory, setSelectedCategory] = useState("All");
 	const [searchTerm, setSearchTerm] = useState("");
 	const [showCheckout, setShowCheckout] = useState(false);
 
+	const fetchCategories = async () => {
+		try {
+			setLoadingFilter(true);
+			console.log(api.defaults.headers.common);
+			const { data: res } = await api.get("/product/category");
+
+			setCategories([{ name: "All" }, ...(res.data || [])]);
+		} catch (error) {
+			setLoadingFilter(false);
+			toast.error(error?.response?.data?.message || error.message);
+		} finally {
+			setLoadingFilter(false);
+		}
+	};
+
 	const filteredItems = useMemo(() => {
 		return dummyItems
-			.filter((item) => (selectedCategory === "All" ? true : item.category === selectedCategory))
+			.filter((item) => (selectedCategory === "All" ? true : item.category_name === selectedCategory))
 			.filter((item) => item.name.toLowerCase().includes(searchTerm.toLowerCase()))
 			.sort((a, b) => a.name.localeCompare(b.name));
 	}, [selectedCategory, searchTerm]);
@@ -108,6 +115,10 @@ const Cashier = () => {
 
 	const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
+	useEffect(() => {
+		fetchCategories();
+	}, []);
+
 	return (
 		<>
 			<AccountBubble />
@@ -118,16 +129,24 @@ const Cashier = () => {
 				<div className="flex w-full h-[90%] justify-center gap-2">
 					<div className="flex flex-col w-1/2 bg-gray-200 p-4 rounded shadow">
 						<h2 className="text-xl font-semibold">Items</h2>
+
 						<FilterButtons
-							categories={categories}
+							categories={categories.map((cat) => cat.name)}
 							selected={selectedCategory}
 							onSelect={setSelectedCategory}
-							// className="h-1/4"
+							isLoading={loadingFilter}
 						/>
 						<SearchBar value={searchTerm} onChange={setSearchTerm} />
-						<div className="overflow-y-scroll">
-							<ItemList items={filteredItems} onAdd={addToCart} className="" />
-						</div>
+						{loadingItem ? (
+							<div className="flex justify-center items-center align-middle">
+								<LoadingSpinner loading={loadingItem} className="text-gray-700 text-xl" />
+								<span className="ml-2">Fetching item...</span>
+							</div>
+						) : (
+							<div className="overflow-y-scroll">
+								<ItemList items={filteredItems} onAdd={addToCart} className="" />
+							</div>
+						)}
 					</div>
 					<Cart
 						cartItems={cartItems}
