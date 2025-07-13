@@ -10,6 +10,7 @@ import transactionRoutes from "./transactionRoutes.js";
 import productRoutes from "./productRoutes.js";
 import paymentMethodRoutes from "./paymentMethodRoutes.js";
 import paymentRoutes from "./paymentRoutes.js";
+import imageRoutes from "./imageRoutes.js";
 
 const router = express.Router();
 
@@ -23,5 +24,6 @@ router.use("/transaction", transactionRoutes);
 router.use("/product", productRoutes);
 router.use("/payment-method", paymentMethodRoutes);
 router.use("/payment", paymentRoutes);
+router.use("/images", imageRoutes);
 
 export default router;

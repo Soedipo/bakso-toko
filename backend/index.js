@@ -8,20 +8,21 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 8000;
 
-app.use(cors('/{*any}'));
+app.use(cors("/{*any}"));
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api-v1", routes);
 
-app.use('/{*any}', (req, res) => {
+app.use("/{*any}", (req, res) => {
 	res.status(404).json({
 		status: "404 not found",
 		message: "Route not found",
 	});
 });
 
+app.use("/images", express.static("images"));
 
 app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+	console.log(`Server is running on port ${PORT}`);
 });
