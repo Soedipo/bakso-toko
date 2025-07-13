@@ -196,9 +196,18 @@ export const loginUser = async (req, res) => {
 			});
 		}
 
-		// Fetch user by username
+		// Fetch user by username and join roless to get role name
 		const userResult = await pool.query({
-			text: `SELECT id, username, email, password FROM userss WHERE username = $1`,
+			text: `
+				SELECT 
+				u.uuid,
+				u.username,
+				u.email,
+				u.password,
+				r.name AS role
+				FROM userss u
+				LEFT JOIN roless r ON u.role_id = r.id
+				WHERE u.username = $1`,
 			values: [username],
 		});
 
@@ -209,10 +218,15 @@ export const loginUser = async (req, res) => {
 			});
 		}
 
-		const user = userResult.rows[0];
+		const user = {
+			id: userResult.rows[0].uuid,
+			username: userResult.rows[0].username,
+			email: userResult.rows[0].email,
+			role: userResult.rows[0].role,
+		};
 
 		// Compare password
-		const isMatch = await comparePassword(password, user.password);
+		const isMatch = await comparePassword(password, userResult.rows[0].password);
 
 		if (!isMatch) {
 			return res.status(401).json({
@@ -222,21 +236,13 @@ export const loginUser = async (req, res) => {
 		}
 
 		// Generate JWT token
-		const token = generateToken({
-			id: user.id,
-			username: user.username,
-			email: user.email,
-		});
+		const token = generateToken(user);
 
 		// Respond with user info and token
 		return res.status(200).json({
 			status: "success",
 			message: "Login successful.",
-			user: {
-				id: user.id,
-				username: user.username,
-				email: user.email,
-			},
+			user: user,
 			token,
 		});
 	} catch (error) {
