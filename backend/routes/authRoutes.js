@@ -1,10 +1,12 @@
-import express from 'express';
-import { loginUser, registerUser } from '../controllers/authController.js';
+import express from "express";
+import { loginUser, registerUser } from "../controllers/authController.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import roleMiddleware from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 
-router.post('/register', registerUser);
-router.post('/login', loginUser);
+router.post("/register", authMiddleware, roleMiddleware(["admin"]), registerUser);
+router.post("/login", loginUser);
 
 export default router;
 

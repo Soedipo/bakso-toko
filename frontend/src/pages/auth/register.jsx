@@ -1,23 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SideNav } from "../../components/SideNav";
-
-const RegisterSchema = z.object({
-	email: z.string({ required_error: "Email is required" }).email({ message: "Invalid email address" }),
-	username: z.string({ required_error: "Username is required" }).min(3, "Username must be at least 3 characters"),
-	name: z.string({ required_error: "Name is required" }),
-	password: z
-		.string({ required_error: "Password is required" })
-		.min(8, "Password must be at least 8 characters")
-		.regex(/[A-Z]/, "Must contain an uppercase letter")
-		.regex(/[a-z]/, "Must contain a lowercase letter")
-		.regex(/[0-9]/, "Must contain a number"),
-	role: z.string({ required_error: "Role is required" }),
-});
+import { RegisterSchema } from "../../constants/schema";
+import api from "../../libs/apiCall";
+import { toast } from "sonner";
+import { faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const Register = () => {
+	const [loading, setLoading] = useState();
+
 	const {
 		register,
 		handleSubmit,
@@ -28,24 +21,20 @@ const Register = () => {
 
 	const onSubmit = async (data) => {
 		try {
-			const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/register`, {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify(data),
-			});
+			setLoading(true);
 
-			const result = await res.json();
+			const { data: res } = await api.post("/auth/register", data);
 
-			if (!res.ok) {
-				alert(result.message || "Registration failed.");
-				return;
-			}
-
-			alert("Registration successful! Please log in.");
-			// window.location.href = "/login"; // later Change to navigate To
+			setTimeout(() => {
+				if (res?.user) {
+					toast.success("Registered successfully");
+				}
+			}, 1500);
 		} catch (error) {
-			console.error(error);
-			alert("An error occurred. Please try again.");
+			setLoading(false);
+			toast.error(error?.response?.data?.message || error.message);
+		} finally {
+			setLoading(false);
 		}
 	};
 
@@ -94,6 +83,7 @@ const Register = () => {
 							{errors.role && <p className="text-red-500 text-sm">{errors.role.message}</p>}
 						</div>
 						<button type="submit" className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded mt-2">
+							{loading && <FontAwesomeIcon icon={faSpinner} spin className="text-white" />}
 							Register
 						</button>
 					</form>

@@ -13,10 +13,15 @@ import Login from "./pages/auth/login";
 import Product from "./pages/product";
 import Account from "./pages/account/account";
 import Cashier from "./pages/cashier";
-import useStore from "./hooks/store";
+import useStore from "./hooks/store/useStore";
+import { setAuthToken } from "./libs/apiCall";
+import { Toaster } from "sonner";
 
 const RootAdmin = () => {
 	const { user } = useStore((state) => state);
+
+	setAuthToken(user?.token || "");
+
 	console.log(user);
 
 	return !user ? (
@@ -41,10 +46,10 @@ function App() {
 		{
 			element: <RootAdmin />,
 			children: [
-				// {
-				// 	path: "/",
-				// 	element: <Dashboard />,
-				// },
+				{
+					path: "/",
+					element: <Navigate to="/dashboard" />,
+				},
 				{
 					path: "/dashboard",
 					element: <Dashboard />,
@@ -57,17 +62,19 @@ function App() {
 					path: "/product",
 					element: <Product />,
 				},
-				{
-					path: "/register",
-					element: <Register />,
-				},
 			],
+		},
+		{
+			path: "/register",
+			element: <Register />,
 		},
 	]);
 
 	return (
 		<>
 			<RouterProvider router={router} />
+
+			<Toaster richColors position="top-center" />
 		</>
 	);
 }

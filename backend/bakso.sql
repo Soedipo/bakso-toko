@@ -110,8 +110,8 @@ VALUES
 -- Users
 INSERT INTO userss (uuid, name, email, username, password, role_id)
 VALUES
-  (gen_random_uuid(), 'Admin User', 'admin@example.com', 'admin', '$2a$10$SPIIjrD5apFyfjzxXYarx.BjCny82FYudAWeEdY06CQs5B8pPw9W.', 1),
-  (gen_random_uuid(), 'Cashier User', 'cashier@example.com', 'cashier', '$2a$10$SPIIjrD5apFyfjzxXYarx.BjCny82FYudAWeEdY06CQs5B8pPw9W.', 2);
+  (gen_random_uuid(), 'Admin User', 'admin@example.com', 'admin', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 1), -- Admin123
+  (gen_random_uuid(), 'Cashier User', 'cashier@example.com', 'cashier', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 2); -- Admin123
 
 -- Payment Methods
 INSERT INTO paymentss_methodss (uuid, name)

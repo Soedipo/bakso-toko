@@ -50,7 +50,22 @@ const dummyItems = [
 	},
 ];
 
-const categories = ["All", "Food", "Drink"];
+const categories = [
+	"All",
+	"Food",
+	"Drink",
+	"Drink",
+	"Drink",
+	"Drink",
+	"Drink",
+	"Drink",
+	"Drink",
+	"Drink",
+	"Drink",
+	"Drink",
+	"Drink",
+	"Drink",
+];
 
 const Cashier = () => {
 	const [cartItems, setCartItems] = useState([]);
@@ -100,13 +115,6 @@ const Cashier = () => {
 				</div>
 				{/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative"> */}
 				<div className="flex w-full h-[90%] justify-center gap-2">
-					<Cart
-						cartItems={cartItems}
-						onAddQty={addQty}
-						onRemoveQty={removeQty}
-						onSetQty={setQty}
-						onCheckout={() => setShowCheckout(true)}
-					/>
 					<div className="flex flex-col w-1/2 bg-gray-200 p-4 rounded shadow">
 						<h2 className="text-xl font-semibold">Items</h2>
 						<FilterButtons
@@ -120,6 +128,13 @@ const Cashier = () => {
 							<ItemList items={filteredItems} onAdd={addToCart} className="" />
 						</div>
 					</div>
+					<Cart
+						cartItems={cartItems}
+						onAddQty={addQty}
+						onRemoveQty={removeQty}
+						onSetQty={setQty}
+						onCheckout={() => setShowCheckout(true)}
+					/>
 				</div>
 				<div className="text-sm">
 					<h1 className="font-bold justify-center mt-4 text-center">Kasir</h1>
