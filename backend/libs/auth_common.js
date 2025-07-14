@@ -9,7 +9,7 @@ export const generateToken = (user) => {
 			username: user.username,
 		},
 		process.env.JWT_SECRET,
-		{ expiresIn: "1h" }
+		{ expiresIn: "1d" }
 	);
 
 	return token;
