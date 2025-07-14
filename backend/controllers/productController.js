@@ -143,7 +143,6 @@ export const uploadProductImage = async (req, res) => {
 // Delete Image Controller
 export const deleteProductImage = async (req, res) => {
 	const { uuid } = req.params;
-	console.log(req.params);
 
 	try {
 		const result = await pool.query({
