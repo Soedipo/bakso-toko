@@ -9,51 +9,6 @@ import useGetCategories from "../../hooks/store/useGetCategories";
 import useGetProducts from "../../hooks/store/useGetProducts";
 import { filterProducts } from "../../libs/utils";
 
-// const products = [
-// 	{
-// 		id: 1,
-// 		name: "Cheeseburger",
-// 		category: "Food",
-// 		price: 5,
-// 		image: "https://via.placeholder.com/64?text=Cheeseburger",
-// 	},
-// 	{
-// 		id: 2,
-// 		name: "Fries",
-// 		category: "Food",
-// 		price: 3,
-// 		image: "https://via.placeholder.com/64?text=Fries",
-// 	},
-// 	{
-// 		id: 3,
-// 		name: "Cola",
-// 		category: "Drink",
-// 		price: 2,
-// 		image: "https://via.placeholder.com/64?text=Cola",
-// 	},
-// 	{
-// 		id: 4,
-// 		name: "Orange Juice",
-// 		category: "Drink",
-// 		price: 3,
-// 		image: "https://via.placeholder.com/64?text=OJ",
-// 	},
-// 	{
-// 		id: 5,
-// 		name: "Salad",
-// 		category: "Food",
-// 		price: 4,
-// 		image: "https://via.placeholder.com/64?text=Salad",
-// 	},
-// 	{
-// 		id: 6,
-// 		name: "Coffee",
-// 		category: "Drink",
-// 		price: 2,
-// 		image: "https://via.placeholder.com/64?text=Coffee",
-// 	},
-// ];
-
 const Cashier = () => {
 	const { categories, loadingFilter } = useGetCategories();
 	const { products, loadingProduct } = useGetProducts();
