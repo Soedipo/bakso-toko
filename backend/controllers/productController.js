@@ -1,5 +1,9 @@
+import multer from "multer";
 import { pool } from "../libs/database.js";
+import fs from "fs";
+import path from "path";
 
+// Get Products
 export const getAllProducts = async (req, res) => {
 	try {
 		const result = await pool.query(`
@@ -28,6 +32,7 @@ export const getAllProducts = async (req, res) => {
 	}
 };
 
+// Get Categories
 export const getAllCategories = async (req, res) => {
 	try {
 		const result = await pool.query(`
@@ -46,4 +51,106 @@ export const getAllCategories = async (req, res) => {
 			message: "Server error",
 		});
 	}
+};
+
+// Product Image Controller 
+/// Storage configuration
+const multerStorage = multer.diskStorage({
+	destination: function (req, file, cb) {
+		const uploadPath = "images/products/";
+		if (!fs.existsSync(uploadPath)) {
+			fs.mkdirSync(uploadPath, { recursive: true });
+		}
+		cb(null, uploadPath);
+	},
+	filename: function (req, file, cb) {
+		cb(null, `image-${Date.now()}` + path.extname(file.originalname));
+	},
+});
+
+const multerFilter = (req, file, cb) => {
+	console.log("Received file:", file);
+	if (!file.originalname.match(/.(png|jpg|jpeg)$/)) {
+		// upload only png and jpg format
+		return cb(new Error("Please upload a Image"));
+	}
+	cb(null, true);
+};
+
+export const upload = multer({
+	storage: multerStorage,
+	fileFilter: multerFilter,
+});
+
+// Upload image controller
+export const uploadProductImage = async (req, res) => {
+	const { product } = req?.body;
+
+	if (!req.body.product) {
+		return res.status(400).json({ status: "failed", message: "No specified product" });
+	}
+
+	if (!req.file) {
+		return res.status(400).json({ status: "failed", message: "No file uploaded." });
+	}
+
+	const productUuid = typeof product === "string" ? JSON.parse(product).uuid : product?.uuid;
+	const imageFilename = req.file.filename;
+
+	try {
+		const result = await pool.query({
+			text: `UPDATE productss 
+			SET image = $1, updatedAt = CURRENT_TIMESTAMP 
+			WHERE uuid = $2 
+			RETURNING name`,
+			values: [imageFilename, productUuid],
+		});
+
+		res.status(200).json({
+			status: "success",
+			message: "Image uploaded successfully.",
+			product: result.rows[0].name,
+			filename: imageFilename,
+			imageUrl: `/images/products/${imageFilename}`,
+		});
+	} catch (error) {
+		console.error(error);
+		res.status(500).json({ status: "failed", message: "Error saving image to product." });
+	}
+};
+
+// Delete Image Controller
+export const deleteProductImage = async (req, res) => {
+  const { uuid } = req.params;
+
+  try {
+    const result = await pool.query({
+      text: `SELECT image FROM productss WHERE uuid = $1`,
+      values: [uuid],
+    });
+
+    const imageFilename = result.rows[0]?.image;
+
+    if (!imageFilename) {
+      return res.status(404).json({ status: "failed", message: "Image not found in database." });
+    }
+
+    const imagePath = path.join(process.cwd(), "images/products", imageFilename);
+
+    // Delete file
+    fs.unlink(imagePath, (err) => {
+      if (err) console.warn("File not found or already deleted:", err.message);
+    });
+
+    // Clear DB field
+    await pool.query({
+      text: `UPDATE productss SET image = NULL WHERE uuid = $1`,
+      values: [uuid],
+    });
+
+    res.status(200).json({ status: "success", message: "Image deleted successfully." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ status: "failed", message: "Failed to delete image." });
+  }
 };

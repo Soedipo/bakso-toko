@@ -70,7 +70,7 @@ const Cashier = () => {
 	const fetchCategories = async () => {
 		try {
 			setLoadingFilter(true);
-			console.log(api.defaults.headers.common);
+			
 			const { data: res } = await api.get("/product/category");
 
 			setCategories([{ name: "All" }, ...(res.data || [])]);
