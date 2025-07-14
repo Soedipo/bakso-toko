@@ -1,12 +1,9 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { ItemList } from "../../components/ItemList";
 import { FilterButtons } from "../../components/FilterButtons";
 import { SearchBar } from "../../components/SearchBar";
 import { Cart } from "../../components/Cart";
 import { AccountBubble } from "../../components/AccountBubble";
-import { toast } from "sonner";
-import api from "../../libs/apiCall";
-import useStore from "../../hooks/store/useStore";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import useGetCategories from "../../hooks/store/useGetCategories";
 import useGetProducts from "../../hooks/store/useGetProducts";
@@ -58,29 +55,14 @@ import { filterProducts } from "../../libs/utils";
 // ];
 
 const Cashier = () => {
-	const { user, setCredentials } = useStore();
-	const { categories, loadingFilter, reloadCategory } = useGetCategories();
-	const { products, loadingProduct, reloadProduct } = useGetProducts();
-
-	const [loadingItem, setLoadingItem] = useState(false);
+	const { categories, loadingFilter } = useGetCategories();
+	const { products, loadingProduct } = useGetProducts();
 	const [filteredItems, setFilteredItems] = useState([]);
 
 	const [cartItems, setCartItems] = useState([]);
 	const [selectedCategory, setSelectedCategory] = useState("All");
 	const [searchTerm, setSearchTerm] = useState("");
 	const [showCheckout, setShowCheckout] = useState(false);
-
-	// const filteredItems = useMemo(() => {
-	// 	setTimeout(() => {
-	// 		if (!loadingItem) {
-	// 			clearInterval();
-	// 			return products
-	// 				.filter((item) => (selectedCategory === "All" ? true : item.category_name === selectedCategory))
-	// 				.filter((item) => item?.name?.toLowerCase().includes(searchTerm.toLowerCase()))
-	// 				.sort((a, b) => a.name.localeCompare(b.name));
-	// 		}
-	// 	}, 1500);
-	// }, [selectedCategory, searchTerm]);
 
 	const addToCart = (item) => {
 		setCartItems((prev) => {
@@ -132,9 +114,9 @@ const Cashier = () => {
 							isLoading={loadingFilter}
 						/>
 						<SearchBar value={searchTerm} onChange={setSearchTerm} />
-						{loadingItem ? (
+						{loadingProduct ? (
 							<div className="flex justify-center items-center align-middle">
-								<LoadingSpinner loading={loadingItem} className="text-gray-700 text-xl" />
+								<LoadingSpinner loading={loadingProduct} className="text-gray-700 text-xl" />
 								<span className="ml-2">Fetching item...</span>
 							</div>
 						) : filteredItems.length > 0 ? (
