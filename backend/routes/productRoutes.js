@@ -13,6 +13,6 @@ const router = express.Router();
 router.get("/", authMiddleware, getAllProducts);
 router.get("/category", authMiddleware, getAllCategories);
 router.post("/upload-image", authMiddleware, upload.single("image"), uploadProductImage);
-router.post("/delete-image", authMiddleware, deleteProductImage);
+router.post("/delete-image/:uuid", authMiddleware, deleteProductImage);
 
 export default router;

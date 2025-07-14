@@ -53,7 +53,7 @@ export const getAllCategories = async (req, res) => {
 	}
 };
 
-// Product Image Controller 
+// Product Image Controller
 /// Storage configuration
 const multerStorage = multer.diskStorage({
 	destination: function (req, file, cb) {
@@ -121,36 +121,37 @@ export const uploadProductImage = async (req, res) => {
 
 // Delete Image Controller
 export const deleteProductImage = async (req, res) => {
-  const { uuid } = req.params;
+	const { uuid } = req.params;
+	console.log(req.params);
+	
+	try {
+		const result = await pool.query({
+			text: `SELECT image FROM productss WHERE uuid = $1`,
+			values: [uuid],
+		});
 
-  try {
-    const result = await pool.query({
-      text: `SELECT image FROM productss WHERE uuid = $1`,
-      values: [uuid],
-    });
+		const imageFilename = result.rows[0]?.image;
 
-    const imageFilename = result.rows[0]?.image;
+		if (!imageFilename) {
+			return res.status(404).json({ status: "failed", message: "Image not found in database." });
+		}
 
-    if (!imageFilename) {
-      return res.status(404).json({ status: "failed", message: "Image not found in database." });
-    }
+		const imagePath = path.join(process.cwd(), "images/products", imageFilename);
 
-    const imagePath = path.join(process.cwd(), "images/products", imageFilename);
+		// Delete file
+		fs.unlink(imagePath, (err) => {
+			if (err) console.warn("File not found or already deleted:", err.message);
+		});
 
-    // Delete file
-    fs.unlink(imagePath, (err) => {
-      if (err) console.warn("File not found or already deleted:", err.message);
-    });
+		// Clear DB field
+		await pool.query({
+			text: `UPDATE productss SET image = NULL WHERE uuid = $1`,
+			values: [uuid],
+		});
 
-    // Clear DB field
-    await pool.query({
-      text: `UPDATE productss SET image = NULL WHERE uuid = $1`,
-      values: [uuid],
-    });
-
-    res.status(200).json({ status: "success", message: "Image deleted successfully." });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ status: "failed", message: "Failed to delete image." });
-  }
+		res.status(200).json({ status: "success", message: "Image deleted successfully." });
+	} catch (err) {
+		console.error(err);
+		res.status(500).json({ status: "failed", message: "Failed to delete image." });
+	}
 };
