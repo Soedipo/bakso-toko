@@ -69,7 +69,6 @@ const multerStorage = multer.diskStorage({
 });
 
 const multerFilter = (req, file, cb) => {
-	console.log("Received file:", file);
 	if (!file.originalname.match(/.(png|jpg|jpeg)$/)) {
 		// upload only png and jpg format
 		return cb(new Error("Please upload a Image"));
@@ -98,6 +97,28 @@ export const uploadProductImage = async (req, res) => {
 	const imageFilename = req.file.filename;
 
 	try {
+		// Retrieve the existing image filename (if any)
+		const currentProduct = await pool.query({
+			text: `SELECT image FROM productss WHERE uuid = $1`,
+			values: [productUuid],
+		});
+
+		const currentImage = currentProduct.rows[0]?.image;
+
+		// Delete the old image file if it exists
+		if (currentImage) {
+			const oldImagePath = path.join(process.cwd(), "images/products", currentImage);
+
+			fs.promises
+				.unlink(oldImagePath)
+				.then(() => {
+					console.log(`Deleted old image: ${oldImagePath}`);
+				})
+				.catch((unlinkError) => {
+					console.warn(`Could not delete old image: ${unlinkError.message}`);
+				});
+		}
+
 		const result = await pool.query({
 			text: `UPDATE productss 
 			SET image = $1, updatedAt = CURRENT_TIMESTAMP 
@@ -123,7 +144,7 @@ export const uploadProductImage = async (req, res) => {
 export const deleteProductImage = async (req, res) => {
 	const { uuid } = req.params;
 	console.log(req.params);
-	
+
 	try {
 		const result = await pool.query({
 			text: `SELECT image FROM productss WHERE uuid = $1`,
