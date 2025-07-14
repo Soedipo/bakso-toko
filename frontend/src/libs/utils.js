@@ -1,0 +1,22 @@
+import useStore from "../hooks/store/useStore";
+
+// checkAuth.js
+export const checkAuth = (status) => {
+	if (status === "auth_failed") {
+		// note: you must get the store outside of a hook
+		const userStore = useStore.getState();
+		console.log(userStore.user);
+		if (userStore.user) {
+			userStore.signOut();
+			localStorage.removeItem("user");
+		}
+		// window.location.reload();
+	}
+};
+
+export const filterProducts = (products, selectedCategory, searchTerm) => {
+	return products
+		.filter((item) => (selectedCategory === "All" ? true : item.category_name === selectedCategory))
+		.filter((item) => item?.name?.toLowerCase().includes(searchTerm.toLowerCase()))
+		.sort((a, b) => a.name.localeCompare(b.name));
+};

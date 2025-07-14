@@ -22,8 +22,6 @@ const RootAdmin = () => {
 
 	setAuthToken(user?.token || "");
 
-	console.log(user);
-
 	return !user ? (
 		<Navigate to="/login" replace={true} />
 	) : (

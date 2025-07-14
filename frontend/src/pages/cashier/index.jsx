@@ -3,91 +3,84 @@ import { ItemList } from "../../components/ItemList";
 import { FilterButtons } from "../../components/FilterButtons";
 import { SearchBar } from "../../components/SearchBar";
 import { Cart } from "../../components/Cart";
-import { SideNav } from "../../components/SideNav";
-import { faSignOutAlt } from "@fortawesome/free-solid-svg-icons";
 import { AccountBubble } from "../../components/AccountBubble";
 import { toast } from "sonner";
 import api from "../../libs/apiCall";
 import useStore from "../../hooks/store/useStore";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
+import useGetCategories from "../../hooks/store/useGetCategories";
+import useGetProducts from "../../hooks/store/useGetProducts";
+import { filterProducts } from "../../libs/utils";
 
-const dummyItems = [
-	{
-		id: 1,
-		name: "Cheeseburger",
-		category: "Food",
-		price: 5,
-		image: "https://via.placeholder.com/64?text=Cheeseburger",
-	},
-	{
-		id: 2,
-		name: "Fries",
-		category: "Food",
-		price: 3,
-		image: "https://via.placeholder.com/64?text=Fries",
-	},
-	{
-		id: 3,
-		name: "Cola",
-		category: "Drink",
-		price: 2,
-		image: "https://via.placeholder.com/64?text=Cola",
-	},
-	{
-		id: 4,
-		name: "Orange Juice",
-		category: "Drink",
-		price: 3,
-		image: "https://via.placeholder.com/64?text=OJ",
-	},
-	{
-		id: 5,
-		name: "Salad",
-		category: "Food",
-		price: 4,
-		image: "https://via.placeholder.com/64?text=Salad",
-	},
-	{
-		id: 6,
-		name: "Coffee",
-		category: "Drink",
-		price: 2,
-		image: "https://via.placeholder.com/64?text=Coffee",
-	},
-];
+// const products = [
+// 	{
+// 		id: 1,
+// 		name: "Cheeseburger",
+// 		category: "Food",
+// 		price: 5,
+// 		image: "https://via.placeholder.com/64?text=Cheeseburger",
+// 	},
+// 	{
+// 		id: 2,
+// 		name: "Fries",
+// 		category: "Food",
+// 		price: 3,
+// 		image: "https://via.placeholder.com/64?text=Fries",
+// 	},
+// 	{
+// 		id: 3,
+// 		name: "Cola",
+// 		category: "Drink",
+// 		price: 2,
+// 		image: "https://via.placeholder.com/64?text=Cola",
+// 	},
+// 	{
+// 		id: 4,
+// 		name: "Orange Juice",
+// 		category: "Drink",
+// 		price: 3,
+// 		image: "https://via.placeholder.com/64?text=OJ",
+// 	},
+// 	{
+// 		id: 5,
+// 		name: "Salad",
+// 		category: "Food",
+// 		price: 4,
+// 		image: "https://via.placeholder.com/64?text=Salad",
+// 	},
+// 	{
+// 		id: 6,
+// 		name: "Coffee",
+// 		category: "Drink",
+// 		price: 2,
+// 		image: "https://via.placeholder.com/64?text=Coffee",
+// 	},
+// ];
 
 const Cashier = () => {
-	const { user } = useStore();
-	const [loadingFilter, setLoadingFilter] = useState(false);
-	const [loadingItem, setLoadingItem] = useState(false);
+	const { user, setCredentials } = useStore();
+	const { categories, loadingFilter, reloadCategory } = useGetCategories();
+	const { products, loadingProduct, reloadProduct } = useGetProducts();
 
-	const [categories, setCategories] = useState([]);
+	const [loadingItem, setLoadingItem] = useState(false);
+	const [filteredItems, setFilteredItems] = useState([]);
+
 	const [cartItems, setCartItems] = useState([]);
 	const [selectedCategory, setSelectedCategory] = useState("All");
 	const [searchTerm, setSearchTerm] = useState("");
 	const [showCheckout, setShowCheckout] = useState(false);
 
-	const fetchCategories = async () => {
-		try {
-			setLoadingFilter(true);
-			
-			const { data: res } = await api.get("/product/category");
-
-			setCategories([{ name: "All" }, ...(res.data || [])]);
-		} catch (error) {
-			setLoadingFilter(false);
-			toast.error(error?.response?.data?.message || error.message);
-		} finally {
-			setLoadingFilter(false);
-		}
-	};
-
-	const filteredItems = useMemo(() => {
-		return dummyItems
-			.filter((item) => (selectedCategory === "All" ? true : item.category_name === selectedCategory))
-			.filter((item) => item.name.toLowerCase().includes(searchTerm.toLowerCase()))
-			.sort((a, b) => a.name.localeCompare(b.name));
-	}, [selectedCategory, searchTerm]);
+	// const filteredItems = useMemo(() => {
+	// 	setTimeout(() => {
+	// 		if (!loadingItem) {
+	// 			clearInterval();
+	// 			return products
+	// 				.filter((item) => (selectedCategory === "All" ? true : item.category_name === selectedCategory))
+	// 				.filter((item) => item?.name?.toLowerCase().includes(searchTerm.toLowerCase()))
+	// 				.sort((a, b) => a.name.localeCompare(b.name));
+	// 		}
+	// 	}, 1500);
+	// }, [selectedCategory, searchTerm]);
 
 	const addToCart = (item) => {
 		setCartItems((prev) => {
@@ -116,8 +109,10 @@ const Cashier = () => {
 	const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
 	useEffect(() => {
-		fetchCategories();
-	}, []);
+		if (loadingProduct) return;
+
+		setFilteredItems(filterProducts(products, selectedCategory, searchTerm));
+	}, [products, selectedCategory, searchTerm, loadingProduct]);
 
 	return (
 		<>
@@ -142,10 +137,12 @@ const Cashier = () => {
 								<LoadingSpinner loading={loadingItem} className="text-gray-700 text-xl" />
 								<span className="ml-2">Fetching item...</span>
 							</div>
-						) : (
+						) : filteredItems.length > 0 ? (
 							<div className="overflow-y-scroll">
 								<ItemList items={filteredItems} onAdd={addToCart} className="" />
 							</div>
+						) : (
+							<div className="overflow-y-scroll">No products found.</div>
 						)}
 					</div>
 					<Cart
