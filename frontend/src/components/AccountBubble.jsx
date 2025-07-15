@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUserCircle, faSignOutAlt, faDashboard } from "@fortawesome/free-solid-svg-icons";
 
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import useStore from "../hooks/store/useStore";
 import { LinkToButton } from "./LinkToButton";
@@ -12,6 +12,9 @@ export const AccountBubble = () => {
 	const [open, setOpen] = useState(false);
 	const navigate = useNavigate();
 	const dropdownRef = useRef(null);
+	const location = useLocation();
+	const isCashier = location.pathname === "/cashier";
+	const isOrderList = location.pathname === "/order-list";
 
 	const onLogout = () => {
 		signOut();
@@ -55,13 +58,15 @@ export const AccountBubble = () => {
 						<p className="text-sm font-medium">{user.username}</p>
 						{user.role && <p className="text-xs text-zinc-500 capitalize">{user.role}</p>}
 					</div>
-					<LinkToButton
-						link="/dashboard"
-						title="Go to Dashboard"
-						variant="accountBubble"
-						icon={{ name: faDashboard, color: "text-blue-500" }}
-						allowedRoles={["admin"]}
-					/>
+					{isCashier || isOrderList ? (
+						<LinkToButton
+							link="/dashboard"
+							title="Go to Dashboard"
+							variant="accountBubble"
+							icon={{ name: faDashboard, color: "text-blue-500" }}
+							allowedRoles={["admin"]}
+						/>
+					) : null}
 					<button
 						onClick={onLogout}
 						className="flex items-center gap-2 w-full px-4 py-2 text-left text-sm hover:bg-zinc-100 text-red-400"
