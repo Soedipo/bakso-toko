@@ -9,9 +9,9 @@ import { AmountCard } from "../components/AmountCard";
 const Dashboard = () => {
 	const tableColumns = productFields.filter((field) => field.showInTable);
 	const [order, setOrder] = useState("desc");
-  var currentBalance = 1000; // Example value
-  var income = 500; // Example value
-  var expense = 300; // Example value
+	var currentBalance = 1000; // Example value
+	var income = 500; // Example value
+	var expense = 300; // Example value
 
 	if (order) {
 		console.log(order);
@@ -55,21 +55,21 @@ const Dashboard = () => {
 								<TableColumn tableColumns={tableColumns} setOrder={setOrder} />
 
 								{/* <div>
-                      Form
-                      {showTransactionForm && (
-                        <TransactionForm formState={formState} handlers={transactionFormHandlers} categories={categories} />
-                      )}
-    
-                      Transaction List
-                      {transactions.map((transaction, index) => (
-                        <TransactionList
-                          key={transaction.id}
-                          index={index}
-                          transaction={transaction}
-                          categories={categories}
-                        />
-                      ))}
-                    </div> */}
+										Form
+										{showTransactionForm && (
+											<TransactionForm formState={formState} handlers={transactionFormHandlers} categories={categories} />
+										)}
+						
+										Transaction List
+										{transactions.map((transaction, index) => (
+											<TransactionList
+											key={transaction.id}
+											index={index}
+											transaction={transaction}
+											categories={categories}
+											/>
+										))}
+										</div> */}
 							</div>
 						</div>
 					</div>
