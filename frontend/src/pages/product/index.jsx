@@ -30,8 +30,8 @@ const Product = () => {
 
 					<div className="transactions w-full bg-zinc-800 shadow-md rounded-lg p-6">
 						<div className="flex justify-between items-center mb-4">
-							<h3 className="text-xl font-semibold text-zinc-200">📦 List Produk</h3>
-							<div className="flex gap-2">
+							<h3 className="text-2xl font-semibold text-zinc-200">📦 List Produk</h3>
+							<div className="flex text-lg gap-2">
 								<button
 									onClick={() => setShowProductForm(true)}
 									className="bg-blue-600 text-white font-semibold py-2 px-4 rounded hover:bg-blue-700 transition flex items-center gap-2"
@@ -76,7 +76,7 @@ const Product = () => {
 							</div>
 						)}
 
-						<div className="overflow-x-auto border border-zinc-600 rounded">
+						<div className="text-lg overflow-x-auto border border-zinc-600 rounded">
 							<div className="w-full text-left border-collapse">
 								<TableColumn tableColumns={tableColumns} setOrder={setOrder} />
 								{loadingProduct ? (

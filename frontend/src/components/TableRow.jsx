@@ -14,7 +14,17 @@ const renderByType = {
 				No Image
 			</div>
 		),
-	price: (value) => <span className="text-green-500">Rp {parseFloat(value).toLocaleString()}</span>,
+	price: (value) => (
+		<span className="text-green-500">
+			{new Intl.NumberFormat("id-ID", {
+				style: "currency",
+				currency: "IDR",
+				minimumFractionDigits: 2,
+				maximumFractionDigits: 2,
+			}).format(value)}
+		</span>
+	),
+
 	number: (value) => <span>{value}</span>,
 	date: (value) => new Date(value).toLocaleString(),
 	checkbox: (_value, checked, onToggle) => (
@@ -32,9 +42,7 @@ export const TableRow = ({ rowData, columns, index, selectedIds = [], onSelect, 
 	return (
 		<div
 			key={rowData.uuid || rowData.id}
-			className={`flex items-center text-sm transition ${
-				index % 2 === 0 ? "bg-zinc-800" : "bg-zinc-700"
-			} hover:bg-zinc-600`}
+			className={`flex items-center transition ${index % 2 === 0 ? "bg-zinc-800" : "bg-zinc-700"} hover:bg-zinc-600`}
 		>
 			{columns.map(({ key, type = "text", width }) => {
 				const value = rowData[key];
