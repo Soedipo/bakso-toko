@@ -4,7 +4,7 @@ export const productFields = [
   { key: "name", title: "Produk", type: "text", required: true, width: "w-2/12", showInForm: true, showInTable: true },
   { key: "description", title: "Deskripsi", type: "text", required: false, width: "w-2/12", showInForm: true, showInTable: true },
   { key: "category_name", title: "Kategori", type: "select-option", required: true, width: "w-2/12", showInForm: true, showInTable: true },
-  { key: "price", title: "Harga", type: "number", required: true, width: "w-2/12", showInForm: true, showInTable: true },
+  { key: "price", title: "Harga", type: "price", required: true, width: "w-2/12", showInForm: true, showInTable: true },
   { key: "stock_quantity", title: "Stok", type: "number", required: true, width: "w-2/12", showInForm: true, showInTable: true },
   { key: "updatedat", title: "Terakhir Diubah", type: "date", required: false, width: "w-[15%]", showInForm: true, showInTable: true },
   { key: "delete", title: "", type: "delete", width: "w-[5%]", showInForm: false, showInTable: true },
