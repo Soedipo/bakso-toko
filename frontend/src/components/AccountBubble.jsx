@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUserCircle, faSignOutAlt } from "@fortawesome/free-solid-svg-icons";
+import { faUserCircle, faSignOutAlt, faDashboard } from "@fortawesome/free-solid-svg-icons";
 
 import { useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import useStore from "../hooks/store/useStore";
+import { LinkToButton } from "./LinkToButton";
 
 export const AccountBubble = () => {
 	const { user, signOut } = useStore();
@@ -54,11 +55,18 @@ export const AccountBubble = () => {
 						<p className="text-sm font-medium">{user.username}</p>
 						{user.role && <p className="text-xs text-zinc-500 capitalize">{user.role}</p>}
 					</div>
+					<LinkToButton
+						link="/dashboard"
+						title="Go to Dashboard"
+						variant="accountBubble"
+						icon={{ name: faDashboard, color: "text-blue-500" }}
+						allowedRoles={["admin"]}
+					/>
 					<button
 						onClick={onLogout}
 						className="flex items-center gap-2 w-full px-4 py-2 text-left text-sm hover:bg-zinc-100 text-red-400"
 					>
-						<FontAwesomeIcon icon={faSignOutAlt} className="text-red-400"/>
+						<FontAwesomeIcon icon={faSignOutAlt} className="text-red-400" />
 						Log out
 					</button>
 				</div>

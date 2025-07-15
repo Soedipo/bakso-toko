@@ -59,6 +59,7 @@ const Cashier = () => {
 					<h1 className="text-xl font-bold mb-4 justify-center text-center">Kasir</h1>
 				</div>
 				<div className="flex w-full h-[90%] justify-center gap-2">
+					{/* Item List */}
 					<div className="flex flex-col w-1/2 bg-gray-200 p-4 rounded shadow">
 						<h2 className="text-xl font-semibold">Items</h2>
 
@@ -82,6 +83,7 @@ const Cashier = () => {
 							<div className="overflow-y-scroll">No products found.</div>
 						)}
 					</div>
+					{/* Cart */}
 					<Cart
 						cartItems={cartItems}
 						onAddQty={addQty}
