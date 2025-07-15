@@ -11,9 +11,11 @@ export const getAllProducts = async (req, res) => {
         p.id,
 		p.uuid,
         p.name,
+        p.description,
         p.price,
         p.stock_quantity,
         p.image,
+        p.updatedat,
         c.name AS category_name
       FROM productss p
       LEFT JOIN productss_categoriess c ON p.category_id = c.id
