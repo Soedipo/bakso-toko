@@ -1,5 +1,6 @@
 import React from "react";
 import { Button } from "./Button";
+import { formatCurrency } from "../libs/utils";
 
 export const ItemCard = ({ item, onAdd }) => {
 	return (
@@ -11,7 +12,7 @@ export const ItemCard = ({ item, onAdd }) => {
 			/>
 			<div className="flex-1">
 				<div className="font-medium">{item.name}</div>
-				<div className="text-sm text-gray-600">${item.price}</div>
+				<div className="text-sm text-gray-600">{formatCurrency(item.price, "IDR")}</div>
 			</div>
 			<Button variant="success" size="sm" onClick={() => onAdd(item)}>
 				Add

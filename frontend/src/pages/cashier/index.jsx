@@ -11,7 +11,7 @@ import { filterProducts } from "../../libs/utils";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { Button } from "../../components/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowCircleRight, faArrowRight, faArrowRightFromFile } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 
 const Cashier = () => {
 	const { categories, loadingFilter } = useGetCategories();
