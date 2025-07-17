@@ -75,25 +75,13 @@ const Cashier = () => {
 							menuOpen ? "translate-x-0" : "-translate-x-[85%]"
 						}`}
 					>
-						<div
-						// className={`transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-						// 	menuOpen ? "translate-x-0" : "-translate-x-96"
-						// }`}
-						>
-							<Button variant="danger" size="md" className="rounded-xl shadow">
-								Cashier
-							</Button>
-						</div>
+						<Button variant="danger" size="md" className="rounded-xl shadow">
+							Cashier
+						</Button>
 
-						<div
-						// className={`transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] delay-100 ${
-						// 	menuOpen ? "translate-x-0" : "-translate-x-96"
-						// }`}
-						>
-							<Button variant="success" size="md" className="rounded-xl shadow">
-								Order List
-							</Button>
-						</div>
+						<Button variant="success" size="md" className="rounded-xl shadow">
+							Order List
+						</Button>
 
 						<Button
 							variant="custom"

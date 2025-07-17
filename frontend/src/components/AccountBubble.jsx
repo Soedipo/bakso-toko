@@ -55,7 +55,7 @@ export const AccountBubble = (absoluteRight = true) => {
 							)}
 						>
 							<div className="px-4 py-3">
-								<p className="text-sm font-medium">{user.username}</p>
+								<p className="text-sm text-zinc-800 font-medium">{user.username}</p>
 								{user.role && <p className="text-xs text-zinc-500 capitalize">{user.role}</p>}
 							</div>
 							{isCashier || isOrderList ? (
