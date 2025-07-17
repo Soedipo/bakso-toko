@@ -3,9 +3,9 @@ import { ItemCard } from "./ItemCard";
 
 export const ItemList = ({ items, onAdd, className = "" }) => {
 	return (
-		<div className={`space-y-2 ${className}`}>
+		<div className={`${className}`}>
 			{items?.map((item) => (
-				<ItemCard key={item.uuid} item={item} onAdd={onAdd} />
+				<ItemCard key={item.uuid} item={item} onAdd={onAdd} size="lg" />
 			))}
 		</div>
 	);

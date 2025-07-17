@@ -23,6 +23,7 @@ const Cashier = () => {
 	const [searchTerm, setSearchTerm] = useState("");
 	const [showCheckout, setShowCheckout] = useState(false);
 	const [menuOpen, setMenuOpen] = useState(false);
+	const [selectedMethod, setSelectedMethod] = useState();
 
 	const addToCart = (item) => {
 		setCartItems((prev) => {
@@ -119,7 +120,11 @@ const Cashier = () => {
 									<span>Loading products...</span>
 								</div>
 							) : filteredItems.length > 0 ? (
-								<ItemList items={filteredItems} onAdd={addToCart} />
+								<ItemList
+									items={filteredItems}
+									onAdd={addToCart}
+									className="grid gap-4 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3"
+								/>
 							) : (
 								<p>No products found.</p>
 							)}
@@ -132,6 +137,12 @@ const Cashier = () => {
 						onRemoveQty={removeQty}
 						onSetQty={setQty}
 						onCheckout={() => setShowCheckout(true)}
+						methods={[
+							{ uuid: "1", name: "Credit Card" },
+							{ uuid: "2", name: "PayPal" },
+						]}
+						selectedMethod={selectedMethod}
+						setSelectedMethod={setSelectedMethod}
 					/>
 				</main>
 

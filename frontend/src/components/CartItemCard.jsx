@@ -4,9 +4,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	faPlus,
 	faMinus,
-	faNoteSticky,
-	faNotesMedical,
-	faFilePen,
 	faPenToSquare,
 } from "@fortawesome/free-solid-svg-icons";
 import { formatCurrency } from "../libs/utils";
@@ -39,20 +36,18 @@ export const CartItemCard = ({ item, onAddQty, onRemoveQty, onSetQty }) => {
 							variant="danger"
 							size="sm"
 							onClick={() => onRemoveQty(item.id)}
-							leftIcon={<FontAwesomeIcon icon={faMinus} />}
-						/>
+						><FontAwesomeIcon icon={faMinus} /></Button>
 						<input
 							type="text"
 							value={item.quantity}
 							onChange={(e) => handleQtyChange(e)}
-							className="w-16 px-2 py-1 border rounded text-center"
+							className="w-16 px-1 py-1 border rounded text-center"
 						/>
 						<Button
 							variant="success"
 							size="sm"
 							onClick={() => onAddQty(item.id)}
-							leftIcon={<FontAwesomeIcon icon={faPlus} />}
-						/>
+						><FontAwesomeIcon icon={faPlus} /></Button>
 					</div>
 					<div className="">
 						<div className="text-md font-bold text-gray-900">{totalPrice}</div>
