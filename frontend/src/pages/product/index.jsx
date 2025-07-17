@@ -61,9 +61,7 @@ const Product = () => {
 									>
 										<FontAwesomeIcon icon={faMultiply} size="lg" />
 									</button>
-
 									<h2 className="text-xl font-bold mb-6">Tambah Produk</h2>
-
 									<ProductFormModal
 										categories={categories}
 										onSuccess={() => {

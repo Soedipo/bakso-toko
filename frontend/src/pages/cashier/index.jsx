@@ -111,7 +111,7 @@ const Cashier = () => {
 					</div>
 
 					<h1 className="absolute left-1/2 -translate-x-1/2 text-xl font-bold">Kasir</h1>
-					<AccountBubble />
+					<AccountBubble absoluteRight={false} />
 				</header>
 
 				<main className="flex flex-1 flex-col lg:flex-row gap-4 p-4 overflow-hidden">
