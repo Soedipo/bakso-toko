@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "./Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -9,11 +9,21 @@ import {
 	faFilePen,
 	faPenToSquare,
 } from "@fortawesome/free-solid-svg-icons";
+import { formatCurrency } from "../libs/utils";
 
 export const CartItemCard = ({ item, onAddQty, onRemoveQty, onSetQty }) => {
+	const handleQtyChange = (e) => {
+		const qty = parseInt(e.target.value);
+		if (!isNaN(qty) && qty >= 1) {
+			onSetQty(item.id, qty);
+		}
+	};
+
+	const totalPrice = formatCurrency(item.price * item.quantity, "IDR");
+
 	return (
 		<div className="flex flex-col items-center bg-gray-50 border rounded p-3 shadow-sm">
-			<div className="w-full flex items-center bg-gray-50 p-3">
+			<div className="w-full flex  bg-gray-50 p-3">
 				<img
 					src={import.meta.env.VITE_IMAGE_URL + item.image}
 					alt={item.name}
@@ -21,33 +31,32 @@ export const CartItemCard = ({ item, onAddQty, onRemoveQty, onSetQty }) => {
 				/>
 				<div className="flex-1">
 					<div className="font-medium">{item.name}</div>
-					<div className="text-sm text-gray-600">Rp{item.price}</div>
+					<div className="text-sm text-gray-600">{formatCurrency(item.price, "IDR")}</div>
 				</div>
-				<div className="flex items-center gap-2">
-					<Button
-						variant="danger"
-						size="sm"
-						onClick={() => onRemoveQty(item.id)}
-						leftIcon={<FontAwesomeIcon icon={faMinus} />}
-					/>
-					<input
-						type="text"
-						// min="1"
-						value={item.quantity}
-						onChange={(e) => {
-							const qty = parseInt(e.target.value);
-							if (!isNaN(qty) && qty >= 1) {
-								onSetQty(item.id, qty);
-							}
-						}}
-						className="w-16 px-2 py-1 border rounded text-center"
-					/>
-					<Button
-						variant="success"
-						size="sm"
-						onClick={() => onAddQty(item.id)}
-						leftIcon={<FontAwesomeIcon icon={faPlus} />}
-					/>
+				<div className="flex flex-col items-end justify-between">
+					<div className="flex items-center gap-2">
+						<Button
+							variant="danger"
+							size="sm"
+							onClick={() => onRemoveQty(item.id)}
+							leftIcon={<FontAwesomeIcon icon={faMinus} />}
+						/>
+						<input
+							type="text"
+							value={item.quantity}
+							onChange={(e) => handleQtyChange(e)}
+							className="w-16 px-2 py-1 border rounded text-center"
+						/>
+						<Button
+							variant="success"
+							size="sm"
+							onClick={() => onAddQty(item.id)}
+							leftIcon={<FontAwesomeIcon icon={faPlus} />}
+						/>
+					</div>
+					<div className="">
+						<div className="text-md font-bold text-gray-900">{totalPrice}</div>
+					</div>
 				</div>
 			</div>
 			<div className="w-full flex items-center">

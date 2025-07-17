@@ -20,3 +20,12 @@ export const filterProducts = (products, selectedCategory, searchTerm) => {
 		.filter((item) => item?.name?.toLowerCase().includes(searchTerm.toLowerCase()))
 		.sort((a, b) => a.name.localeCompare(b.name));
 };
+
+export const formatCurrency = (amount, currency) => {
+	return new Intl.NumberFormat("id-ID", {
+		style: "currency",
+		currency: currency,
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2,
+	}).format(amount);
+};

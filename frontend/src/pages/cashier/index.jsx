@@ -102,8 +102,8 @@ const Cashier = () => {
 					<AccountBubble absoluteRight={false} />
 				</header>
 
-				<main className="flex flex-1 flex-col lg:flex-row gap-4 p-4 overflow-hidden">
-					<section className="flex flex-col w-full lg:w-2/3 bg-white rounded shadow p-4 overflow-y-auto">
+				<main className="flex flex-1 lg:flex-row gap-4 p-4 overflow-hidden">
+					<section className="flex flex-col w-full lg:w-11/12 bg-white rounded shadow p-4 overflow-y-auto">
 						<h2 className="text-lg font-semibold mb-2">Items</h2>
 						<FilterButtons
 							categories={categories.map((cat) => cat.name)}

@@ -42,6 +42,7 @@ export const Button = ({
 		xxl: "px-8 py-5 text-2xl",
 		xxxl: "px-10 py-6 text-3xl",
 		icon: "p-2 text-lg",
+		custom: "",
 	};
 
 	return (
