@@ -1,10 +1,8 @@
-import React, { useState, useRef, useEffect } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUserCircle, faSignOutAlt, faDashboard } from "@fortawesome/free-solid-svg-icons";
-
+import { faDashboard, faSignOutAlt, faUserCircle } from "@fortawesome/free-solid-svg-icons";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import clsx from "clsx";
 import useStore from "../hooks/store/useStore";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { LinkToButton } from "./LinkToButton";
 
 export const AccountBubble = () => {
@@ -22,7 +20,6 @@ export const AccountBubble = () => {
 		navigate("/login");
 	};
 
-	// Close dropdown when clicking outside
 	useEffect(() => {
 		const handleClickOutside = (e) => {
 			if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -38,7 +35,7 @@ export const AccountBubble = () => {
 	if (!user) return null;
 
 	return (
-		<div className="absolute right-0 top-0 inline-block text-left" ref={dropdownRef}>
+		<div className="relative" ref={dropdownRef}>
 			<button
 				onClick={() => setOpen(!open)}
 				className="flex items-center gap-2 p-3 hover:bg-zinc-700 rounded transition-colors duration-150"
@@ -48,17 +45,12 @@ export const AccountBubble = () => {
 			</button>
 
 			{open && (
-				<div
-					className={clsx(
-						"absolute right-0 mt-2 w-56 origin-top-right rounded bg-white shadow-lg ring-1 ring-black ring-opacity-5",
-						"z-50"
-					)}
-				>
+				<div className="absolute right-0 mt-2 w-56 origin-top-right rounded bg-white shadow-lg ring-1 ring-black ring-opacity-5 z-50">
 					<div className="px-4 py-3">
-						<p className="text-sm font-medium">{user.username}</p>
+						<p className="text-sm text-zinc-800 font-medium">{user.username}</p>
 						{user.role && <p className="text-xs text-zinc-500 capitalize">{user.role}</p>}
 					</div>
-					{isCashier || isOrderList ? (
+					{(isCashier || isOrderList) && (
 						<LinkToButton
 							link="/dashboard"
 							title="Go to Dashboard"
@@ -66,7 +58,7 @@ export const AccountBubble = () => {
 							icon={{ name: faDashboard, color: "text-blue-500" }}
 							allowedRoles={["admin"]}
 						/>
-					) : null}
+					)}
 					<button
 						onClick={onLogout}
 						className="flex items-center gap-2 w-full px-4 py-2 text-left text-sm hover:bg-zinc-100 text-red-400"
