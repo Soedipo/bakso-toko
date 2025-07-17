@@ -8,6 +8,7 @@ import { LoadingSpinner } from "../../components/LoadingSpinner";
 import useGetCategories from "../../hooks/store/useGetCategories";
 import useGetProducts from "../../hooks/store/useGetProducts";
 import { filterProducts } from "../../libs/utils";
+import { ConfirmModal } from "../../components/ConfirmModal";
 
 const Cashier = () => {
 	const { categories, loadingFilter } = useGetCategories();
@@ -62,7 +63,6 @@ const Cashier = () => {
 					{/* Item List */}
 					<div className="flex flex-col w-1/2 bg-gray-200 p-4 rounded shadow">
 						<h2 className="text-xl font-semibold">Items</h2>
-
 						<FilterButtons
 							categories={categories.map((cat) => cat.name)}
 							selected={selectedCategory}
@@ -96,26 +96,16 @@ const Cashier = () => {
 					<h1 className="font-bold justify-center mt-4 text-center">Kasir</h1>
 				</div>
 
-				{showCheckout && (
-					<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-						<div className="bg-white p-6 rounded shadow-lg w-80 text-center">
-							<h3 className="text-xl font-semibold mb-4">Confirm Checkout</h3>
-							<p className="mb-4">Total: Rp{total}</p>
-							<button
-								className="bg-green-600 text-white px-4 py-2 rounded mr-2"
-								onClick={() => {
-									setCartItems([]);
-									setShowCheckout(false);
-								}}
-							>
-								Confirm
-							</button>
-							<button className="bg-gray-400 text-white px-4 py-2 rounded" onClick={() => setShowCheckout(false)}>
-								Cancel
-							</button>
-						</div>
-					</div>
-				)}
+				<ConfirmModal
+					title="Confirm Checkout"
+					description={`Total: Rp${total}`}
+					visible={showCheckout}
+					confirmCallback={() => {
+						setCartItems([]);
+						setShowCheckout(false);
+					}}
+					cancelCallback={() => setShowCheckout(false)}
+				/>
 			</div>
 		</>
 	);

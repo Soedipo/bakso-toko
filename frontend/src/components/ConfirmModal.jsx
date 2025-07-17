@@ -1,0 +1,68 @@
+import React, { useEffect, useRef } from "react";
+
+export const ConfirmModal = ({
+	title = "",
+	description = "",
+	confirmButtonTag = "Confirm",
+	cancelButtonTag = "Cancel",
+	visible = false,
+	confirmCallback = () => {},
+	cancelCallback = () => {},
+	widthClass = "w-96", // e.g., "w-96", "w-[500px]"
+}) => {
+	const modalRef = useRef(null);
+
+	// Close on ESC key
+	useEffect(() => {
+		const handleKeyDown = (e) => {
+			if (e.key === "Escape") {
+				cancelCallback();
+			}
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [cancelCallback]);
+
+	// Click outside to close
+	useEffect(() => {
+		const handleClickOutside = (e) => {
+			if (modalRef.current && !modalRef.current.contains(e.target)) {
+				cancelCallback();
+			}
+		};
+		document.addEventListener("mousedown", handleClickOutside);
+		return () => document.removeEventListener("mousedown", handleClickOutside);
+	}, [cancelCallback]);
+
+	return (
+		<div
+			className={`fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity duration-300 ${
+				visible ? "opacity-100" : "opacity-0 pointer-events-none"
+			}`}
+		>
+			<div
+				ref={modalRef}
+				className={`bg-white p-6 rounded shadow-lg text-center relative transform transition-transform duration-300 ${
+					visible ? "scale-100" : "scale-95"
+				} ${widthClass}`}
+			>
+				<h3 className="text-xl font-semibold mb-4">{title}</h3>
+				<p className="mb-6">{description}</p>
+				<div className="flex justify-center gap-2">
+					<button
+						className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition"
+						onClick={confirmCallback}
+					>
+						{confirmButtonTag}
+					</button>
+					<button
+						className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition"
+						onClick={cancelCallback}
+					>
+						{cancelButtonTag}
+					</button>
+				</div>
+			</div>
+		</div>
+	);
+};
