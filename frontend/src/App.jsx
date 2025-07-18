@@ -16,22 +16,36 @@ import Cashier from "./pages/cashier";
 import useStore from "./hooks/store/useStore";
 import { setAuthToken } from "./libs/apiCall";
 import { Toaster } from "sonner";
-import SideMain from "./components/SideMain";
+import SideMain from "./components/AdminLayout";
 import { SideNav } from "./components/SideNav";
+import AdminLayout from "./components/AdminLayout";
 
-const RootAdmin = () => {
+const AdminRoot = () => {
 	const { user } = useStore((state) => state);
 
 	setAuthToken(user?.token || "");
 
-	return !user ? (
+	return !user && user.role.include(["admin"]) ? (
 		<Navigate to="/login" replace={true} />
 	) : (
 		<>
-			<SideNav />
-			<SideMain>
+			<AdminLayout>
 				<Outlet />
-			</SideMain>
+			</AdminLayout>
+		</>
+	);
+};
+
+const CashierRoot = () => {
+	const { user } = useStore((state) => state);
+
+	setAuthToken(user?.token || "");
+
+	return !user && user.role.include(["cashier"]) ? (
+		<Navigate to="/login" replace={true} />
+	) : (
+		<>
+			<Outlet />
 		</>
 	);
 };
@@ -43,12 +57,8 @@ function App() {
 			element: <Login />,
 		},
 		{
-			element: <RootAdmin />,
+			element: <AdminRoot />,
 			children: [
-				{
-					path: "/cashier",
-					element: <Cashier />,
-				},
 				{
 					path: "/",
 					element: <Navigate to="/dashboard" />,
@@ -69,6 +79,23 @@ function App() {
 					path: "/register",
 					element: <Register />,
 				},
+				{
+					path: "/cashier",
+					element: <Cashier />,
+				},
+			],
+		},
+		{
+			element: <CashierRoot />,
+			children: [
+				{
+					path: "/",
+					element: <Navigate to="/cashier" />,
+				},
+				{
+					path: "/cashier",
+					element: <Cashier />,
+				},
 			],
 		},
 	]);
@@ -77,7 +104,7 @@ function App() {
 		<>
 			<RouterProvider router={router} />
 
-			<Toaster richColors position="bottom-right" />
+			<Toaster richColors position="bottom-right" expand={true} />
 		</>
 	);
 }
