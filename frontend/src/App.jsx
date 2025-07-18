@@ -16,6 +16,8 @@ import Cashier from "./pages/cashier";
 import useStore from "./hooks/store/useStore";
 import { setAuthToken } from "./libs/apiCall";
 import { Toaster } from "sonner";
+import SideMain from "./components/SideMain";
+import { SideNav } from "./components/SideNav";
 
 const RootAdmin = () => {
 	const { user } = useStore((state) => state);
@@ -26,7 +28,10 @@ const RootAdmin = () => {
 		<Navigate to="/login" replace={true} />
 	) : (
 		<>
-			<Outlet />
+			<SideNav />
+			<SideMain>
+				<Outlet />
+			</SideMain>
 		</>
 	);
 };
@@ -72,7 +77,7 @@ function App() {
 		<>
 			<RouterProvider router={router} />
 
-			<Toaster richColors position="top-center" />
+			<Toaster richColors position="bottom-right" />
 		</>
 	);
 }

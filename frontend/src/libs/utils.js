@@ -1,10 +1,11 @@
 import useStore from "../hooks/store/useStore";
 
 // checkAuth.js
-export const checkAuth = (status) => {
-	if (status === "auth_failed") {
+export const checkAuth = (status = "") => {
+	const userStore = useStore.getState();
+
+	if (status === "auth_failed" || !userStore.user) {
 		// note: you must get the store outside of a hook
-		const userStore = useStore.getState();
 		console.log(userStore.user);
 		if (userStore.user) {
 			userStore.signOut();
