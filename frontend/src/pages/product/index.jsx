@@ -8,12 +8,13 @@ import { productFields } from "../../constants/product";
 import useGetProducts from "../../hooks/store/useGetProducts";
 import useGetCategories from "../../hooks/store/useGetCategories";
 import { ProductFormModal } from "../../components/ProductFormModal";
+import { LoadingSpinner } from "../../components/LoadingSpinner";
 
 const Product = () => {
 	const [order, setOrder] = useState("desc");
 	const [showProductForm, setShowProductForm] = useState(false);
-	const { products, loadingProduct } = useGetProducts();
-	const { categories, loadingCategories, reloadProduct } = useGetCategories();
+	const { products, loadingProduct, reloadProduct } = useGetProducts();
+	const { categories, loadingCategories } = useGetCategories();
 	const [selectedIds, setSelectedIds] = useState([]);
 	const tableColumns = productFields.filter((field) => field.showInTable);
 
@@ -78,7 +79,11 @@ const Product = () => {
 							<div className="w-full text-left border-collapse">
 								<TableColumn tableColumns={tableColumns} setOrder={setOrder} />
 								{loadingProduct ? (
-									<div className="text-center py-4">Loading products...</div>
+									<>
+										<div className="text-center py-4">
+											<LoadingSpinner loading={loadingProduct} className={""} /> Loading products...
+										</div>
+									</>
 								) : (
 									<ProductList
 										products={products}

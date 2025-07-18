@@ -14,6 +14,7 @@ export const AccountBubble = (absoluteRight = true) => {
 	const location = useLocation();
 	const isCashier = location.pathname === "/cashier";
 	const isOrderList = location.pathname === "/order-list";
+	var rendered = false;
 
 	const onLogout = () => {
 		signOut();
@@ -22,6 +23,9 @@ export const AccountBubble = (absoluteRight = true) => {
 	};
 
 	useEffect(() => {
+		if (rendered) return;
+		rendered = true;
+		
 		const handleClickOutside = (e) => {
 			if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
 				setOpen(false);
