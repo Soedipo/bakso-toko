@@ -117,6 +117,89 @@ export const addProduct = async (req, res) => {
 	}
 };
 
+export const editProduct = async (req, res) => {
+	try {
+		const { id } = req.params;
+		console.log(id);
+		// Validate input
+		const data = await productSchema.validate(req.body, { stripUnknown: true });
+
+		// Find category_id by category_name
+		const categoryRes = await pool.query("SELECT id FROM productss_categoriess WHERE name = $1", [data.category_name]);
+
+		if (categoryRes.rowCount === 0) {
+			return res.status(400).json({
+				status: "failed",
+				message: `Category '${data.category_name}' not found`,
+			});
+		}
+
+		const categoryId = categoryRes.rows[0].id;
+
+		// Get updated_by from authenticated user UUID
+		const userId = req.body?.user?.userId;
+
+		const userRes = await pool.query("SELECT id FROM userss WHERE uuid = $1", [userId]);
+
+		if (userRes.rowCount === 0) {
+			return res.status(401).json({
+				status: "failed",
+				message: "Unauthorized: user not found",
+			});
+		}
+
+		const updatedBy = userRes.rows[0].id; // TODO: will update the column for "Updated By" field
+
+		// Update product
+		const updateRes = await pool.query(
+			`UPDATE productss
+			 SET name = $1,
+				 description = $2,
+				 price = $3,
+				 stock_quantity = $4,
+				 category_id = $5,
+				 updatedat = CURRENT_TIMESTAMP
+			 WHERE uuid = $6
+			 RETURNING uuid, name, price, stock_quantity`,
+			[data.name, data.description, data.price, data.stock_quantity, categoryId, id]
+		);
+
+		if (updateRes.rowCount === 0) {
+			return res.status(404).json({
+				status: "failed",
+				message: "Product not found",
+			});
+		}
+
+		const updatedProduct = updateRes.rows[0];
+
+		res.status(200).json({
+			status: "success",
+			message: "Product updated",
+			data: {
+				productId: updatedProduct.uuid,
+				name: updatedProduct.name,
+				price: updatedProduct.price,
+				stock_quantity: updatedProduct.stock_quantity,
+			},
+		});
+	} catch (error) {
+		console.error(error);
+
+		if (error.name === "ValidationError") {
+			return res.status(400).json({
+				status: "failed",
+				message: error.message,
+			});
+		}
+
+		res.status(500).json({
+			status: "failed",
+			message: "Server error",
+		});
+	}
+};
+
 export const deleteProductByUuid = async (req, res) => {
 	const { id } = req.params;
 
