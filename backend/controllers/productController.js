@@ -120,7 +120,7 @@ export const addProduct = async (req, res) => {
 export const editProduct = async (req, res) => {
 	try {
 		const { id } = req.params;
-		console.log(id);
+
 		// Validate input
 		const data = await productSchema.validate(req.body, { stripUnknown: true });
 
@@ -305,7 +305,7 @@ export const upload = multer({
 // Upload image controller
 export const uploadProductImage = async (req, res) => {
 	const { productId } = req?.body;
-	console.error(productId);
+	console.log(req.file);
 	if (!productId) {
 		return res.status(400).json({ status: "failed", message: "No specified product" });
 	}

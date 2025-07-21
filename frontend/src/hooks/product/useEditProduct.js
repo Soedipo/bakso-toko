@@ -5,19 +5,34 @@ import { toast } from "sonner";
 export const useEditProduct = ({ onSuccess, onClose, reset }) => {
 	const [loading, setLoading] = useState(false);
 
-	const editProduct = async (id, formData) => {
+	const editProduct = async (id, data) => {
 		try {
 			setLoading(true);
-
+			const price = typeof data.price === "string" ? parseFloat(data.price) : data.price;
 			const payload = {
-				name: formData.name,
-				description: formData.description,
-				price: parseFloat(formData.price),
-				stock_quantity: parseInt(formData.stock_quantity, 10),
-				category_name: formData.category_name,
+				name: data.name,
+				description: data.description,
+				price: price,
+				stock_quantity: parseInt(data.stock_quantity, 10),
+				category_name: data.category_name,
 			};
 
-			const { data: res } = await api.put(`/products/${id}`, payload);
+			const { data: res } = await api.put(`/product/${id}`, payload);
+
+			if (res?.data?.productId && data.imageFile.length > 0) {
+				try {
+					const formData = new FormData();
+					formData.append("productId", id);
+					formData.append("image", data.imageFile[0]);
+
+					await api.post("/product/upload-image", formData, {
+						headers: { "Content-Type": "multipart/form-data" },
+					});
+				} catch (imageErr) {
+					toast.error("Failed to upload image: " + (imageErr?.response?.data?.message || imageErr.message));
+					return;
+				}
+			}
 
 			toast.success("Product updated successfully");
 			onSuccess?.(res.data);

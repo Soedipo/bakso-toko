@@ -16,6 +16,7 @@ const Product = () => {
 	const { categories, loadingCategories } = useGetCategories();
 	const [order, setOrder] = useState("desc");
 	const [showProductForm, setShowProductForm] = useState(false);
+	const [editingProduct, setEditingProduct] = useState(null);
 	const [selectedIds, setSelectedIds] = useState([]);
 	const tableColumns = productFields.filter((field) => field.showInTable);
 
@@ -52,27 +53,37 @@ const Product = () => {
 				{showProductForm && (
 					<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm px-2">
 						<div className="relative bg-zinc-800 p-6 rounded-xl shadow-lg w-full max-w-lg text-white">
-							{/* Close button */}
 							<button
 								className="absolute top-4 right-4 text-gray-400 hover:text-white transition"
-								onClick={() => setShowProductForm(false)}
+								onClick={() => {
+									setShowProductForm(false);
+									setEditingProduct(null);
+								}}
 							>
 								<FontAwesomeIcon icon={faMultiply} size="lg" />
 							</button>
-							<h2 className="text-xl font-bold mb-6">Tambah Produk</h2>
+
+							<h2 className="text-xl font-bold mb-6">{editingProduct ? "Edit Product" : "Tambah Produk"}</h2>
+
 							<ProductFormModal
+								mode={editingProduct ? "edit" : "create"}
+								initialData={editingProduct}
 								categories={categories}
 								onSuccess={() => {
 									reloadProduct();
 									setShowProductForm(false);
+									setEditingProduct(null);
 								}}
-								onClose={() => setShowProductForm(false)}
+								onClose={() => {
+									setShowProductForm(false);
+									setEditingProduct(null);
+								}}
 							/>
 						</div>
 					</div>
 				)}
 
-				<div className="text-lg overflow-x-auto rounded">
+				<div className="text-lg overflow-x-auto overflow-y-scroll rounded">
 					<div className="w-full text-left border-collapse">
 						<TableColumn tableColumns={tableColumns} setOrder={setOrder} />
 						{loadingProduct ? (
@@ -87,6 +98,11 @@ const Product = () => {
 								tableColumns={tableColumns}
 								selectedIds={selectedIds}
 								toggleSelect={toggleSelect}
+								handleEdit={(product) => {
+									console.log("clicked");
+									setEditingProduct(product); // pass selected product object
+									setShowProductForm(true);
+								}}
 							/>
 						)}
 					</div>

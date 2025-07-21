@@ -41,7 +41,7 @@ const renderByType = {
 	delete: (_value, _checked, _onToggle, onDelete) => (
 		<FontAwesomeIcon icon={faTrashCan} className="text-red-500 cursor-pointer" onClick={onDelete} />
 	),
-	edit: (_value, _checked, _onToggle, onEdit) => (
+	edit: (_value, _checked, _onToggle, _onDelete, onEdit) => (
 		<FontAwesomeIcon icon={faEdit} className="text-yellow-500 cursor-pointer" onClick={onEdit} />
 	),
 	text: (value) => <span>{value}</span>,
@@ -64,7 +64,7 @@ export const TableRow = ({ rowData, columns, index, selectedIds = [], onSelect, 
 					isSelected,
 					() => onSelect?.(rowData.uuid || rowData.id),
 					() => onDelete?.(rowData.uuid || rowData.id),
-					() => onEdit?.(rowData.uuid || rowData.id),
+					() => onEdit?.(rowData)
 				);
 
 				return (

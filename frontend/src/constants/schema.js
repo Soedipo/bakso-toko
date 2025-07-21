@@ -27,7 +27,7 @@ export const ProductSchema = z.object({
 	name: z.string().min(1, "Product name is required"),
 	description: z.string().optional(),
 	price: z.string().min(1, "Price is required"),
-	stock_quantity: z.string().min(1, "Stock quantity is required"),
+	stock_quantity: z.coerce.number().min(1, "Stock quantity is required"),
 	category_name: z.string().min(1, "Category is required"),
 	imageFile: z.any().optional(),
 });
