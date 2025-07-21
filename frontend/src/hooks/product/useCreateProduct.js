@@ -9,7 +9,7 @@ export const useCreateProduct = ({ onSuccess, onClose } = {}) => {
 		try {
 			setLoading(true);
 
-			const { data: res } = await api.post("/product/add", data);
+			const { data: res } = await api.post("/product", data);
 
 			if (res?.data?.productId && data.imageFile?.[0]) {
 				try {
@@ -24,7 +24,7 @@ export const useCreateProduct = ({ onSuccess, onClose } = {}) => {
 					toast.success("Product created successfully");
 				} catch (imageErr) {
 					// Rollback product
-					await api.delete(`/product/delete/${res.data.productId}`);
+					await api.delete(`/product/${res.data.productId}`);
 					toast.error("Failed to upload image: " + (imageErr?.response?.data?.message || imageErr.message));
 					return;
 				}

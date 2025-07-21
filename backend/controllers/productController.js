@@ -136,19 +136,10 @@ export const editProduct = async (req, res) => {
 
 		const categoryId = categoryRes.rows[0].id;
 
+		////  TODO: will update the column for "Updated By" field
 		// Get updated_by from authenticated user UUID
-		const userId = req.body?.user?.userId;
-
-		const userRes = await pool.query("SELECT id FROM userss WHERE uuid = $1", [userId]);
-
-		if (userRes.rowCount === 0) {
-			return res.status(401).json({
-				status: "failed",
-				message: "Unauthorized: user not found",
-			});
-		}
-
-		const updatedBy = userRes.rows[0].id; // TODO: will update the column for "Updated By" field
+		// const userRes = await pool.query("SELECT id FROM userss WHERE uuid = $1", [req.body?.user?.userId]);
+		// const updatedBy = userRes.rows[0].id;
 
 		// Update product
 		const updateRes = await pool.query(
