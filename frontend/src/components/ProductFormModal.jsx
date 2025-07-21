@@ -23,14 +23,6 @@ export const ProductFormModal = ({ categories = [], onSuccess, onClose }) => {
 	});
 
 	const onSubmit = async (data) => {
-		const payload = {
-			name: data.name,
-			description: data.description,
-			price: parseFloat(data.price),
-			stock_quantity: parseInt(data.stock_quantity, 10),
-			category_name: data.category_name,
-		};
-
 		try {
 			setLoading(true);
 			const { data: res } = await api.post("/product/add", data);

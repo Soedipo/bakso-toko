@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { checkAuth } from "../../libs/utils";
 import { toast } from "sonner";
 import api from "../../libs/apiCall";
-import { tr } from "zod/v4/locales";
 
 const useGetProducts = () => {
 	const [products, setProducts] = useState([]);
@@ -28,7 +27,7 @@ const useGetProducts = () => {
 	useEffect(() => {
 		if (rendered) return;
 		rendered = true;
-		
+
 		fetchProducts();
 	}, []);
 

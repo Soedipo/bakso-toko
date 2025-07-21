@@ -5,13 +5,14 @@ import { SearchBar } from "../../components/SearchBar";
 import { Cart } from "../../components/Cart";
 import { AccountBubble } from "../../components/AccountBubble";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
-import useGetCategories from "../../hooks/store/useGetCategories";
-import useGetProducts from "../../hooks/store/useGetProducts";
+
 import { filterProducts } from "../../libs/utils";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { Button } from "../../components/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import useGetCategories from "../../hooks/product/useGetCategories";
+import useGetProducts from "../../hooks/product/useGetProducts";
 
 const Cashier = () => {
 	const { categories, loadingFilter } = useGetCategories();

@@ -5,10 +5,11 @@ import { faAdd, faCancel, faCross, faMultiply, faTrash } from "@fortawesome/free
 import { TableColumn } from "../../components/TableColumn";
 import { ProductList } from "../../components/ProductList";
 import { productFields } from "../../constants/product";
-import useGetProducts from "../../hooks/store/useGetProducts";
-import useGetCategories from "../../hooks/store/useGetCategories";
+
 import { ProductFormModal } from "../../components/ProductFormModal";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
+import useGetProducts from "../../hooks/product/useGetProducts";
+import useGetCategories from "../../hooks/product/useGetCategories";
 
 const Product = () => {
 	const [order, setOrder] = useState("desc");
