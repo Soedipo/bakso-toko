@@ -15,7 +15,7 @@ const authMiddleware = async (req, res, next) => {
 
 		if (req?.body) {
 			req.body.user = {
-				userId: userToken.id,
+				userId: userToken.userId,
 			};
 		}
 
