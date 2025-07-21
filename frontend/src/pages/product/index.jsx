@@ -12,10 +12,10 @@ import useGetProducts from "../../hooks/product/useGetProducts";
 import useGetCategories from "../../hooks/product/useGetCategories";
 
 const Product = () => {
-	const [order, setOrder] = useState("desc");
-	const [showProductForm, setShowProductForm] = useState(false);
 	const { products, loadingProduct, reloadProduct } = useGetProducts();
 	const { categories, loadingCategories } = useGetCategories();
+	const [order, setOrder] = useState("desc");
+	const [showProductForm, setShowProductForm] = useState(false);
 	const [selectedIds, setSelectedIds] = useState([]);
 	const tableColumns = productFields.filter((field) => field.showInTable);
 
