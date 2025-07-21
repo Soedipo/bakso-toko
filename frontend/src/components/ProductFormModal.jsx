@@ -5,14 +5,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
 import { ProductSchema } from "../constants/schema";
-import api from "../libs/apiCall";
 import { Input } from "./Input";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { useCreateProduct } from "../hooks/product/useCreateProduct";
 
 export const ProductFormModal = ({ categories = [], onSuccess, onClose }) => {
 	const { addProduct, loading } = useCreateProduct({ onSuccess, onClose });
-	// const [loading, setLoading] = useState(false);
 
 	const {
 		register,
