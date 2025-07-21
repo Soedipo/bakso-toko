@@ -10,10 +10,13 @@ import { ProductFormModal } from "../../components/ProductFormModal";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import useGetProducts from "../../hooks/product/useGetProducts";
 import useGetCategories from "../../hooks/product/useGetCategories";
+import { useDeleteProduct } from "../../hooks/product/useDeleteProduct";
 
 const Product = () => {
 	const { products, loadingProduct, reloadProduct } = useGetProducts();
 	const { categories, loadingCategories } = useGetCategories();
+	const { deleteProduct, deleteProductBulk } = useDeleteProduct({ onSuccess: reloadProduct });
+
 	const [order, setOrder] = useState("desc");
 	const [showProductForm, setShowProductForm] = useState(false);
 	const [editingProduct, setEditingProduct] = useState(null);
@@ -22,6 +25,19 @@ const Product = () => {
 
 	const toggleSelect = (id) => {
 		setSelectedIds((prev) => (prev.includes(id) ? prev.filter((uuid) => uuid !== id) : [...prev, id]));
+	};
+
+	const handleDelete = (productId) => {
+		if (Array.isArray(productId)) {
+			deleteProductBulk(productId);
+		} else {
+			deleteProduct(productId);
+		}
+	};
+
+	const handleEdit = (product) => {
+		setEditingProduct(product); // pass selected product object
+		setShowProductForm(true);
 	};
 
 	return (
@@ -98,11 +114,8 @@ const Product = () => {
 								tableColumns={tableColumns}
 								selectedIds={selectedIds}
 								toggleSelect={toggleSelect}
-								handleEdit={(product) => {
-									console.log("clicked");
-									setEditingProduct(product); // pass selected product object
-									setShowProductForm(true);
-								}}
+								handleDelete={handleDelete}
+								handleEdit={handleEdit}
 							/>
 						)}
 					</div>

@@ -10,10 +10,10 @@ export const useDeleteProduct = ({ onSuccess }) => {
 			setLoading(true);
 			await api.delete(`/product/delete/${id}`);
 			toast.success("Product deleted successfully");
-			onSuccess?.();
 		} catch (error) {
 			toast.error("Failed to delete product: " + (error?.response?.data?.message || error.message));
 		} finally {
+			onSuccess?.();
 			setLoading(false);
 		}
 	};
@@ -25,13 +25,13 @@ export const useDeleteProduct = ({ onSuccess }) => {
 				data: { ids },
 			});
 			toast.success("Product(s) deleted successfully");
-			onSuccess?.();
 		} catch (error) {
 			toast.error("Failed to delete product(s): " + (error?.response?.data?.message || error.message));
 		} finally {
+			onSuccess?.();
 			setLoading(false);
 		}
 	};
 
-	return { deleteProduct, loading };
+	return { deleteProduct, deleteProductBulk, loading };
 };
