@@ -219,7 +219,7 @@ export const loginUser = async (req, res) => {
 		}
 
 		const user = {
-			id: userResult.rows[0].uuid,
+			userId: userResult.rows[0].uuid,
 			username: userResult.rows[0].username,
 			email: userResult.rows[0].email,
 			role: userResult.rows[0].role,
