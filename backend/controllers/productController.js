@@ -218,6 +218,41 @@ export const deleteProductByUuid = async (req, res) => {
 	}
 };
 
+export const deleteProductsBulk = async (req, res) => {
+	console.log(req.body);
+	const { ids } = req?.body;
+	if (!Array.isArray(ids) || ids.length === 0) {
+		return res.status(400).json({
+			status: "failed",
+			message: "No product IDs provided",
+		});
+	}
+
+	try {
+		const placeholders = ids.map((_, i) => `$${i + 1}`).join(", ");
+		const result = await pool.query(`DELETE FROM productss WHERE uuid IN (${placeholders}) RETURNING uuid`, ids);
+
+		if (result.rowCount === 0) {
+			return res.status(404).json({
+				status: "failed",
+				message: "No products found to delete",
+			});
+		}
+
+		res.status(200).json({
+			status: "success",
+			message: `${result.rowCount} product(s) deleted`,
+			data: result.rows.map((row) => row.uuid),
+		});
+	} catch (error) {
+		console.error(error);
+		res.status(500).json({
+			status: "failed",
+			message: "Server error",
+		});
+	}
+};
+
 // Get Categories
 export const getAllCategories = async (req, res) => {
 	try {

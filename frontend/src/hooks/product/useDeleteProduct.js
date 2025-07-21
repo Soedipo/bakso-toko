@@ -8,11 +8,26 @@ export const useDeleteProduct = ({ onSuccess }) => {
 	const deleteProduct = async (id) => {
 		try {
 			setLoading(true);
-			await api.delete(`/product/${id}`);
+			await api.delete(`/product/delete/${id}`);
 			toast.success("Product deleted successfully");
 			onSuccess?.();
 		} catch (error) {
 			toast.error("Failed to delete product: " + (error?.response?.data?.message || error.message));
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	const deleteProductBulk = async (ids) => {
+		try {
+			setLoading(true);
+			await api.delete(`/product/delete-bulk`, {
+				data: { ids },
+			});
+			toast.success("Product(s) deleted successfully");
+			onSuccess?.();
+		} catch (error) {
+			toast.error("Failed to delete product(s): " + (error?.response?.data?.message || error.message));
 		} finally {
 			setLoading(false);
 		}
