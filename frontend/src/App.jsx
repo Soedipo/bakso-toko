@@ -7,6 +7,7 @@ import {
 	Navigate,
 	Outlet,
 } from "react-router-dom";
+import { useEffect } from "react";
 import Dashboard from "./pages/Dashboard";
 import Register from "./pages/auth/register";
 import Login from "./pages/auth/login";
@@ -19,35 +20,22 @@ import { Toaster } from "sonner";
 import SideMain from "./components/AdminLayout";
 import { SideNav } from "./components/SideNav";
 import AdminLayout from "./components/AdminLayout";
+import ProtectedRoot from "./components/routes/ProtectedRoot";
+import RoleRoute from "./components/routes/RoleRoute";
 
-const AdminRoot = () => {
+const RoleRedirect = () => {
 	const { user } = useStore((state) => state);
 
-	setAuthToken(user?.token || "");
+	if (!user) return <Navigate to="/login" replace />;
 
-	return !user && user.role.include(["admin"]) ? (
-		<Navigate to="/login" replace={true} />
-	) : (
-		<>
-			<AdminLayout>
-				<Outlet />
-			</AdminLayout>
-		</>
-	);
-};
-
-const CashierRoot = () => {
-	const { user } = useStore((state) => state);
-
-	setAuthToken(user?.token || "");
-
-	return !user && user.role.include(["cashier"]) ? (
-		<Navigate to="/login" replace={true} />
-	) : (
-		<>
-			<Outlet />
-		</>
-	);
+	switch (user.role) {
+		case "admin":
+			return <Navigate to="/dashboard" replace />;
+		case "cashier":
+			return <Navigate to="/cashier" replace />;
+		default:
+			return <Navigate to="/unauthorized" replace />;
+	}
 };
 
 function App() {
@@ -57,45 +45,69 @@ function App() {
 			element: <Login />,
 		},
 		{
-			element: <AdminRoot />,
+			path: "/",
+			element: <ProtectedRoot />,
 			children: [
 				{
-					path: "/",
-					element: <Navigate to="/dashboard" />,
+					index: true,
+					element: <RoleRedirect />,
 				},
 				{
-					path: "/dashboard",
-					element: <Dashboard />,
+					path: "dashboard",
+					element: (
+						<RoleRoute allowedRoles={["admin"]}>
+							<AdminLayout>
+								<Dashboard />
+							</AdminLayout>
+						</RoleRoute>
+					),
 				},
 				{
-					path: "/account",
-					element: <Account />,
+					path: "product",
+					element: (
+						<RoleRoute allowedRoles={["admin"]}>
+							<AdminLayout>
+								<Product />
+							</AdminLayout>
+						</RoleRoute>
+					),
 				},
 				{
-					path: "/product",
-					element: <Product />,
+					path: "account",
+					element: (
+						<RoleRoute allowedRoles={["admin"]}>
+							<AdminLayout>
+								<Account />
+							</AdminLayout>
+						</RoleRoute>
+					),
 				},
 				{
-					path: "/register",
-					element: <Register />,
+					path: "register",
+					element: (
+						<RoleRoute allowedRoles={["admin"]}>
+							<AdminLayout>
+								<Register />
+							</AdminLayout>
+						</RoleRoute>
+					),
 				},
 				{
-					path: "/cashier",
-					element: <Cashier />,
+					path: "cashier",
+					element: (
+						<RoleRoute allowedRoles={["admin", "cashier"]}>
+							<Cashier />
+						</RoleRoute>
+					),
 				},
-			],
-		},
-		{
-			element: <CashierRoot />,
-			children: [
-				{
-					path: "/",
-					element: <Navigate to="/cashier" />,
-				},
-				{
-					path: "/cashier",
-					element: <Cashier />,
-				},
+				// {
+				// 	path: "unauthorized",
+				// 	element: <Unauthorized />,
+				// },
+				// {
+				// 	path: "*",
+				// 	element: <NotFound />,
+				// },
 			],
 		},
 	]);

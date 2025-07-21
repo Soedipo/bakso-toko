@@ -41,10 +41,9 @@ const Register = () => {
 
 	return (
 		<>
-			<SideNav />
-			<div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 text-white">
-				<div className="bg-zinc-800 p-6 rounded-md w-full max-w-md">
-					<h1 className="text-2xl font-semibold mb-4">Register</h1>
+			<div className="flex flex-col items-center justify-center h-full w-full text-white">
+				<div className="bg-zinc-800 p-6 rounded-md w-full max-w-xl">
+					<h1 className="text-2xl font-semibold mb-4">Register new member</h1>
 					<form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
 						<div>
 							<label>Email</label>
