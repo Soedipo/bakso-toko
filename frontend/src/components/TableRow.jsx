@@ -7,7 +7,7 @@ const renderByType = {
 			<img
 				src={`${import.meta.env.VITE_IMAGE_URL + value}`}
 				alt="preview"
-				className="h-20 w-20 object-cover rounded-lg border border-gray-600 shadow"
+				className="h-20 w-20 object-cover rounded-lg border border-gray-600 shadow text-xs text-gray-400"
 			/>
 		) : (
 			<div className="flex items-center justify-center h-20 w-20 bg-zinc-700 rounded-lg text-xs text-gray-400 border border-zinc-600">
