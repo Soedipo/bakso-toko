@@ -8,9 +8,11 @@ import { ProductSchema } from "../constants/schema";
 import api from "../libs/apiCall";
 import { Input } from "./Input";
 import { LoadingSpinner } from "./LoadingSpinner";
+import { useCreateProduct } from "../hooks/product/useCreateProduct";
 
 export const ProductFormModal = ({ categories = [], onSuccess, onClose }) => {
-	const [loading, setLoading] = useState(false);
+	const { addProduct, loading } = useCreateProduct({ onSuccess, onClose });
+	// const [loading, setLoading] = useState(false);
 
 	const {
 		register,
@@ -23,35 +25,7 @@ export const ProductFormModal = ({ categories = [], onSuccess, onClose }) => {
 	});
 
 	const onSubmit = async (data) => {
-		try {
-			setLoading(true);
-			const { data: res } = await api.post("/product/add", data);
-
-			if (res?.data?.productId && data.imageFile?.[0]) {
-				try {
-					const formData = new FormData();
-					formData.append("productId", res?.data?.productId);
-					formData.append("image", data.imageFile[0]);
-
-					await api.post(`product/upload-image`, formData, {
-						headers: { "Content-Type": "multipart/form-data" },
-					});
-					toast.success("Product created successfully");
-				} catch (imageErr) {
-					// Rollback: delete the product
-					await api.delete(`/product/delete/${res.data.productId}`);
-					toast.error("Failed to upload image: " + (imageErr?.response?.data?.message || imageErr.message));
-				}
-			}
-
-			onSuccess?.();
-			reset();
-			onClose?.();
-		} catch (error) {
-			toast.error(error?.response?.data?.message || error.message);
-		} finally {
-			setLoading(false);
-		}
+		addProduct(data, reset);
 	};
 
 	return (
