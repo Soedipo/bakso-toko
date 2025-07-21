@@ -5,7 +5,6 @@ import { SideNav } from "../../components/SideNav";
 import { RegisterSchema } from "../../constants/schema";
 import api from "../../libs/apiCall";
 import { toast } from "sonner";
-import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { ConfirmModal } from "../../components/ConfirmModal";
