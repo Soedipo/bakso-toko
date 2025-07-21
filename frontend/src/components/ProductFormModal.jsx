@@ -33,18 +33,25 @@ export const ProductFormModal = ({ categories = [], onSuccess, onClose }) => {
 
 		try {
 			setLoading(true);
-			const { data: res } = await api.post("/product", payload);
+			const { data: res } = await api.post("/product/add", data);
 
-			if (res?.data?.uuid && data.imageFile?.[0]) {
-				const formData = new FormData();
-				formData.append("image", data.imageFile[0]);
+			if (res?.data?.productId && data.imageFile?.[0]) {
+				try {
+					const formData = new FormData();
+					formData.append("productId", res?.data?.productId);
+					formData.append("image", data.imageFile[0]);
 
-				await api.post(`/product/${res.data.uuid}/upload`, formData, {
-					headers: { "Content-Type": "multipart/form-data" },
-				});
+					await api.post(`product/upload-image`, formData, {
+						headers: { "Content-Type": "multipart/form-data" },
+					});
+					toast.success("Product created successfully");
+				} catch (imageErr) {
+					// Rollback: delete the product
+					await api.delete(`/product/delete/${res.data.productId}`);
+					toast.error("Failed to upload image: " + (imageErr?.response?.data?.message || imageErr.message));
+				}
 			}
 
-			toast.success("Product created successfully");
 			onSuccess?.();
 			reset();
 			onClose?.();

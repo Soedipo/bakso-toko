@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { faEdit, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 
 const renderByType = {
 	image: (value, _checked, _onToggle) =>
@@ -27,13 +27,12 @@ const renderByType = {
 
 	number: (value) => <span>{value}</span>,
 	date: (value) =>
-		new Date(value).toLocaleString("en-GB", {
+		new Date(value).toLocaleString("id-ID", {
 			day: "2-digit",
 			month: "2-digit",
 			year: "numeric",
 			hour: "2-digit",
 			minute: "2-digit",
-			second: "2-digit",
 			hour12: false,
 		}),
 	checkbox: (_value, checked, onToggle) => (
@@ -42,10 +41,13 @@ const renderByType = {
 	delete: (_value, _checked, _onToggle, onDelete) => (
 		<FontAwesomeIcon icon={faTrashCan} className="text-red-500 cursor-pointer" onClick={onDelete} />
 	),
+	edit: (_value, _checked, _onToggle, onEdit) => (
+		<FontAwesomeIcon icon={faEdit} className="text-yellow-500 cursor-pointer" onClick={onEdit} />
+	),
 	text: (value) => <span>{value}</span>,
 };
 
-export const TableRow = ({ rowData, columns, index, selectedIds = [], onSelect, onDelete }) => {
+export const TableRow = ({ rowData, columns, index, selectedIds = [], onSelect, onDelete, onEdit }) => {
 	const isSelected = selectedIds.includes(rowData.uuid || rowData.id); // depends on your key
 
 	return (
@@ -61,7 +63,8 @@ export const TableRow = ({ rowData, columns, index, selectedIds = [], onSelect, 
 					value,
 					isSelected,
 					() => onSelect?.(rowData.uuid || rowData.id),
-					() => onDelete?.(rowData.uuid || rowData.id)
+					() => onDelete?.(rowData.uuid || rowData.id),
+					() => onEdit?.(rowData.uuid || rowData.id),
 				);
 
 				return (

@@ -7,5 +7,6 @@ export const productFields = [
   { key: "price", title: "Harga", type: "price", required: true, width: "w-2/12", showInForm: true, showInTable: true },
   { key: "stock_quantity", title: "Stok", type: "number", required: true, width: "w-2/12", showInForm: true, showInTable: true },
   { key: "updatedat", title: "Terakhir Diubah", type: "date", required: false, width: "w-[15%]", showInForm: true, showInTable: true },
-  { key: "delete", title: "", type: "delete", width: "w-[5%]", showInForm: false, showInTable: true },
+  { key: "edit", title: "", type: "edit", width: "w-[2.5%]", showInForm: false, showInTable: true },
+  { key: "delete", title: "", type: "delete", width: "w-[2.5%]", showInForm: false, showInTable: true },
 ];
