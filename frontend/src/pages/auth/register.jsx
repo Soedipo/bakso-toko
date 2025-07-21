@@ -8,14 +8,17 @@ import { toast } from "sonner";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
+import { ConfirmModal } from "../../components/ConfirmModal";
 
 const Register = () => {
 	const [loading, setLoading] = useState();
+	const [onConfirm, setOnConfirm] = useState();
 
 	const {
 		register,
 		handleSubmit,
 		formState: { errors },
+		reset,
 	} = useForm({
 		resolver: zodResolver(RegisterSchema),
 	});
@@ -26,17 +29,27 @@ const Register = () => {
 
 			const { data: res } = await api.post("/auth/register", data);
 
-			setTimeout(() => {
-				if (res?.user) {
-					toast.success("Registered successfully");
-				}
-			}, 1500);
+			if (res?.user) {
+				toast.success("Registered successfully");
+				reset();
+			}
 		} catch (error) {
 			setLoading(false);
 			toast.error(error?.response?.data?.message || error.message);
 		} finally {
 			setLoading(false);
 		}
+	};
+
+	const confirmModal = {
+		title: "Confirmation",
+		description: "Are you sure you want to add a new user?",
+		confirmCallback: () => {
+			setOnConfirm(false);
+		},
+		cancelCallback: () => {
+			setOnConfirm(false);
+		},
 	};
 
 	return (
@@ -82,10 +95,22 @@ const Register = () => {
 							</select>
 							{errors.role && <p className="text-red-500 text-sm">{errors.role.message}</p>}
 						</div>
-						<button type="submit" className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded mt-2">
+						<button
+							onClick={() => setOnConfirm(true)}
+							type="button"
+							className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded mt-2"
+						>
 							<LoadingSpinner loading={loading} />
 							Register
 						</button>
+						<ConfirmModal
+							title={confirmModal.title}
+							confirmType="submit"
+							description={confirmModal.description}
+							visible={onConfirm}
+							confirmCallback={confirmModal.confirmCallback}
+							cancelCallback={confirmModal.cancelCallback}
+						/>
 					</form>
 				</div>
 			</div>

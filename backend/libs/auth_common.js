@@ -4,7 +4,7 @@ import bcrypt from "bcrypt";
 export const generateToken = (user) => {
 	const token = JWT.sign(
 		{
-			id: user.id,
+			userId: user.userId,
 			email: user.email,
 			username: user.username,
 		},

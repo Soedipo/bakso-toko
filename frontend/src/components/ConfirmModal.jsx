@@ -3,6 +3,8 @@ import React, { useEffect, useRef } from "react";
 export const ConfirmModal = ({
 	title = "",
 	description = "",
+	confirmType = "button",
+	cancelType = "button",
 	confirmButtonTag = "Confirm",
 	cancelButtonTag = "Cancel",
 	visible = false,
@@ -46,16 +48,18 @@ export const ConfirmModal = ({
 					visible ? "scale-100" : "scale-95"
 				} ${widthClass}`}
 			>
-				<h3 className="text-xl font-semibold mb-4">{title}</h3>
-				<p className="mb-6">{description}</p>
+				<h3 className="text-xl font-semibold mb-4 text-gray-900">{title}</h3>
+				<p className="mb-6 text-gray-800">{description}</p>
 				<div className="flex justify-center gap-2">
 					<button
+						type={confirmType}
 						className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition"
 						onClick={confirmCallback}
 					>
 						{confirmButtonTag}
 					</button>
 					<button
+						type={cancelType}
 						className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition"
 						onClick={cancelCallback}
 					>
