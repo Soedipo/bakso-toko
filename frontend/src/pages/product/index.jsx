@@ -25,7 +25,7 @@ const Product = () => {
 	return (
 		<>
 			<h1 className="text-3xl font-bold text-center mb-6 mt-6">Produk</h1>
-			<div className="transactions w-full bg-zinc-800 shadow-md rounded-lg p-6">
+			<div className="w-full bg-zinc-800 shadow-md rounded-lg p-6">
 				<div className="flex justify-between items-center mb-4">
 					<h3 className="text-2xl font-semibold text-zinc-200">📦 List Produk</h3>
 					<div className="flex text-lg gap-2">
@@ -71,7 +71,7 @@ const Product = () => {
 					</div>
 				)}
 
-				<div className="text-lg overflow-x-auto border border-zinc-600 rounded">
+				<div className="text-lg overflow-x-auto rounded">
 					<div className="w-full text-left border-collapse">
 						<TableColumn tableColumns={tableColumns} setOrder={setOrder} />
 						{loadingProduct ? (

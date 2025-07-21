@@ -26,7 +26,16 @@ const renderByType = {
 	),
 
 	number: (value) => <span>{value}</span>,
-	date: (value) => new Date(value).toLocaleString(),
+	date: (value) =>
+		new Date(value).toLocaleString("en-GB", {
+			day: "2-digit",
+			month: "2-digit",
+			year: "numeric",
+			hour: "2-digit",
+			minute: "2-digit",
+			second: "2-digit",
+			hour12: false,
+		}),
 	checkbox: (_value, checked, onToggle) => (
 		<input type="checkbox" className="form-checkbox h-4 w-4 text-blue-600" checked={checked} onChange={onToggle} />
 	),
