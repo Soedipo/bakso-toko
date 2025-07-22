@@ -195,6 +195,11 @@ export const deleteProductByUuid = async (req, res) => {
 	const { id } = req.params;
 
 	try {
+		// First, get the image filename (if any)
+		const imageResult = await pool.query("SELECT image FROM productss WHERE uuid = $1", [id]);
+		const imageFilename = imageResult.rows[0]?.image;
+
+		// Delete the product
 		const result = await pool.query("DELETE FROM productss WHERE uuid = $1 RETURNING uuid", [id]);
 
 		if (result.rowCount === 0) {
@@ -204,6 +209,19 @@ export const deleteProductByUuid = async (req, res) => {
 			});
 		}
 
+		// If image exists, attempt to delete file
+		if (imageFilename) {
+			const imagePath = path.join(process.cwd(), "images/products", imageFilename);
+			fs.unlink(imagePath, (err) => {
+				if (err) {
+					console.warn("Failed to delete image:", err.message);
+				} else {
+					console.log("Image deleted:", imageFilename);
+				}
+			});
+		}
+
+		// Always send response once
 		res.status(200).json({
 			status: "success",
 			message: "Product deleted",
@@ -229,7 +247,12 @@ export const deleteProductsBulk = async (req, res) => {
 	}
 
 	try {
+		// Get image filenames before deletion
 		const placeholders = ids.map((_, i) => `$${i + 1}`).join(", ");
+		const imageQuery = await pool.query(`SELECT uuid, image FROM productss WHERE uuid IN (${placeholders})`, ids);
+		const imageMap = new Map(imageQuery.rows.map((row) => [row.uuid, row.image]));
+
+		// Delete products
 		const result = await pool.query(`DELETE FROM productss WHERE uuid IN (${placeholders}) RETURNING uuid`, ids);
 
 		if (result.rowCount === 0) {
@@ -238,6 +261,21 @@ export const deleteProductsBulk = async (req, res) => {
 				message: "No products found to delete",
 			});
 		}
+
+		// Delete image files if they exist
+		result.rows.forEach((row) => {
+			const imageFilename = imageMap.get(row.uuid);
+			if (imageFilename) {
+				const imagePath = path.join(process.cwd(), "images/products", imageFilename);
+				fs.unlink(imagePath, (err) => {
+					if (err) {
+						console.warn(`Failed to delete image for uuid ${row.uuid}:`, err.message);
+					} else {
+						console.log(`Image deleted for uuid ${row.uuid}:`, imageFilename);
+					}
+				});
+			}
+		});
 
 		res.status(200).json({
 			status: "success",
@@ -305,7 +343,7 @@ export const upload = multer({
 // Upload image controller
 export const uploadProductImage = async (req, res) => {
 	const { productId } = req?.body;
-	console.log(req.file);
+
 	if (!productId) {
 		return res.status(400).json({ status: "failed", message: "No specified product" });
 	}

@@ -1,43 +1,64 @@
 import React, { useState } from "react";
-import { SideNav } from "../../components/SideNav";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAdd, faCancel, faCross, faMultiply, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faAdd, faMultiply, faTrash } from "@fortawesome/free-solid-svg-icons";
+//
 import { TableColumn } from "../../components/TableColumn";
 import { ProductList } from "../../components/ProductList";
 import { productFields } from "../../constants/product";
-
 import { ProductFormModal } from "../../components/ProductFormModal";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
+//
 import useGetProducts from "../../hooks/product/useGetProducts";
 import useGetCategories from "../../hooks/product/useGetCategories";
 import { useDeleteProduct } from "../../hooks/product/useDeleteProduct";
+import { ConfirmModal } from "../../components/ConfirmModal";
 
 const Product = () => {
+	const tableColumns = productFields.filter((field) => field.showInTable);
+
 	const { products, loadingProduct, reloadProduct } = useGetProducts();
 	const { categories, loadingCategories } = useGetCategories();
 	const { deleteProduct, deleteProductBulk } = useDeleteProduct({ onSuccess: reloadProduct });
 
 	const [order, setOrder] = useState("desc");
 	const [showProductForm, setShowProductForm] = useState(false);
+	const [onConfirmDelete, setOnConfirmDelete] = useState(false);
 	const [editingProduct, setEditingProduct] = useState(null);
+	const [deletingProduct, setDeletingProduct] = useState(null);
 	const [selectedIds, setSelectedIds] = useState([]);
-	const tableColumns = productFields.filter((field) => field.showInTable);
 
 	const toggleSelect = (id) => {
 		setSelectedIds((prev) => (prev.includes(id) ? prev.filter((uuid) => uuid !== id) : [...prev, id]));
 	};
 
-	const handleDelete = (productId) => {
-		if (Array.isArray(productId)) {
-			deleteProductBulk(productId);
+	const onDeleteProduct = (product) => {
+		if (Array.isArray(product)) {
+			deleteProductBulk(product);
 		} else {
-			deleteProduct(productId);
+			deleteProduct(product);
 		}
+	};
+
+	const handleDelete = (product) => {
+		setDeletingProduct(product); // pass selected product object
+		setOnConfirmDelete(true);
 	};
 
 	const handleEdit = (product) => {
 		setEditingProduct(product); // pass selected product object
 		setShowProductForm(true);
+	};
+
+	const confirmDeleteModal = {
+		title: "Confirmation",
+		description: "Are you sure you want to delete this product?",
+		confirmCallback: () => {
+			onDeleteProduct(deletingProduct);
+			setOnConfirmDelete(false);
+		},
+		cancelCallback: () => {
+			setOnConfirmDelete(false);
+		},
 	};
 
 	return (
@@ -120,6 +141,14 @@ const Product = () => {
 						)}
 					</div>
 				</div>
+
+				<ConfirmModal
+					title={confirmDeleteModal.title}
+					description={confirmDeleteModal.description}
+					visible={onConfirmDelete}
+					confirmCallback={confirmDeleteModal.confirmCallback}
+					cancelCallback={confirmDeleteModal.cancelCallback}
+				/>
 			</div>
 		</>
 	);
