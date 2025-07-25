@@ -10,3 +10,11 @@ export const productFields = [
   { key: "edit", title: "", type: "edit", width: "w-[2.5%]", showInForm: false, showInTable: true },
   { key: "delete", title: "", type: "delete", width: "w-[2.5%]", showInForm: false, showInTable: true },
 ];
+
+export const categoryFields = [
+  { key: "pick", title: "", type: "checkbox", width: "w-[5%]", showInForm: false, showInTable: true },
+  { key: "name", title: "Produk", type: "text", required: true, width: "w-2/12", showInForm: true, showInTable: true },
+  { key: "updatedat", title: "Terakhir Diubah", type: "date", required: false, width: "w-[15%]", showInForm: true, showInTable: true },
+  { key: "edit", title: "", type: "edit", width: "w-[2.5%]", showInForm: false, showInTable: true },
+  { key: "delete", title: "", type: "delete", width: "w-[2.5%]", showInForm: false, showInTable: true },
+];

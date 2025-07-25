@@ -5,7 +5,6 @@ import { ConfirmModal } from "../ConfirmModal";
 import { TableColumn } from "../TableColumn";
 import { LoadingSpinner } from "../LoadingSpinner";
 
-
 export const CrudListPage = ({
 	title,
 	entityName,
@@ -17,8 +16,8 @@ export const CrudListPage = ({
 	onCreateClick,
 	onEditClick,
 	onDeleteClick,
-	renderList,      // component like <ProductList />
-	renderForm,      // modal form component
+	renderList, // component like <ProductList />
+	renderForm, // modal form component
 	showForm,
 	setShowForm,
 	formTitle,
@@ -55,14 +54,16 @@ export const CrudListPage = ({
 
 				{/* Table */}
 				<div className="text-lg overflow-x-auto overflow-y-scroll rounded">
-					<div className="w-full text-left border-collapse">
+					<div className="w-full text-left border-b">
 						<TableColumn tableColumns={columns} />
 						{loading ? (
 							<div className="text-center py-4">
 								<LoadingSpinner loading={loading} /> Loading...
 							</div>
-						) : (
+						) : data?.length > 0 ? (
 							renderList?.({ data, toggleSelect, onEditClick, onDeleteClick, selectedIds })
+						) : (
+							<div className="text-center py-4">Data not found</div>
 						)}
 					</div>
 				</div>
