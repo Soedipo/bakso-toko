@@ -49,7 +49,7 @@ export const ProductFormModal = ({
 	};
 
 	return (
-		<form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+		<form onSubmit={handleSubmit(onSubmit)} className="text-xs space-y-3 2xl:text-base 2xl:space-y-5">
 			<div className="space-y-1">
 				<label className="font-medium">Product Name</label>
 				<Input type="text" placeholder="Enter name" {...register("name")} />

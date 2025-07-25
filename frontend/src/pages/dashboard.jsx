@@ -20,14 +20,14 @@ const Dashboard = () => {
 	return (
 		<>
 			{/* Main Content */}
-			<h1 className="text-3xl font-bold text-center mb-6 mt-6">Products</h1>
+			<h1 className="text-3xl font-bold text-center mb-6 mt-6">Overview</h1>
 
 			{/* Balance & Summary */}
 			<div className="info-container flex w-full max-w-3xl">
 				<div className="flex justify-center gap-6 w-full">
-					<AmountCard text="Current Balance" amount={"$" + currentBalance} />
-					<AmountCard text="Income" amount={"+$" + income} color="green" />
-					<AmountCard text="Expense" amount={"-$" + expense} color="red" />
+					<AmountCard text="Current Balance" amount={"Rp" + currentBalance} />
+					<AmountCard text="Income" amount={"+Rp" + income} color="green" />
+					<AmountCard text="Expense" amount={"-Rp" + expense} color="red" />
 				</div>
 			</div>
 

@@ -12,6 +12,7 @@ import useGetProducts from "../../hooks/product/useGetProducts";
 import useGetCategories from "../../hooks/product/useGetCategories";
 import { useDeleteProduct } from "../../hooks/product/useDeleteProduct";
 import { ConfirmModal } from "../../components/ConfirmModal";
+import { CrudListPage } from "../../components/layout/CrudListPage";
 
 const Product = () => {
 	const tableColumns = productFields.filter((field) => field.showInTable);
@@ -63,93 +64,50 @@ const Product = () => {
 
 	return (
 		<>
-			<h1 className="text-3xl font-bold text-center mb-6 mt-6">Produk</h1>
-			<div className="w-full bg-zinc-800 shadow-md rounded-lg p-6">
-				<div className="flex justify-between items-center mb-4">
-					<h3 className="text-2xl font-semibold text-zinc-200">📦 List Produk</h3>
-					<div className="flex text-lg gap-2">
-						<button
-							onClick={() => setShowProductForm(true)}
-							className="bg-blue-600 text-white font-semibold py-2 px-4 rounded hover:bg-blue-700 transition flex items-center gap-2"
-						>
-							<FontAwesomeIcon icon={faAdd} />
-							<span>Tambah Produk</span>
-						</button>
-						{selectedIds.length > 0 && (
-							<button
-								className="bg-red-600 text-white font-semibold py-2 px-4 rounded hover:bg-red-700 transition flex items-center gap-2"
-								onClick={() => console.log("Delete selected products", selectedIds)}
-							>
-								<FontAwesomeIcon icon={faTrash} />
-								<span>Hapus ({selectedIds.length})</span>
-							</button>
-						)}
-					</div>
-				</div>
-
-				{showProductForm && (
-					<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm px-2">
-						<div className="relative bg-zinc-800 p-6 rounded-xl shadow-lg w-full max-w-lg text-white">
-							<button
-								className="absolute top-4 right-4 text-gray-400 hover:text-white transition"
-								onClick={() => {
-									setShowProductForm(false);
-									setEditingProduct(null);
-								}}
-							>
-								<FontAwesomeIcon icon={faMultiply} size="lg" />
-							</button>
-
-							<h2 className="text-xl font-bold mb-6">{editingProduct ? "Edit Product" : "Tambah Produk"}</h2>
-
-							<ProductFormModal
-								mode={editingProduct ? "edit" : "create"}
-								initialData={editingProduct}
-								categories={categories}
-								onSuccess={() => {
-									reloadProduct();
-									setShowProductForm(false);
-									setEditingProduct(null);
-								}}
-								onClose={() => {
-									setShowProductForm(false);
-									setEditingProduct(null);
-								}}
-							/>
-						</div>
-					</div>
+			<CrudListPage
+				title="📦 List Produk"
+				entityName="Produk"
+				data={products}
+				columns={tableColumns}
+				loading={loadingProduct}
+				selectedIds={selectedIds}
+				toggleSelect={toggleSelect}
+				onCreateClick={() => setShowProductForm(true)}
+				onEditClick={handleEdit}
+				onDeleteClick={handleDelete}
+				renderList={({ data, toggleSelect, onEditClick, onDeleteClick, selectedIds }) => (
+					<ProductList
+						products={data}
+						tableColumns={tableColumns}
+						selectedIds={selectedIds}
+						toggleSelect={toggleSelect}
+						handleDelete={onDeleteClick}
+						handleEdit={onEditClick}
+					/>
 				)}
-
-				<div className="text-lg overflow-x-auto overflow-y-scroll rounded">
-					<div className="w-full text-left border-collapse">
-						<TableColumn tableColumns={tableColumns} setOrder={setOrder} />
-						{loadingProduct ? (
-							<>
-								<div className="text-center py-4">
-									<LoadingSpinner loading={loadingProduct} className={""} /> Loading products...
-								</div>
-							</>
-						) : (
-							<ProductList
-								products={products}
-								tableColumns={tableColumns}
-								selectedIds={selectedIds}
-								toggleSelect={toggleSelect}
-								handleDelete={handleDelete}
-								handleEdit={handleEdit}
-							/>
-						)}
-					</div>
-				</div>
-
-				<ConfirmModal
-					title={confirmDeleteModal.title}
-					description={confirmDeleteModal.description}
-					visible={onConfirmDelete}
-					confirmCallback={confirmDeleteModal.confirmCallback}
-					cancelCallback={confirmDeleteModal.cancelCallback}
-				/>
-			</div>
+				renderForm={() => (
+					<ProductFormModal
+						mode={editingProduct ? "edit" : "create"}
+						initialData={editingProduct}
+						categories={categories}
+						onSuccess={() => {
+							reloadProduct();
+							setShowProductForm(false);
+							setEditingProduct(null);
+						}}
+						onClose={() => {
+							setShowProductForm(false);
+							setEditingProduct(null);
+						}}
+					/>
+				)}
+				showForm={showProductForm}
+				setShowForm={setShowProductForm}
+				formTitle={editingProduct ? "Edit Produk" : "Tambah Produk"}
+				onConfirmDelete={onConfirmDelete}
+				setOnConfirmDelete={setOnConfirmDelete}
+				confirmDeleteModal={confirmDeleteModal}
+			/>
 		</>
 	);
 };
