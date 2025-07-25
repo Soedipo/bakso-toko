@@ -4,11 +4,12 @@ import { faAdd, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { ConfirmModal } from "../ConfirmModal";
 import { TableColumn } from "../TableColumn";
 import { LoadingSpinner } from "../LoadingSpinner";
+import { TableRow } from "../TableRow";
 
 export const CrudListPage = ({
 	title,
 	entityName,
-	data,
+	datas,
 	columns,
 	loading,
 	selectedIds,
@@ -54,17 +55,31 @@ export const CrudListPage = ({
 
 				{/* Table */}
 				<div className="text-lg overflow-x-auto overflow-y-scroll rounded">
-					<div className="w-full text-left border-b">
+					<div className="w-full text-left">
 						<TableColumn tableColumns={columns} />
-						{loading ? (
-							<div className="text-center py-4">
-								<LoadingSpinner loading={loading} /> Loading...
-							</div>
-						) : data?.length > 0 ? (
-							renderList?.({ data, toggleSelect, onEditClick, onDeleteClick, selectedIds })
-						) : (
-							<div className="text-center py-4">Data not found</div>
-						)}
+						<div className="text-center py-4">
+							{loading ? (
+								<>
+									<LoadingSpinner loading={loading} /> Loading...
+								</>
+							) : datas?.length > 0 ? (
+								datas.map((data, index) => (
+									<TableRow
+										key={data.uuid}
+										rowData={data}
+										columns={columns}
+										index={index}
+										selectedIds={selectedIds}
+										onSelect={toggleSelect}
+										onDelete={onDeleteClick}
+										onEdit={onEditClick}
+									/>
+									// renderList?.({ data, toggleSelect, onEditClick, onDeleteClick, selectedIds })
+								))
+							) : (
+								<>Data not found</>
+							)}
+						</div>
 					</div>
 				</div>
 

@@ -4,7 +4,7 @@ export const TableColumn = ({ tableColumns, setOrder }) => {
   };
 
   return (
-    <div className="flex">
+    <div className="flex border-b">
       {tableColumns.map(({ title, key, width }) => (
         <div
           key={key}
