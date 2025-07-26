@@ -67,7 +67,7 @@ const Product = () => {
 			<CrudListPage
 				title="📦 List Produk"
 				entityName="Produk"
-				data={products}
+				datas={products}
 				columns={tableColumns}
 				loading={loadingProduct}
 				selectedIds={selectedIds}

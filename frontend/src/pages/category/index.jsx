@@ -60,7 +60,7 @@ const Category = () => {
 			<CrudListPage
 				title="📦 Kategori"
 				entityName="Kategori"
-				data={categories}
+				datas={categories}
 				columns={tableColumns}
 				loading={loadingCategories}
 				selectedIds={selectedIds}
