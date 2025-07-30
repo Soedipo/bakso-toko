@@ -72,7 +72,16 @@ export const createPayment = async (req, res) => {
 
 export const getPayments = async (req, res) => {
 	try {
-		const { startDate, endDate, page = 1, limit = 10, order = "desc" } = req.query;
+		const {
+			startDate,
+			endDate,
+			page = 1,
+			limit = 10,
+			order = "desc",
+			cashier_name,
+			status_id,
+			payment_method_id,
+		} = req.query;
 
 		const conditions = [];
 		const values = [];
@@ -83,11 +92,40 @@ export const getPayments = async (req, res) => {
 			conditions.push(`p."createdat" BETWEEN $${values.length - 1} AND $${values.length}`);
 		}
 
+		// Cashier name filter
+		if (cashier_name) {
+			values.push(`%${cashier_name}%`);
+			conditions.push(`u.name ILIKE $${values.length}`);
+		}
+
+		// Status ID filter
+		if (status_id) {
+			values.push(status_id);
+			conditions.push(`p.status_id = $${values.length}`);
+		}
+
+		// Payment method ID filter
+		if (payment_method_id) {
+			values.push(payment_method_id);
+			conditions.push(`p.payment_method_id = $${values.length}`);
+		}
+
 		const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
 
 		const offset = (parseInt(page) - 1) * parseInt(limit);
 		const orderBy = order.toLowerCase() === "asc" ? "ASC" : "DESC";
 
+		// Total count for pagination
+		const countQuery = `
+			SELECT COUNT(DISTINCT p.id) AS total_count
+			FROM paymentss p
+			LEFT JOIN userss u ON p.user_id = u.id
+			${whereClause};
+		`;
+		const countResult = await pool.query(countQuery, values);
+		const totalCount = parseInt(countResult.rows[0].total_count);
+
+		// Main query with pagination
 		const query = `
 			SELECT 
 				p.id, 
@@ -96,6 +134,7 @@ export const getPayments = async (req, res) => {
 				ps.name AS status,
 				p.payment_method_id,
 				pm.name AS payment_method,
+				u.name AS cashier_name,
 				p.total_amount, 
 				p."createdat",
 				COUNT(pp.id) AS total_items
@@ -103,24 +142,33 @@ export const getPayments = async (req, res) => {
 			LEFT JOIN paymentss_productss pp ON pp.payment_id = p.id
 			LEFT JOIN paymentss_statusess ps ON p.status_id = ps.id
 			LEFT JOIN paymentss_methodss pm ON p.payment_method_id = pm.id
+			LEFT JOIN userss u ON p.user_id = u.id
 			${whereClause}
-			GROUP BY p.id, ps.name, pm.name
+			GROUP BY p.id, ps.name, pm.name, u.name
 			ORDER BY p."createdat" ${orderBy}
 			LIMIT $${values.length + 1}
 			OFFSET $${values.length + 2};
 		`;
 
 		values.push(limit, offset);
-
 		const result = await pool.query(query, values);
+
+		const totalPages = Math.ceil(totalCount / limit);
+		const currentPage = Number(page);
 
 		res.status(200).json({
 			status: "success",
 			data: result.rows,
 			pagination: {
-				page: Number(page),
+				page: currentPage,
 				limit: Number(limit),
-				count: result.rowCount, // number of rows returned for current page
+				count: result.rowCount, // number of items in current page
+				totalCount, // total items from count query
+				totalPages, // total number of pages
+				hasNextPage: currentPage < totalPages,
+				hasPreviousPage: currentPage > 1,
+				nextPage: currentPage < totalPages ? currentPage + 1 : null,
+				prevPage: currentPage > 1 ? currentPage - 1 : null,
 			},
 		});
 	} catch (error) {
