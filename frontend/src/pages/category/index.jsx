@@ -7,12 +7,14 @@ import { ProductFormModal } from "../../components/ProductFormModal";
 import useGetCategories from "../../hooks/product/useGetCategories";
 import { useDeleteProduct } from "../../hooks/product/useDeleteProduct";
 import { CrudListPage } from "../../components/layout/CrudListPage";
+import { useDeleteCategory } from "../../hooks/product/useDeleteCategory";
+import { CategoryFormModal } from "../../components/CategoryFormModal";
 
 const Category = () => {
 	const tableColumns = categoryFields.filter((field) => field.showInTable);
 
 	const { categories, loadingCategories, reloadCategory } = useGetCategories();
-	const { deleteCategory, deleteCategoryBulk } = useDeleteProduct({ onSuccess: reloadCategory });
+	const { deleteCategory } = useDeleteCategory({ onSuccess: reloadCategory });
 
 	// const [order, setOrder] = useState("desc");
 	const [showCategoryForm, setShowCategoryForm] = useState(false);
@@ -25,12 +27,8 @@ const Category = () => {
 		setSelectedIds((prev) => (prev.includes(id) ? prev.filter((uuid) => uuid !== id) : [...prev, id]));
 	};
 
-	const onDeleteProduct = (category) => {
-		if (Array.isArray(category)) {
-			deleteCategoryBulk(category);
-		} else {
-			deleteCategory(category);
-		}
+	const onDeleteCategory = (category) => {
+		deleteCategory(category);
 	};
 
 	const handleDelete = (category) => {
@@ -47,7 +45,7 @@ const Category = () => {
 		title: "Confirmation",
 		description: "Are you sure you want to delete this category?",
 		confirmCallback: () => {
-			onDeleteProduct(deletingCategory);
+			onDeleteCategory(deletingCategory);
 			setOnConfirmDelete(false);
 		},
 		cancelCallback: () => {
@@ -68,21 +66,10 @@ const Category = () => {
 				onCreateClick={() => setShowCategoryForm(true)}
 				onEditClick={handleEdit}
 				onDeleteClick={handleDelete}
-				renderList={({ data, toggleSelect, onEditClick, onDeleteClick, selectedIds }) => (
-					<ProductList
-						products={data}
-						tableColumns={tableColumns}
-						selectedIds={selectedIds}
-						toggleSelect={toggleSelect}
-						handleDelete={onDeleteClick}
-						handleEdit={onEditClick}
-					/>
-				)}
 				renderForm={() => (
-					<ProductFormModal
+					<CategoryFormModal
 						mode={editingCategory ? "edit" : "create"}
 						initialData={editingCategory}
-						categories={categories}
 						onSuccess={() => {
 							reloadCategory();
 							setShowCategoryForm(false);

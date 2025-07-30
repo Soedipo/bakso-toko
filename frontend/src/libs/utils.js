@@ -30,3 +30,14 @@ export const formatCurrency = (amount, currency) => {
 		maximumFractionDigits: 2,
 	}).format(amount);
 };
+
+export const formatDate = (isoString) => {
+	const d = new Date(isoString);
+	return d.toLocaleDateString("id-ID", {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+		hour: "2-digit",
+		minute: "2-digit",
+	});
+};

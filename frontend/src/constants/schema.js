@@ -31,3 +31,28 @@ export const ProductSchema = z.object({
 	category_name: z.string().min(1, "Category is required"),
 	imageFile: z.any().optional(),
 });
+
+export const CategorySchema = z.object({
+	name: z.string().min(1, "Category name is required"),
+});
+
+export const PaymentTableSchema = z.object({
+	id: z.number(),
+	createdat: z.string(), // Date string
+	totalamount: z.number(),
+	totalitems: z.number().optional(),
+});
+
+export const PaymentItemSchema = z.object({
+	id: z.number(),
+	quantity: z.number().min(1),
+	unit_price: z.number().min(0),
+	total_price: z.number().min(0),
+});
+
+export const CreatePaymentSchema = z.object({
+	user: z.object({ userId: z.number() }),
+	paymentMethodId: z.number(),
+	totalAmount: z.number().min(1),
+	cartItems: z.array(PaymentItemSchema).min(1),
+});
