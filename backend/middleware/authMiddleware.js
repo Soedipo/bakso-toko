@@ -11,12 +11,13 @@ const authMiddleware = async (req, res, next) => {
 
 	try {
 		const userToken = JWT.verify(token, process.env.JWT_SECRET);
-		// req.user = { userId: userToken.id };
 
 		if (req?.body) {
 			req.body.user = {
 				userId: userToken.userId,
 			};
+		} else {
+			req.user = { userId: userToken.userId };
 		}
 
 		next();

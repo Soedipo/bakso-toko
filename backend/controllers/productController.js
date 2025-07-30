@@ -312,6 +312,122 @@ export const getAllCategories = async (req, res) => {
 	}
 };
 
+// Add Category
+export const addCategory = async (req, res) => {
+	try {
+		const { name } = req.body;
+
+		if (!name || name.trim() === "") {
+			return res.status(400).json({
+				status: "failed",
+				message: "Nama kategori wajib diisi.",
+			});
+		}
+
+		const result = await pool.query(
+			`
+			INSERT INTO productss_categoriess (uuid, name)
+			VALUES (gen_random_uuid(), $1)
+			RETURNING uuid, name`,
+			[name.trim()]
+		);
+
+		res.status(201).json({
+			status: "success",
+			data: result.rows[0],
+		});
+	} catch (error) {
+		console.error(error);
+		res.status(500).json({
+			status: "failed",
+			message: "Gagal menambahkan kategori.",
+		});
+	}
+};
+
+// Edit Category
+export const editCategory = async (req, res) => {
+	try {
+		const { uuid } = req.params;
+		const { name } = req.body;
+
+		if (!name || name.trim() === "") {
+			return res.status(400).json({
+				status: "failed",
+				message: "Nama kategori wajib diisi.",
+			});
+		}
+
+		const result = await pool.query(
+			`
+			UPDATE productss_categoriess
+			SET name = $1
+			WHERE uuid = $2
+			RETURNING uuid, name
+			`,
+			[name.trim(), uuid]
+		);
+
+		if (result.rowCount === 0) {
+			return res.status(404).json({
+				status: "failed",
+				message: "Kategori tidak ditemukan.",
+			});
+		}
+
+		res.status(200).json({
+			status: "success",
+			data: result.rows[0],
+		});
+	} catch (error) {
+		console.error(error);
+		res.status(500).json({
+			status: "failed",
+			message: "Gagal mengubah kategori.",
+		});
+	}
+};
+
+// Delete Category
+export const deleteCategory = async (req, res) => {
+	try {
+		const { uuid } = req.params;
+
+		if (!uuid) {
+			return res.status(400).json({
+				status: "failed",
+				message: "UUID kategori tidak ditemukan.",
+			});
+		}
+
+		const result = await pool.query(
+			`
+			DELETE FROM productss_categoriess
+			WHERE uuid = $1
+			RETURNING uuid`,
+			[uuid]
+		);
+
+		if (result.rowCount === 0) {
+			return res.status(404).json({
+				status: "failed",
+				message: "Kategori tidak ditemukan.",
+			});
+		}
+
+		res.status(200).json({
+			status: "success",
+			message: "Kategori berhasil dihapus.",
+		});
+	} catch (error) {
+		console.error(error);
+		res.status(500).json({
+			status: "failed",
+			message: "Gagal menghapus kategori.",
+		});
+	}
+};
+
 // Product Image Controller
 /// Storage configuration
 const multerStorage = multer.diskStorage({

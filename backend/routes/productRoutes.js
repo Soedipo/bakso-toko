@@ -1,9 +1,12 @@
 import express from "express";
 import {
+	addCategory,
 	addProduct,
+	deleteCategory,
 	deleteProductByUuid,
 	deleteProductImage,
 	deleteProductsBulk,
+	editCategory,
 	editProduct,
 	getAllCategories,
 	getAllProducts,
@@ -19,10 +22,13 @@ router.get("/", authMiddleware, getAllProducts);
 router.post("/", authMiddleware, addProduct);
 router.put("/:id", authMiddleware, editProduct);
 router.delete("/delete/:id", authMiddleware, deleteProductByUuid);
-router.delete("/bulk-delete", authMiddleware, deleteProductsBulk);
+router.delete("/delete-bulk", authMiddleware, deleteProductsBulk);
 
 // Category
 router.get("/category", authMiddleware, getAllCategories);
+router.post("/category", authMiddleware, addCategory);
+router.put("/category/:uuid", authMiddleware, editCategory);
+router.delete("/category/:uuid", authMiddleware, deleteCategory);
 
 // Product Image
 router.post("/upload-image", authMiddleware, upload.single("image"), uploadProductImage);
