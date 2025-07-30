@@ -3,7 +3,7 @@ import { pool } from "../libs/database.js";
 export const createPayment = async (req, res) => {
 	const client = await pool.connect();
 	try {
-		const { userId } = req.body.user;
+		const { userId: userUuid } = req.body.user;
 		const { paymentMethodId, totalAmount, cartItems } = req.body;
 
 		if (!paymentMethodId || !totalAmount || !cartItems || cartItems.length === 0) {
@@ -15,11 +15,26 @@ export const createPayment = async (req, res) => {
 
 		await client.query("BEGIN");
 
+		// Get numeric ID from UUID
+		const userResult = await client.query(`SELECT id FROM users WHERE uuid = $1`, [userUuid]);
+
+		if (userResult.rowCount === 0) {
+			await client.query("ROLLBACK");
+			return res.status(404).json({
+				status: "failed",
+				message: "User not found.",
+			});
+		}
+
+		const userId = userResult.rows[0].id;
+
+		// Insert into payment
 		const paymentResult = await client.query(
-			`INSERT INTO paymentss (user_id, payment_method_id, status_id, total_amount)
-       VALUES ($1, $2, $3, $4) RETURNING id`,
+			`INSERT INTO payments (user_id, payment_method_id, status_id, total_amount)
+     VALUES ($1, $2, $3, $4) RETURNING id`,
 			[userId, paymentMethodId, 2, totalAmount]
 		);
+
 		const paymentId = paymentResult.rows[0].id;
 
 		for (const item of cartItems) {
@@ -52,5 +67,144 @@ export const createPayment = async (req, res) => {
 		});
 	} finally {
 		client.release();
+	}
+};
+
+export const getPayments = async (req, res) => {
+	try {
+		const { startDate, endDate, page = 1, limit = 10, order = "desc" } = req.query;
+
+		const conditions = [];
+		const values = [];
+
+		// Date filter
+		if (startDate && endDate) {
+			values.push(startDate, endDate);
+			conditions.push(`p."createdat" BETWEEN $${values.length - 1} AND $${values.length}`);
+		}
+
+		const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+
+		const offset = (parseInt(page) - 1) * parseInt(limit);
+		const orderBy = order.toLowerCase() === "asc" ? "ASC" : "DESC";
+
+		const query = `
+			SELECT 
+				p.id, 
+				p.uuid, 
+				p.status_id,
+				ps.name AS status,
+				p.payment_method_id,
+				pm.name AS payment_method,
+				p.total_amount, 
+				p."createdat",
+				COUNT(pp.id) AS total_items
+			FROM paymentss p
+			LEFT JOIN paymentss_productss pp ON pp.payment_id = p.id
+			LEFT JOIN paymentss_statusess ps ON p.status_id = ps.id
+			LEFT JOIN paymentss_methodss pm ON p.payment_method_id = pm.id
+			${whereClause}
+			GROUP BY p.id, ps.name, pm.name
+			ORDER BY p."createdat" ${orderBy}
+			LIMIT $${values.length + 1}
+			OFFSET $${values.length + 2};
+		`;
+
+		values.push(limit, offset);
+
+		const result = await pool.query(query, values);
+
+		res.status(200).json({
+			status: "success",
+			data: result.rows,
+			pagination: {
+				page: Number(page),
+				limit: Number(limit),
+				count: result.rowCount, // number of rows returned for current page
+			},
+		});
+	} catch (error) {
+		console.error(error);
+		res.status(500).json({ status: "failed", message: "Failed to get payments." });
+	}
+};
+
+// /controllers/paymentController.js
+export const getPaymentDetail = async (req, res) => {
+	try {
+		const { id } = req.params;
+
+		const payment = await pool.query(
+			`
+			SELECT p.id, p.uuid, p.total_amount, p.createdat, pm.name AS method, u.name AS cashier
+			FROM paymentss p
+			LEFT JOIN paymentss_methodss pm ON pm.id = p.payment_method_id
+			LEFT JOIN userss u ON u.id = p.user_id
+			WHERE p.uuid = $1
+		`,
+			[id]
+		);
+
+		const items = await pool.query(
+			`
+			SELECT pp.product_id, pr.name, pp.quantity, pp.unit_price, pp.total_price
+			FROM paymentss_productss pp
+			JOIN productss pr ON pr.id = pp.product_id
+			WHERE pp.payment_id = $1
+		`,
+			[payment.rows[0].id]
+		);
+
+		if (!payment.rows.length) {
+			return res.status(404).json({ status: "failed", message: "Payment not found." });
+		}
+
+		res.status(200).json({
+			status: "success",
+			data: {
+				...payment.rows[0],
+				items: items.rows,
+			},
+		});
+	} catch (error) {
+		console.error(error);
+		res.status(500).json({ status: "failed", message: error.message });
+	}
+};
+
+// GET /payment/summary
+export const getPaymentSummary = async (req, res) => {
+	try {
+		const { startDate, endDate } = req.query;
+		const values = [2]; // Only count status_id = 2 (Completed)
+
+		let whereClause = `WHERE p.status_id = $1`;
+
+		// Track parameter index
+		let paramIndex = 2;
+
+		if (startDate) {
+			whereClause += ` AND p.createdat >= $${paramIndex++}::date`;
+			values.push(startDate);
+		}
+		if (endDate) {
+			whereClause += ` AND p.createdat < $${paramIndex++}::date + INTERVAL '1 day'`;
+			values.push(endDate);
+		}
+
+		const result = await pool.query(
+			`SELECT
+				COALESCE(SUM(p.total_amount), 0) AS total_sales,
+				COALESCE(SUM(CASE WHEN DATE(p.createdat) = CURRENT_DATE THEN p.total_amount ELSE 0 END), 0) AS today_sales,
+				COUNT(p.id) AS total_transactions
+			FROM paymentss p
+			${whereClause}`,
+			values
+		);
+
+		res.status(200).json({ success: true, data: result.rows[0] });
+	} catch (error) {
+		console.error(error);
+		res.status(500).json({ success: false, message: "Failed to fetch summary" });
 	}
 };
