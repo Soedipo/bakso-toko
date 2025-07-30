@@ -1,5 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { formatCurrency, formatDate } from "../libs/utils";
 
 const renderByType = {
 	image: (value, _checked, _onToggle) =>
@@ -14,27 +15,10 @@ const renderByType = {
 				No Image
 			</div>
 		),
-	price: (value) => (
-		<span className="text-green-500">
-			{new Intl.NumberFormat("id-ID", {
-				style: "currency",
-				currency: "IDR",
-				minimumFractionDigits: 2,
-				maximumFractionDigits: 2,
-			}).format(value)}
-		</span>
-	),
+	price: (value) => <span className="text-green-500">{formatCurrency(value, "IDR")}</span>,
 
 	number: (value) => <span>{value}</span>,
-	date: (value) =>
-		new Date(value).toLocaleString("id-ID", {
-			day: "2-digit",
-			month: "2-digit",
-			year: "numeric",
-			hour: "2-digit",
-			minute: "2-digit",
-			hour12: false,
-		}),
+	date: (value) => formatDate(value),
 	checkbox: (_value, checked, onToggle) => (
 		<input type="checkbox" className="form-checkbox h-4 w-4 text-blue-600" checked={checked} onChange={onToggle} />
 	),
