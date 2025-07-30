@@ -130,9 +130,7 @@ export const useGetPaymentSummary = (filters = {}) => {
 			}
 		};
 
-		if (filters.startDate && filters.endDate) {
-			fetchSummary();
-		}
+		fetchSummary();
 	}, [filters.startDate, filters.endDate]);
 
 	return { summary, loading };
