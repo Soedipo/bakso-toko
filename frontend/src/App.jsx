@@ -23,6 +23,8 @@ import { SideNav } from "./components/SideNav";
 import AdminLayout from "./components/AdminLayout";
 import ProtectedRoot from "./components/routes/ProtectedRoot";
 import RoleRoute from "./components/routes/RoleRoute";
+import OrderList from "./pages/cashier/orderList";
+import CashierLayout from "./components/layout/CashierLayout";
 
 const RoleRedirect = () => {
 	const { user } = useStore((state) => state);
@@ -107,7 +109,19 @@ function App() {
 					path: "cashier",
 					element: (
 						<RoleRoute allowedRoles={["admin", "cashier"]}>
-							<Cashier />
+							<CashierLayout>
+								<Cashier />
+							</CashierLayout>
+						</RoleRoute>
+					),
+				},
+				{
+					path: "order-list",
+					element: (
+						<RoleRoute allowedRoles={["admin", "cashier"]}>
+							<CashierLayout>
+								<OrderList />
+							</CashierLayout>
 						</RoleRoute>
 					),
 				},
