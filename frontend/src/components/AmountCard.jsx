@@ -1,22 +1,40 @@
-export const AmountCard = ({ text="Total Amount", amount, color, width="w-full", height="" }) => {
-  const colorList = {
-    g: "bg-green-800",
-    r: "bg-red-800",
-    default: "bg-zinc-800",
-  };
+import { icon } from "@fortawesome/fontawesome-svg-core";
+import { faHelicopter, faMoneyBill } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-  const getColor = (type) => {
-    if (type === "green") return colorList.g;
-    if (type === "red") return colorList.r;
-    return colorList.default;
-  };
+export const AmountCard = ({
+	text = "Total Amount",
+	amount,
+	color,
+	width = "w-full",
+	height = "",
+	icon = faMoneyBill,
+}) => {
+	const colorList = {
+		g: "bg-green-800",
+		r: "bg-red-800",
+		b: "bg-blue-800",
+		y: "bg-yellow-500",
+		default: "bg-zinc-800",
+	};
 
-  return (
-    <div className={`summary ${getColor(color)} shadow-md rounded-lg ${width} ${height} p-4 text-center`}>
-      <div className="income">
-        <h3 className="text-lg font-semibold text-zinc-300">{text}</h3>
-        <p className={`text-xl font-bold`}>{amount}</p>
-      </div>
-    </div>
-  );
+	const getColor = (type) => {
+		if (type === "green") return colorList.g;
+		if (type === "red") return colorList.r;
+		if (type === "blue") return colorList.b;
+		if (type === "yellow") return colorList.y;
+		return colorList.default;
+	};
+
+	return (
+		<div className={`summary ${getColor(color)} shadow-md rounded-lg ${width} ${height} p-4 gap-4`}>
+			<div className="flex items-center gap-2 amount text-sm 3xl:text-base">
+				<FontAwesomeIcon icon={icon} />
+				<h3 className="font-semibold text-zinc-300">{text}</h3>
+			</div>
+			<div className="amount">
+				<p className="text-xl 3xl:text-xl font-bold">{amount}</p>
+			</div>
+		</div>
+	);
 };

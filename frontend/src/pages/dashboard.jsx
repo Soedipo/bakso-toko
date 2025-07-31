@@ -1,6 +1,12 @@
 import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAdd, faFilter, faFilterCircleDollar } from "@fortawesome/free-solid-svg-icons";
+import {
+	faAdd,
+	faDollarSign,
+	faFilter,
+	faFilterCircleDollar,
+	faMoneyBillTransfer,
+} from "@fortawesome/free-solid-svg-icons";
 
 import { AmountCard } from "../components/AmountCard";
 import { TableColumn } from "../components/TableColumn";
@@ -8,20 +14,46 @@ import { TableRow } from "../components/TableRow";
 import { paymentDashboardFields } from "../constants/payment";
 import { useGetPayments, useGetPaymentSummary } from "../hooks/payment/useGetPayments";
 import { formatCurrency } from "../libs/utils";
+import { LoadingSpinner } from "../components/LoadingSpinner";
+import clsx from "clsx";
 
 const Dashboard = () => {
 	const [selectedIds, setSelectedIds] = useState([]);
-	const filters = {
+	const [showFilter, setShowFilter] = useState(false);
+	const [filters, setFilters] = useState({
 		page: 1,
 		limit: 10,
 		order: "desc",
 		startDate: "2025-07-01", // ensure you pass these
+		endDate: "",
+	});
+
+	const [summaryFilters, setSummaryFilters] = useState({
+		startDate: filters.startDate,
+		endDate: "",
+	});
+
+	const resetFilters = {
+		page: 1,
+		limit: 10,
+		order: "desc",
+		startDate: "",
+		endDate: "",
+		status: "",
+		paymentMethod: "",
+		cashierName: "",
 	};
 
-	const { payments, meta, loading, error, goToNextPage, goToPrevPage, setFilters } = useGetPayments(filters);
-	const { summary } = useGetPaymentSummary({
-		startDate: filters.startDate,
-	});
+	const {
+		payments,
+		meta,
+		loading,
+		error,
+		goToNextPage,
+		goToPrevPage,
+		setFilters: setPaymentFilter,
+	} = useGetPayments(filters);
+	const { summary } = useGetPaymentSummary(summaryFilters);
 
 	const toggleSelect = (id) => {
 		setSelectedIds((prev) => (prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id]));
@@ -40,10 +72,20 @@ const Dashboard = () => {
 			{/* Summary Cards */}
 			<div className="info-container flex w-full min-w-3xl">
 				<div className="flex justify-center gap-6 w-full">
-					<AmountCard text="Total Sales" amount={`${formatCurrency(summary.total_sales, "IDR")}`} />
-					<AmountCard text="Today Sales" amount={`+${formatCurrency(summary.today_sales, "IDR")}`} color="green" />
-					<AmountCard text="Total Transactions" amount={summary.total_transactions} />
-					<AmountCard text="Today Transactions" amount={summary.total_transactions} />
+					<AmountCard text="Total Sales" amount={`${formatCurrency(summary.total_sales, "IDR")}`} icon={faDollarSign} />
+					<AmountCard text="Total Transactions" amount={summary.total_transactions} icon={faMoneyBillTransfer} />
+					<AmountCard
+						text="Today Sales"
+						amount={`${formatCurrency(summary.today_sales, "IDR")}`}
+						icon={faDollarSign}
+						color="green"
+					/>
+					<AmountCard
+						text="Today Transactions"
+						amount={summary.total_transactions}
+						icon={faMoneyBillTransfer}
+						color="blue"
+					/>
 				</div>
 			</div>
 
@@ -51,16 +93,126 @@ const Dashboard = () => {
 			<div className="transactions w-full bg-zinc-800 shadow-md rounded-lg p-6 mt-8">
 				<div className="flex justify-between items-center mb-4">
 					<h3 className="text-xl font-semibold text-zinc-300">Transaction List</h3>
-					<button className="bg-blue-600 text-white font-semibold py-2 px-4 rounded hover:bg-blue-700 transition flex items-center gap-2">
+					<button
+						className="bg-blue-600 text-white font-semibold py-2 px-4 rounded hover:bg-blue-700 transition flex items-center gap-2"
+						onClick={() => setShowFilter((prev) => !prev)}
+					>
 						<FontAwesomeIcon icon={faFilter} />
 					</button>
+				</div>
+
+				{/* Filters Bubble */}
+				<div className="relative">
+					<div
+						className={clsx(
+							"absolute right-0 z-10 mt-2 w-[calc(100vw-2rem)] sm:w-[42rem] bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm text-zinc-300 transition-all duration-300 ease-out origin-top",
+							showFilter
+								? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
+								: "opacity-0 scale-95 -translate-y-2 pointer-events-none"
+						)}
+					>
+						{/* Date Range */}
+						<div className="flex flex-col">
+							<label className="mb-1">Start Date</label>
+							<input
+								type="date"
+								className="bg-zinc-700 text-white rounded px-2 py-1"
+								value={filters.startDate}
+								onChange={(e) => setFilters((prev) => ({ ...prev, startDate: e.target.value }))}
+							/>
+						</div>
+						<div className="flex flex-col">
+							<label className="mb-1">End Date</label>
+							<input
+								type="date"
+								className="bg-zinc-700 text-white rounded px-2 py-1"
+								value={filters.endDate || ""}
+								onChange={(e) => setFilters((prev) => ({ ...prev, endDate: e.target.value }))}
+							/>
+						</div>
+
+						{/* Payment Method */}
+						<div className="flex flex-col">
+							<label className="mb-1">Payment Method</label>
+							<select
+								className="bg-zinc-700 text-white rounded px-2 py-1"
+								value={filters.paymentMethod || ""}
+								onChange={(e) => setFilters((prev) => ({ ...prev, paymentMethod: e.target.value }))}
+							>
+								<option value="">All</option>
+								<option value="cash">Cash</option>
+								<option value="qris">QRIS</option>
+								<option value="debit">Debit</option>
+							</select>
+						</div>
+
+						{/* Status */}
+						<div className="flex flex-col">
+							<label className="mb-1">Status</label>
+							<select
+								className="bg-zinc-700 text-white rounded px-2 py-1"
+								value={filters.status || ""}
+								onChange={(e) => setFilters((prev) => ({ ...prev, status: e.target.value }))}
+							>
+								<option value="">All</option>
+								<option value="paid">Paid</option>
+								<option value="pending">Pending</option>
+							</select>
+						</div>
+
+						{/* Cashier Name */}
+						<div className="sm:col-span-2 lg:col-span-1 flex flex-col">
+							<label className="mb-1">Cashier Name</label>
+							<input
+								type="text"
+								placeholder="e.g. John"
+								className="bg-zinc-700 text-white rounded px-2 py-1"
+								value={filters.cashierName || ""}
+								onChange={(e) => setFilters((prev) => ({ ...prev, cashierName: e.target.value }))}
+							/>
+						</div>
+
+						{/* Buttons */}
+						<div className="sm:col-span-2 lg:col-span-1 flex items-end gap-2">
+							<button
+								className="bg-green-600 hover:bg-green-700 text-white px-4 py-1 rounded"
+								onClick={() => {
+									setFilters((prev) => ({ ...prev, page: 1 }));
+									setPaymentFilter(filters);
+									setSummaryFilters({
+										startDate: filters.startDate,
+										endDate: filters.endDate,
+									});
+									setShowFilter(false);
+								}}
+							>
+								Apply
+							</button>
+							<button
+								className="bg-zinc-600 hover:bg-zinc-700 text-white px-4 py-1 rounded"
+								onClick={() => {
+									setFilters(resetFilters);
+									setPaymentFilter(resetFilters);
+									setSummaryFilters({ startDate: "", endDate: "" });
+									setShowFilter(false);
+								}}
+							>
+								Reset
+							</button>
+						</div>
+					</div>
 				</div>
 
 				<div className="overflow-x-auto">
 					<div className="w-full text-left border-collapse">
 						<TableColumn tableColumns={columns} setOrder={onChangeOrder} />
 						{loading ? (
-							<p className="text-center py-4 text-zinc-400">Loading...</p>
+							<>
+								<p className="text-center py-4 text-zinc-400">
+									{" "}
+									<LoadingSpinner /> Loading...
+								</p>
+							</>
 						) : error ? (
 							<p className="text-center py-4 text-red-400">{error}</p>
 						) : payments.length === 0 ? (
