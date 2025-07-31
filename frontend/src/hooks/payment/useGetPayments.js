@@ -105,8 +105,11 @@ export const useGetPaymentDetail = (paymentId) => {
 export const useGetPaymentSummary = (filters = {}) => {
 	const [summary, setSummary] = useState({
 		total_sales: "0",
-		today_sales: "0",
 		total_transactions: "0",
+		today_sales: "0",
+		today_transactions: "0",
+		filtered_sales: "0",
+		filtered_transactions: "0",
 	});
 	const [loading, setLoading] = useState(true);
 
@@ -124,7 +127,7 @@ export const useGetPaymentSummary = (filters = {}) => {
 					toast.error("Summary fetch unsuccessful");
 				}
 			} catch (err) {
-				toast.error("Failed to fetch summary");
+				toast.error(`Failed to fetch summary: ${err}`);
 			} finally {
 				setLoading(false);
 			}

@@ -82,7 +82,7 @@ const Dashboard = () => {
 					/>
 					<AmountCard
 						text="Today Transactions"
-						amount={summary.total_transactions}
+						amount={summary.today_transactions}
 						icon={faMoneyBillTransfer}
 						color="blue"
 					/>
