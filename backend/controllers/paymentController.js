@@ -90,6 +90,12 @@ export const getPayments = async (req, res) => {
 		if (startDate && endDate) {
 			values.push(startDate, endDate);
 			conditions.push(`p."createdat" BETWEEN $${values.length - 1} AND $${values.length}`);
+		} else if (startDate) {
+			values.push(startDate);
+			conditions.push(`p."createdat" >= $${values.length}`);
+		} else if (endDate) {
+			values.push(endDate);
+			conditions.push(`p."createdat" <= $${values.length}`);
 		}
 
 		// Cashier name filter

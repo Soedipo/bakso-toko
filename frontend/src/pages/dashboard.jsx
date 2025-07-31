@@ -24,13 +24,13 @@ const Dashboard = () => {
 		page: 1,
 		limit: 10,
 		order: "desc",
-		startDate: "2025-07-01", // ensure you pass these
-		endDate: "",
+		startDate: "",
+		endDate: new Date().toISOString().slice(0, 10), // Format as 'YYYY-MM-DD'
 	});
 
 	const [summaryFilters, setSummaryFilters] = useState({
 		startDate: filters.startDate,
-		endDate: "",
+		endDate: filters.endDate,
 	});
 
 	const resetFilters = {
@@ -39,9 +39,9 @@ const Dashboard = () => {
 		order: "desc",
 		startDate: "",
 		endDate: "",
-		status: "",
-		paymentMethod: "",
-		cashierName: "",
+		status_id: "",
+		payment_method_id: "",
+		cashier_name: "",
 	};
 
 	const {
@@ -136,13 +136,12 @@ const Dashboard = () => {
 							<label className="mb-1">Payment Method</label>
 							<select
 								className="bg-zinc-700 text-white rounded px-2 py-1"
-								value={filters.paymentMethod || ""}
-								onChange={(e) => setFilters((prev) => ({ ...prev, paymentMethod: e.target.value }))}
+								value={filters.payment_method_id || ""}
+								onChange={(e) => setFilters((prev) => ({ ...prev, payment_method_id: e.target.value }))}
 							>
 								<option value="">All</option>
-								<option value="cash">Cash</option>
-								<option value="qris">QRIS</option>
-								<option value="debit">Debit</option>
+								<option value="1">Cash</option>
+								<option value="2">QRIS</option>
 							</select>
 						</div>
 
@@ -151,12 +150,13 @@ const Dashboard = () => {
 							<label className="mb-1">Status</label>
 							<select
 								className="bg-zinc-700 text-white rounded px-2 py-1"
-								value={filters.status || ""}
-								onChange={(e) => setFilters((prev) => ({ ...prev, status: e.target.value }))}
+								value={filters.status_id || ""}
+								onChange={(e) => setFilters((prev) => ({ ...prev, status_id: e.target.value }))}
 							>
 								<option value="">All</option>
-								<option value="paid">Paid</option>
-								<option value="pending">Pending</option>
+								<option value="1">Pending</option>
+								<option value="2">Completed</option>
+								<option value="3">Cancelled</option>
 							</select>
 						</div>
 
@@ -167,8 +167,8 @@ const Dashboard = () => {
 								type="text"
 								placeholder="e.g. John"
 								className="bg-zinc-700 text-white rounded px-2 py-1"
-								value={filters.cashierName || ""}
-								onChange={(e) => setFilters((prev) => ({ ...prev, cashierName: e.target.value }))}
+								value={filters.cashier_name || ""}
+								onChange={(e) => setFilters((prev) => ({ ...prev, cashier_name: e.target.value }))}
 							/>
 						</div>
 
