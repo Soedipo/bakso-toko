@@ -49,7 +49,7 @@ export const Cart = ({
 			<div className="grid grid-cols-2 gap-4">
 				{methods.map((method) => (
 					<PaymentCard
-						key={method.uuid}
+						key={method.id}
 						method={method}
 						selectedMethod={selectedMethod}
 						setSelectedMethod={setSelectedMethod}

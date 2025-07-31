@@ -139,8 +139,8 @@ const Cashier = () => {
 						onSetQty={setQty}
 						onCheckout={() => setShowCheckout(true)}
 						methods={[
-							{ uuid: "1", name: "Credit Card" },
-							{ uuid: "2", name: "PayPal" },
+							{ id: 1, name: "Cash" },
+							{ id: 2, name: "QRIS" },
 						]}
 						selectedMethod={selectedMethod}
 						setSelectedMethod={setSelectedMethod}
