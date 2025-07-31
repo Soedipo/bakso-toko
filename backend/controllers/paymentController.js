@@ -30,8 +30,9 @@ export const createPayment = async (req, res) => {
 
 		// Insert into payment
 		const paymentResult = await client.query(
-			`INSERT INTO paymentss (user_id, payment_method_id, status_id, total_amount)
-     VALUES ($1, $2, $3, $4) RETURNING id`,
+			`INSERT INTO paymentss (created_by, payment_method_id, status_id, total_amount)
+     		VALUES ($1, $2, $3, $4) 
+			RETURNING id`,
 			[userId, paymentMethodId, 2, totalAmount]
 		);
 
