@@ -128,7 +128,7 @@ export const getPayments = async (req, res) => {
 		const countQuery = `
 			SELECT COUNT(DISTINCT p.id) AS total_count
 			FROM paymentss p
-			LEFT JOIN userss u ON p.user_id = u.id
+			LEFT JOIN userss u ON p.created_by = u.id
 			${whereClause};
 		`;
 		const countResult = await pool.query(countQuery, values);
@@ -139,6 +139,7 @@ export const getPayments = async (req, res) => {
 			SELECT 
 				p.id, 
 				p.uuid, 
+				p.payment_number, 
 				p.status_id,
 				ps.name AS status,
 				p.payment_method_id,
@@ -151,7 +152,7 @@ export const getPayments = async (req, res) => {
 			LEFT JOIN paymentss_productss pp ON pp.payment_id = p.id
 			LEFT JOIN paymentss_statusess ps ON p.status_id = ps.id
 			LEFT JOIN paymentss_methodss pm ON p.payment_method_id = pm.id
-			LEFT JOIN userss u ON p.user_id = u.id
+			LEFT JOIN userss u ON p.created_by = u.id
 			${whereClause}
 			GROUP BY p.id, ps.name, pm.name, u.name
 			ORDER BY p."createdat" ${orderBy}
@@ -161,6 +162,46 @@ export const getPayments = async (req, res) => {
 
 		values.push(limit, offset);
 		const result = await pool.query(query, values);
+
+		// Get payment UUIDs from the current page
+		const paymentUuids = result.rows.map((row) => row.uuid);
+		if (paymentUuids.length > 0) {
+			const placeholders = paymentUuids.map((_, idx) => `$${idx + 1}`).join(", ");
+			const itemQuery = `
+		SELECT 
+			pp.payment_id,
+			pp.product_id,
+			pr.name,
+			pp.unit_price,
+			pp.total_price
+		FROM paymentss_productss pp
+		LEFT JOIN paymentss p ON p.id = pp.payment_id
+		LEFT JOIN productss pr ON pr.id = pp.product_id
+		WHERE p.uuid IN (${placeholders});
+	`;
+
+			const itemRes = await pool.query(itemQuery, paymentUuids);
+
+			// Group items by payment UUID
+			const itemsByPayment = {};
+			itemRes.rows.forEach((item) => {
+				const payment = result.rows.find((row) => row.id === item.payment_id);
+				if (!payment) return;
+				const uuid = payment.uuid;
+				if (!itemsByPayment[uuid]) itemsByPayment[uuid] = [];
+				itemsByPayment[uuid].push({
+					product_id: item.product_id,
+					name: item.name,
+					unit_price: item.unit_price,
+					total_price: item.total_price,
+				});
+			});
+
+			// Attach to main results
+			result.rows.forEach((row) => {
+				row.items = itemsByPayment[row.uuid] || [];
+			});
+		}
 
 		const totalPages = Math.ceil(totalCount / limit);
 		const currentPage = Number(page);
@@ -196,7 +237,7 @@ export const getPaymentDetail = async (req, res) => {
 			SELECT p.id, p.uuid, p.total_amount, p.createdat, pm.name AS method, u.name AS cashier
 			FROM paymentss p
 			LEFT JOIN paymentss_methodss pm ON pm.id = p.payment_method_id
-			LEFT JOIN userss u ON u.id = p.user_id
+			LEFT JOIN userss u ON u.id = p.created_by
 			WHERE p.uuid = $1
 		`,
 			[id]

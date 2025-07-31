@@ -1,6 +1,10 @@
 -- Enable UUID generation
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
+-- Sequence for payment_number
+CREATE SEQUENCE payment_number_seq START 1;
+
+
 -- ========================================
 -- Roles
 -- ========================================
@@ -65,7 +69,7 @@ CREATE TABLE productss (
     stock_quantity INTEGER NOT NULL DEFAULT 0,
     category_id INTEGER REFERENCES productss_categoriess(id) ON DELETE SET NULL,
     created_by INTEGER REFERENCES userss(id) ON DELETE SET NULL,
-    image VARCHAR(255), -- <<== image filename
+    image VARCHAR(255),
     createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -76,10 +80,11 @@ CREATE TABLE productss (
 CREATE TABLE paymentss (
     id SERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    user_id INTEGER REFERENCES userss(id) ON DELETE SET NULL,
+    payment_number VARCHAR(20) UNIQUE,
     payment_method_id INTEGER REFERENCES paymentss_methodss(id) ON DELETE SET NULL,
     status_id INTEGER REFERENCES paymentss_statusess(id) ON DELETE SET NULL,
     total_amount NUMERIC(12,2) NOT NULL,
+    created_by INTEGER REFERENCES userss(id) ON DELETE SET NULL,
     createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -99,6 +104,38 @@ CREATE TABLE paymentss_productss (
 );
 
 -- ========================================
+-- Autonumber function
+-- ========================================
+CREATE OR REPLACE FUNCTION generate_simple_payment_number()
+RETURNS TEXT AS $$
+DECLARE
+    nextval INT;
+BEGIN
+    nextval := nextval('payment_number_seq');
+    RETURN 'ORD-' || LPAD(nextval::TEXT, 7, '0');
+END;
+$$ LANGUAGE plpgsql;
+
+-- ========================================
+-- Trigger Function & Trigger
+-- ========================================
+CREATE OR REPLACE FUNCTION set_simple_payment_number()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.payment_number IS NULL THEN
+        NEW.payment_number := generate_simple_payment_number();
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_set_simple_payment_number
+BEFORE INSERT ON paymentss
+FOR EACH ROW
+EXECUTE FUNCTION set_simple_payment_number();
+
+
+-- ========================================
 -- Seed Data
 -- ========================================
 
@@ -111,15 +148,14 @@ VALUES
 -- Users
 INSERT INTO userss (uuid, name, email, username, password, role_id)
 VALUES
-  (gen_random_uuid(), 'Admin User', 'admin@example.com', 'admin', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 1), -- Admin123
-  (gen_random_uuid(), 'Cashier User', 'cashier@example.com', 'cashier', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 2); -- Admin123
+  (gen_random_uuid(), 'Admin User', 'admin@example.com', 'admin', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 1),
+  (gen_random_uuid(), 'Cashier User', 'cashier@example.com', 'cashier', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 2);
 
 -- Payment Methods
 INSERT INTO paymentss_methodss (uuid, name)
 VALUES
   (gen_random_uuid(), 'cash'),
-  (gen_random_uuid(), 'card'),
-  (gen_random_uuid(), 'ewallet');
+  (gen_random_uuid(), 'qris');
 
 -- Payment Statuses
 INSERT INTO paymentss_statusess (uuid, name)
@@ -131,30 +167,27 @@ VALUES
 -- Product Categories
 INSERT INTO productss_categoriess (uuid, name)
 VALUES
-  (gen_random_uuid(), 'Fruits'),
-  (gen_random_uuid(), 'Bakery'),
-  (gen_random_uuid(), 'Dairy');
+  (gen_random_uuid(), 'Makanan'),
+  (gen_random_uuid(), 'Minuman'),
+  (gen_random_uuid(), 'Snack');
 
 -- Products
 INSERT INTO productss (uuid, name, description, sku, price, stock_quantity, category_id, created_by)
 VALUES
-  (gen_random_uuid(), 'Apple', 'Fresh red apple', 'SKU001', 0.50, 100, 1, 1),
-  (gen_random_uuid(), 'Bread', 'Whole wheat bread', 'SKU002', 1.20, 50, 2, 1),
-  (gen_random_uuid(), 'Milk', '1L organic milk', 'SKU003', 2.00, 30, 3, 2);
+  (gen_random_uuid(), 'Bakso', 'Bakso bulat', 'SKU001', 0.50, 100, 1, 1),
+  (gen_random_uuid(), 'Mie Ayam', 'Ayam dikasih mie', 'SKU002', 1.20, 50, 2, 1),
+  (gen_random_uuid(), 'Es Teh', '1L Teh', 'SKU003', 2.00, 30, 3, 2);
 
--- Payments
--- Assuming:
---   payment_method_id = 1 (cash)
---   status_id = 2 (completed)
-INSERT INTO paymentss (uuid, user_id, payment_method_id, status_id, total_amount)
-VALUES
-  (gen_random_uuid(), 2, 1, 2, 3.20);
+-- Payment with Auto Payment Number
+INSERT INTO paymentss (uuid, payment_method_id, status_id, total_amount, created_by)
+VALUES (gen_random_uuid(), 1, 2, 3.20, 2);
 
 -- Payment Items
 INSERT INTO paymentss_productss (payment_id, product_id, quantity, unit_price, total_price)
 VALUES
   (1, 1, 2, 0.50, 1.00),
   (1, 2, 2, 1.10, 2.20);
+
 
 
 -- ========================================
