@@ -13,10 +13,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import useGetCategories from "../../hooks/product/useGetCategories";
 import useGetProducts from "../../hooks/product/useGetProducts";
+import { useCreatePayment } from "../../hooks/payment/useCreatePayment";
 
 const Cashier = () => {
 	const { categories, loadingFilter } = useGetCategories();
 	const { products, loadingProduct } = useGetProducts();
+	const { createPayment, loading: loadingPayment } = useCreatePayment({ onSuccess: () => setCartItems([]) });
 
 	const [filteredItems, setFilteredItems] = useState([]);
 	const [cartItems, setCartItems] = useState([]);
@@ -52,6 +54,21 @@ const Cashier = () => {
 
 	const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
+	const checkoutCart = () => {
+		const payload = {
+			paymentMethodId: selectedMethod,
+			totalAmount: total,
+			cartItems: cartItems.map((ci) => ({
+				id: ci.id,
+				quantity: ci.quantity,
+				unit_price: ci.price,
+				total_price: ci.price * ci.quantity,
+			})),
+		};
+
+		createPayment(payload);
+	};
+
 	useEffect(() => {
 		if (loadingProduct) return;
 		setFilteredItems(filterProducts(products, selectedCategory, searchTerm));
@@ -64,7 +81,7 @@ const Cashier = () => {
 				description={`Total: Rp${total}`}
 				visible={showCheckout}
 				confirmCallback={() => {
-					setCartItems([]);
+					checkoutCart();
 					setShowCheckout(false);
 				}}
 				cancelCallback={() => setShowCheckout(false)}

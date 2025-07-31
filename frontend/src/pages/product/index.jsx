@@ -1,17 +1,12 @@
 import React, { useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAdd, faMultiply, faTrash } from "@fortawesome/free-solid-svg-icons";
 //
-import { TableColumn } from "../../components/TableColumn";
 import { ProductList } from "../../components/ProductList";
 import { productFields } from "../../constants/product";
 import { ProductFormModal } from "../../components/ProductFormModal";
-import { LoadingSpinner } from "../../components/LoadingSpinner";
 //
 import useGetProducts from "../../hooks/product/useGetProducts";
 import useGetCategories from "../../hooks/product/useGetCategories";
 import { useDeleteProduct } from "../../hooks/product/useDeleteProduct";
-import { ConfirmModal } from "../../components/ConfirmModal";
 import { CrudListPage } from "../../components/layout/CrudListPage";
 
 const Product = () => {

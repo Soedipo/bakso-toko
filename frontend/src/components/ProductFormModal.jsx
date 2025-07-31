@@ -64,7 +64,7 @@ export const ProductFormModal = ({
 
 			<div className="space-y-1">
 				<label className="font-medium">Price</label>
-				<Input type="number" placeholder="Enter price" {...register("price")} />
+				<Input type="number" step="any" placeholder="Enter price" {...register("price")} />
 				{errors.price && <p className="text-red-500 text-sm">{errors.price.message}</p>}
 			</div>
 

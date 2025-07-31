@@ -8,7 +8,7 @@ export const useCreatePayment = ({ onSuccess, onClose } = {}) => {
 	const createPayment = async (payload, reset) => {
 		try {
 			setLoading(true);
-			const { data } = await api.post("/payment", payload);
+			const { data } = await api.post("/payment/add-payment", payload);
 			toast.success(data.message || "Payment successful");
 			onSuccess?.();
 			reset?.();
