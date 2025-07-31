@@ -16,7 +16,7 @@ export const createPayment = async (req, res) => {
 		await client.query("BEGIN");
 
 		// Get numeric ID from UUID
-		const userResult = await client.query(`SELECT id FROM users WHERE uuid = $1`, [userUuid]);
+		const userResult = await client.query(`SELECT id FROM userss WHERE uuid = $1`, [userUuid]);
 
 		if (userResult.rowCount === 0) {
 			await client.query("ROLLBACK");
@@ -30,7 +30,7 @@ export const createPayment = async (req, res) => {
 
 		// Insert into payment
 		const paymentResult = await client.query(
-			`INSERT INTO payments (user_id, payment_method_id, status_id, total_amount)
+			`INSERT INTO paymentss (user_id, payment_method_id, status_id, total_amount)
      VALUES ($1, $2, $3, $4) RETURNING id`,
 			[userId, paymentMethodId, 2, totalAmount]
 		);
@@ -46,8 +46,8 @@ export const createPayment = async (req, res) => {
 
 			await client.query(
 				`UPDATE productss
-         SET stock_quantity = stock_quantity - $1
-         WHERE id = $2`,
+				SET stock_quantity = stock_quantity - $1
+				WHERE id = $2`,
 				[item.quantity, item.id]
 			);
 		}
@@ -226,37 +226,74 @@ export const getPaymentDetail = async (req, res) => {
 	}
 };
 
-// GET /payment/summary
 export const getPaymentSummary = async (req, res) => {
 	try {
 		const { startDate, endDate } = req.query;
-		const values = [2]; // Only count status_id = 2 (Completed)
 
-		let whereClause = `WHERE p.status_id = $1`;
+		// Always filter by status_id = 2 (Completed)
+		const baseStatusFilter = `WHERE status_id = $1`;
+		const baseValues = [2];
 
-		// Track parameter index
+		// Filtered conditions
+		let filterClause = baseStatusFilter;
+		let filterValues = [...baseValues];
 		let paramIndex = 2;
 
-		if (startDate) {
-			whereClause += ` AND p.createdat >= $${paramIndex++}::date`;
-			values.push(startDate);
-		}
-		if (endDate) {
-			whereClause += ` AND p.createdat < $${paramIndex++}::date + INTERVAL '1 day'`;
-			values.push(endDate);
+		if (startDate && endDate) {
+			filterClause += ` AND createdat BETWEEN $${paramIndex}::date AND $${
+				paramIndex + 1
+			}::date + INTERVAL '1 day' - INTERVAL '1 second'`;
+			filterValues.push(startDate, endDate);
+			paramIndex += 2;
+		} else if (startDate) {
+			filterClause += ` AND createdat >= $${paramIndex}::date`;
+			filterValues.push(startDate);
+			paramIndex += 1;
+		} else if (endDate) {
+			filterClause += ` AND createdat <= $${paramIndex}::date`;
+			filterValues.push(endDate);
+			paramIndex += 1;
 		}
 
-		const result = await pool.query(
-			`SELECT
-				COALESCE(SUM(p.total_amount), 0) AS total_sales,
-				COALESCE(SUM(CASE WHEN DATE(p.createdat) = CURRENT_DATE THEN p.total_amount ELSE 0 END), 0) AS today_sales,
-				COUNT(p.id) AS total_transactions
-			FROM paymentss p
-			${whereClause}`,
-			values
-		);
+		// Query all 3 summaries in parallel
+		const [total, today, filtered] = await Promise.all([
+			pool.query(
+				`SELECT
+					COALESCE(SUM(total_amount), 0) AS total_sales,
+					COUNT(id) AS total_transactions
+				FROM paymentss
+				${baseStatusFilter}`,
+				baseValues
+			),
+			pool.query(
+				`SELECT
+					COALESCE(SUM(total_amount), 0) AS today_sales,
+					COUNT(id) AS today_transactions
+				FROM paymentss
+				WHERE status_id = $1 AND DATE(createdat) = CURRENT_DATE`,
+				baseValues
+			),
+			pool.query(
+				`SELECT
+					COALESCE(SUM(total_amount), 0) AS filtered_sales,
+					COUNT(id) AS filtered_transactions
+				FROM paymentss
+				${filterClause}`,
+				filterValues
+			),
+		]);
 
-		res.status(200).json({ success: true, data: result.rows[0] });
+		res.status(200).json({
+			success: true,
+			data: {
+				total_sales: total.rows[0].total_sales,
+				total_transactions: total.rows[0].total_transactions,
+				today_sales: today.rows[0].today_sales,
+				today_transactions: today.rows[0].today_transactions,
+				filtered_sales: filtered.rows[0].filtered_sales,
+				filtered_transactions: filtered.rows[0].filtered_transactions,
+			},
+		});
 	} catch (error) {
 		console.error(error);
 		res.status(500).json({ success: false, message: "Failed to fetch summary" });
