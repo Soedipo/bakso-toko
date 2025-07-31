@@ -86,16 +86,19 @@ export const getPayments = async (req, res) => {
 		const conditions = [];
 		const values = [];
 
-		// Date filter
 		if (startDate && endDate) {
 			values.push(startDate, endDate);
-			conditions.push(`p."createdat" BETWEEN $${values.length - 1} AND $${values.length}`);
+			conditions.push(
+				`p."createdat" BETWEEN $${values.length - 1}::date AND $${
+					values.length
+				}::date + INTERVAL '1 day' - INTERVAL '1 second'`
+			);
 		} else if (startDate) {
 			values.push(startDate);
-			conditions.push(`p."createdat" >= $${values.length}`);
+			conditions.push(`p."createdat" >= $${values.length}::date`);
 		} else if (endDate) {
 			values.push(endDate);
-			conditions.push(`p."createdat" <= $${values.length}`);
+			conditions.push(`p."createdat" <= $${values.length}::date + INTERVAL '1 day' - INTERVAL '1 second'`);
 		}
 
 		// Cashier name filter
