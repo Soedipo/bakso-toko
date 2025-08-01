@@ -1,6 +1,14 @@
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCancel, faCheck, faCheckDouble, faCircleInfo, faCross, faCrosshairs, faReceipt } from "@fortawesome/free-solid-svg-icons";
+import {
+	faCancel,
+	faCheck,
+	faCheckDouble,
+	faCircleInfo,
+	faCross,
+	faCrosshairs,
+	faReceipt,
+} from "@fortawesome/free-solid-svg-icons";
 
 export default function OrderCard({
 	name = "",
@@ -20,16 +28,8 @@ export default function OrderCard({
 			{/* Header */}
 			<div className="flex items-center justify-between">
 				<div className="flex items-center gap-2">
-					<div className="bg-yellow-400 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center">
-						{name
-							.split(" ")
-							.map((n) => n[0])
-							.join("")
-							.toUpperCase()}
-					</div>
 					<div>
-						<div>{name}</div>
-						<div className="text-gray-500 text-xs">
+						<div>
 							Order {orderId} / {type}
 						</div>
 					</div>
