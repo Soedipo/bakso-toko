@@ -20,7 +20,7 @@ export const Cart = ({
 	const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
 	return (
-		<div className="flex flex-col w-1/2 bg-gray-200 p-4 rounded shadow">
+		<div className="flex flex-col 3xl:w-1/2 w-4/12 bg-gray-200 p-4 rounded shadow">
 			{/* Title */}
 			<div className="h-[5%]">
 				<h2 className="text-xl font-semibold mb-2">Cart</h2>
@@ -41,8 +41,8 @@ export const Cart = ({
 
 			{/* Total */}
 			<div className="flex h-[15%] justify-between items-center">
-				<div className="mt-4 text-xl font-semibold">Total: </div>
-				<div className="mt-4 text-xl font-semibold">{formatCurrency(total, "IDR")}</div>
+				<div className="mt-4 2xl:text-xl text-lg font-semibold">Total: </div>
+				<div className="mt-4 2xl:text-xl text-lg font-semibold">{formatCurrency(total, "IDR")}</div>
 			</div>
 
 			{/* Payment Method */}

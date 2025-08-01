@@ -7,17 +7,17 @@ export default function PaymentCard({ method, setSelectedMethod, selectedMethod 
 		<div
 			onClick={() => setSelectedMethod(method.id)}
 			key={method.id}
-			className={`flex flex-col items-center p-4 bg-white rounded shadow hover:shadow-lg transition-shadow duration-200 ${
+			className={`flex flex-col items-center 2xl:p-4 p-2 bg-white rounded shadow hover:shadow-lg transition-shadow duration-200 ${
 				selectedMethod === method.id ? "border-2 border-blue-500" : ""
 			}`}
 		>
 			<FontAwesomeIcon
-				className="text-3xl"
+				className="2xl:text-3xl"
 				icon={
 					method.id === 1 ? faMoneyBills : method.id === 2 ? faQrcode : faQuestionCircle // fallback icon (optional)
 				}
 			/>
-			<h2 className="text-lg font-semibold mt-4">{method.name}</h2>
+			<h2 className="2xl:text-lg font-semibold mt-4">{method.name}</h2>
 		</div>
 	);
 }
