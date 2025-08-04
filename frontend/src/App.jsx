@@ -7,7 +7,6 @@ import {
 	Navigate,
 	Outlet,
 } from "react-router-dom";
-import { useEffect } from "react";
 import Dashboard from "./pages/Dashboard";
 import Register from "./pages/auth/register";
 import Login from "./pages/auth/login";
@@ -16,7 +15,6 @@ import Category from "./pages/category";
 import Account from "./pages/account/account";
 import Cashier from "./pages/cashier";
 import useStore from "./hooks/store/useStore";
-import { setAuthToken } from "./libs/apiCall";
 import { Toaster } from "sonner";
 import SideMain from "./components/AdminLayout";
 import { SideNav } from "./components/SideNav";
@@ -48,6 +46,46 @@ function App() {
 			element: <Login />,
 		},
 		{
+			path: "/dashboard",
+			element: (
+				<AdminLayout>
+					<Dashboard />
+				</AdminLayout>
+			),
+		},
+		{
+			path: "/category",
+			element: (
+				<AdminLayout>
+					<Category />
+				</AdminLayout>
+			),
+		},
+		{
+			path: "/product",
+			element: (
+				<AdminLayout>
+					<Product />
+				</AdminLayout>
+			),
+		},
+		{
+			path: "cashier",
+			element: (
+				<CashierLayout>
+					<Cashier />
+				</CashierLayout>
+			),
+		},
+		{
+			path: "order-list",
+			element: (
+				<CashierLayout>
+					<OrderList />
+				</CashierLayout>
+			),
+		},
+		{
 			path: "/",
 			element: <ProtectedRoot />,
 			children: [
@@ -55,26 +93,26 @@ function App() {
 					index: true,
 					element: <RoleRedirect />,
 				},
-				{
-					path: "dashboard",
-					element: (
-						<RoleRoute allowedRoles={["admin"]}>
-							<AdminLayout>
-								<Dashboard />
-							</AdminLayout>
-						</RoleRoute>
-					),
-				},
-				{
-					path: "product",
-					element: (
-						<RoleRoute allowedRoles={["admin"]}>
-							<AdminLayout>
-								<Product />
-							</AdminLayout>
-						</RoleRoute>
-					),
-				},
+				// {
+				// 	path: "dashboard",
+				// 	element: (
+				// 		<RoleRoute allowedRoles={["admin"]}>
+				// 			<AdminLayout>
+				// 				<Dashboard />
+				// 			</AdminLayout>
+				// 		</RoleRoute>
+				// 	),
+				// },
+				// {
+				// 	path: "product",
+				// 	element: (
+				// 		<RoleRoute allowedRoles={["admin"]}>
+				// 			<AdminLayout>
+				// 				<Product />
+				// 			</AdminLayout>
+				// 		</RoleRoute>
+				// 	),
+				// },
 				{
 					path: "category",
 					element: (
@@ -105,26 +143,26 @@ function App() {
 						</RoleRoute>
 					),
 				},
-				{
-					path: "cashier",
-					element: (
-						<RoleRoute allowedRoles={["admin", "cashier"]}>
-							<CashierLayout>
-								<Cashier />
-							</CashierLayout>
-						</RoleRoute>
-					),
-				},
-				{
-					path: "order-list",
-					element: (
-						<RoleRoute allowedRoles={["admin", "cashier"]}>
-							<CashierLayout>
-								<OrderList />
-							</CashierLayout>
-						</RoleRoute>
-					),
-				},
+				// {
+				// 	path: "cashier",
+				// 	element: (
+				// 		<RoleRoute allowedRoles={["admin", "cashier"]}>
+				// 			<CashierLayout>
+				// 				<Cashier />
+				// 			</CashierLayout>
+				// 		</RoleRoute>
+				// 	),
+				// },
+				// {
+				// 	path: "order-list",
+				// 	element: (
+				// 		<RoleRoute allowedRoles={["admin", "cashier"]}>
+				// 			<CashierLayout>
+				// 				<OrderList />
+				// 			</CashierLayout>
+				// 		</RoleRoute>
+				// 	),
+				// },
 				// {
 				// 	path: "unauthorized",
 				// 	element: <Unauthorized />,

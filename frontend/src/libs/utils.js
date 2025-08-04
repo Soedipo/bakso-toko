@@ -41,3 +41,15 @@ export const formatDate = (isoString) => {
 		minute: "2-digit",
 	});
 };
+
+export const getThisMonthDates = () => {
+	const now = new Date();
+	const year = now.getFullYear();
+	const month = now.getMonth(); // 0-indexed
+
+	// Get the last date of the month
+	const lastDate = new Date(year, month + 1, 0).getDate();
+
+	// Generate array [1, 2, ..., lastDate]
+	return Array.from({ length: lastDate }, (_, i) => i + 1);
+};

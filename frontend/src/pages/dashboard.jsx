@@ -16,6 +16,7 @@ import { useGetPayments, useGetPaymentSummary } from "../hooks/payment/useGetPay
 import { formatCurrency } from "../libs/utils";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 import clsx from "clsx";
+import SalesLineChart from "../components/graph/SalesLineChart";
 
 const Dashboard = () => {
 	const [selectedIds, setSelectedIds] = useState([]);
@@ -88,6 +89,9 @@ const Dashboard = () => {
 					/>
 				</div>
 			</div>
+
+			{/* Line Chart */}
+			<SalesLineChart />
 
 			{/* Transactions */}
 			<div className="transactions w-full bg-zinc-800 shadow-md rounded-lg p-6 mt-8">
