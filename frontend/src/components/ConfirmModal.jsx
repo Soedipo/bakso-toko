@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { Button } from "./Button";
 
 export const ConfirmModal = ({
 	title = "",
@@ -51,20 +52,12 @@ export const ConfirmModal = ({
 				<h3 className="text-xl font-semibold mb-4 text-gray-900">{title}</h3>
 				<p className="mb-6 text-gray-800">{description}</p>
 				<div className="flex justify-center gap-2">
-					<button
-						type={confirmType}
-						className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition"
-						onClick={confirmCallback}
-					>
-						{confirmButtonTag}
-					</button>
-					<button
-						type={cancelType}
-						className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition"
-						onClick={cancelCallback}
-					>
+					<Button variant="danger" type={cancelType} onClick={cancelCallback}>
 						{cancelButtonTag}
-					</button>
+					</Button>
+					<Button variant="success" type={confirmType} onClick={confirmCallback}>
+						{confirmButtonTag}
+					</Button>
 				</div>
 			</div>
 		</div>

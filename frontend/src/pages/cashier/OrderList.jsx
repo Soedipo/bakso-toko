@@ -3,13 +3,14 @@ import OrderCard from "../../components/OrderCard";
 import { SearchBar } from "../../components/SearchBar";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearch } from "@fortawesome/free-solid-svg-icons";
+import { Button } from "../../components/Button";
 
 const dummyOrders = [
 	{
 		name: "Morgan Cox",
 		orderId: "#910",
 		type: "Takeaway",
-		status: "In Progress",
+		status: 1,
 		time: "06:19 PM",
 		date: "Wed, July 12, 2023",
 		items: [
@@ -24,7 +25,7 @@ const dummyOrders = [
 		name: "Alex Lee",
 		orderId: "#911",
 		type: "Dine-In",
-		status: "Pending",
+		status: 1,
 		time: "05:45 PM",
 		date: "Wed, July 12, 2023",
 		items: [
@@ -36,7 +37,7 @@ const dummyOrders = [
 		name: "Alex Lee",
 		orderId: "#911",
 		type: "Dine-In",
-		status: "Pending",
+		status: 3,
 		time: "05:45 PM",
 		date: "Wed, July 12, 2023",
 		items: [
@@ -48,7 +49,7 @@ const dummyOrders = [
 		name: "Alex Lee",
 		orderId: "#911",
 		type: "Dine-In",
-		status: "Pending",
+		status: 2,
 		time: "05:45 PM",
 		date: "Wed, July 12, 2023",
 		items: [
@@ -60,7 +61,7 @@ const dummyOrders = [
 		name: "Alex Lee",
 		orderId: "#911",
 		type: "Dine-In",
-		status: "Pending",
+		status: 1,
 		time: "05:45 PM",
 		date: "Wed, July 12, 2023",
 		items: [{ name: "Spaghetti Carbonara", qty: 1, price: 12.5 }],
@@ -69,7 +70,7 @@ const dummyOrders = [
 		name: "Alex Lee",
 		orderId: "#911",
 		type: "Dine-In",
-		status: "Pending",
+		status: 2,
 		time: "05:45 PM",
 		date: "Wed, July 12, 2023",
 		items: [
@@ -81,7 +82,7 @@ const dummyOrders = [
 		name: "Alex Lee",
 		orderId: "#911",
 		type: "Dine-In",
-		status: "Pending",
+		status: 1,
 		time: "05:45 PM",
 		date: "Wed, July 12, 2023",
 		items: [
@@ -98,20 +99,37 @@ const dummyOrders = [
 
 function OrderList() {
 	const [searchTerm, setSearchTerm] = useState("");
+	const [statusFilter, setStatusFilter] = useState(0);
 
 	return (
 		<>
 			<main className="flex flex-col flex-1 bg-gray-100 overflow-hidden relative">
 				<div className="w-full overflow-y-auto p-2 sm:p-4 lg:p-6">
-					<div className="flex justify-end mb-2 gap-2">
+					<div className="flex justify-between mb-2 gap-2">
+						<div className="flex gap-2">
+							<Button variant="primary" size="md" onClick={() => setStatusFilter(0)}>
+								All
+							</Button>
+							<Button variant="warning" size="md" onClick={() => setStatusFilter(1)}>
+								In-Progress
+							</Button>
+							<Button variant="success" size="md" onClick={() => setStatusFilter(2)}>
+								Completed
+							</Button>
+							<Button variant="danger" size="md" onClick={() => setStatusFilter(3)}>
+								Cancelled
+							</Button>
+						</div>
 						<div className="flex items-center">
 							<SearchBar value={searchTerm} onChange={setSearchTerm} className="" placeholder="Search Order Number" />
 						</div>
 					</div>
-					<div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-						{dummyOrders.map((order, idx) => (
-							<OrderCard key={idx} {...order} />
-						))}
+					<div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
+						{dummyOrders
+							.filter((o) => o.status === statusFilter || statusFilter === 0)
+							.map((order, idx) => (
+								<OrderCard key={idx} {...order} />
+							))}
 					</div>
 				</div>
 			</main>
