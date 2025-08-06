@@ -2,9 +2,7 @@ import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAdd, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { ConfirmModal } from "../ConfirmModal";
-import { TableColumn } from "../TableColumn";
 import { LoadingSpinner } from "../LoadingSpinner";
-import { TableRow } from "../TableRow";
 
 export const CrudListPage = ({
 	title,
@@ -17,13 +15,11 @@ export const CrudListPage = ({
 	onCreateClick,
 	onEditClick,
 	onDeleteClick,
-	renderList, // component like <ProductList />
 	renderForm, // modal form component
 	showForm,
 	setShowForm,
 	formTitle,
 	onConfirmDelete,
-	setOnConfirmDelete,
 	confirmDeleteModal,
 }) => {
 	return (
@@ -54,33 +50,67 @@ export const CrudListPage = ({
 				</div>
 
 				{/* Table */}
-				<div className="text-lg overflow-x-auto overflow-y-scroll rounded">
-					<div className="w-full text-left">
-						<TableColumn tableColumns={columns} />
-						<div className="text-center py-4">
+				<div className="overflow-x-auto rounded-lg border border-zinc-700">
+					<table className="w-full text-left text-zinc-300 border-collapse">
+						<thead className="bg-zinc-800 sticky top-0">
+							<tr>
+								{columns.map(({ title, key, width }) => (
+									<th key={key} className={`${width} px-4 py-2 text-sm font-semibold border-b border-zinc-700`}>
+										{title}
+									</th>
+								))}
+							</tr>
+						</thead>
+						<tbody>
 							{loading ? (
-								<>
-									<LoadingSpinner loading={loading} /> Loading...
-								</>
+								<tr>
+									<td colSpan={columns.length} className="text-center py-6">
+										<LoadingSpinner /> Loading...
+									</td>
+								</tr>
 							) : datas?.length > 0 ? (
 								datas.map((data, index) => (
-									<TableRow
+									<tr
 										key={data.uuid}
-										rowData={data}
-										columns={columns}
-										index={index}
-										selectedIds={selectedIds}
-										onSelect={toggleSelect}
-										onDelete={onDeleteClick}
-										onEdit={onEditClick}
-									/>
-									// renderList?.({ data, toggleSelect, onEditClick, onDeleteClick, selectedIds })
+										className={`transition ${index % 2 === 0 ? "bg-zinc-800" : "bg-zinc-700"} hover:bg-zinc-600`}
+									>
+										{columns.map(({ key, type }) => (
+											<td key={key} className="px-4 py-3 border-b border-zinc-700">
+												{type === "checkbox" ? (
+													<input
+														type="checkbox"
+														checked={selectedIds.includes(data.uuid)}
+														onChange={() => toggleSelect(data.uuid)}
+														className="form-checkbox h-4 w-4 text-blue-600"
+													/>
+												) : type === "action" ? (
+													<div className="flex gap-3">
+														<button onClick={() => onEditClick(data)} className="text-yellow-500 hover:text-yellow-400">
+															Edit
+														</button>
+														<button
+															onClick={() => onDeleteClick([data.uuid])}
+															className="text-red-500 hover:text-red-400"
+														>
+															Delete
+														</button>
+													</div>
+												) : (
+													data[key] || "-"
+												)}
+											</td>
+										))}
+									</tr>
 								))
 							) : (
-								<>Data not found</>
+								<tr>
+									<td colSpan={columns.length} className="text-center py-6 text-zinc-400">
+										Data not found
+									</td>
+								</tr>
 							)}
-						</div>
-					</div>
+						</tbody>
+					</table>
 				</div>
 
 				{/* Delete confirm */}
