@@ -95,7 +95,7 @@ export default function Table({
 		<div className="overflow-x-auto">
 			<div className={`${borderStyle} overflow-hidden`}>
 				{/* Header */}
-				<div className="flex border-b bg-zinc-800 sticky top-0 z-10">
+				<div className="flex border-b bg-zinc-800 sticky top-0">
 					{columns.map(({ title, key, width, sortable }) => (
 						<div
 							key={key}
@@ -111,36 +111,38 @@ export default function Table({
 				</div>
 
 				{/* Body with fixed height */}
-				<div className="relative overflow-y-auto" style={{ height }}>
-					{/* Top shadow gradient */}
-					<div className="absolute top-0 left-0 w-full h-4 bg-gradient-to-b from-black/10 to-transparent z-10 pointer-events-none" />
-					{/* Bottom shadow gradient */}
-					<div className="absolute bottom-0 left-0 w-full h-4 bg-gradient-to-t from-black/10 to-transparent z-10 pointer-events-none" />
+				<div className="relative">
+					<div className="overflow-y-auto" style={{ height }}>
+						{/* Top shadow gradient */}
+						<div className="absolute top-0 left-0 w-full h-4 bg-gradient-to-b from-black/10 to-transparent pointer-events-none" />
+						{/* Bottom shadow gradient */}
+						<div className="absolute bottom-0 left-0 w-full h-4 bg-gradient-to-t from-black/10 to-transparent pointer-events-none"></div>
 
-					{/* Loading */}
-					{loading && (
-						<div className="flex justify-center items-center h-full text-zinc-400">
-							<LoadingSpinner className="w-6 h-6" />
-						</div>
-					)}
-
-					{/* Error */}
-					{!loading && error && (
-						<div className="flex justify-center items-center h-full text-red-400 font-semibold">{error}</div>
-					)}
-
-					{/* Actual rows */}
-					{!loading && !error && data.length > 0 && data.map((row, index) => renderRow(row, index))}
-
-					{/* Placeholders */}
-					{!loading &&
-						placeholdersNeeded > 0 &&
-						!error &&
-						Array.from({ length: placeholdersNeeded }).map((_, i) => (
-							<div key={`placeholder-${i}`} className="flex items-center min-h-[3rem] bg-zinc-800 animate-pulse">
-								<div className="w-full text-center text-zinc-500">—</div>
+						{/* Loading */}
+						{loading && (
+							<div className="flex justify-center items-center h-full text-zinc-400">
+								<LoadingSpinner className="w-6 h-6" />
 							</div>
-						))}
+						)}
+
+						{/* Error */}
+						{!loading && error && (
+							<div className="flex justify-center items-center h-full text-red-400 font-semibold">{error}</div>
+						)}
+
+						{/* Actual rows */}
+						{!loading && !error && data.length > 0 && data.map((row, index) => renderRow(row, index))}
+
+						{/* Placeholders */}
+						{!loading &&
+							placeholdersNeeded > 0 &&
+							!error &&
+							Array.from({ length: placeholdersNeeded }).map((_, i) => (
+								<div key={`placeholder-${i}`} className="flex items-center min-h-[3rem] bg-zinc-800 animate-pulse">
+									<div className="w-full text-center text-zinc-500">—</div>
+								</div>
+							))}
+					</div>
 				</div>
 			</div>
 		</div>
