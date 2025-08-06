@@ -54,11 +54,15 @@ export default function Table({
 		return (
 			<div
 				key={isPlaceholder ? `placeholder-${index}` : row.uuid || row.id}
-				className={`flex items-center transition ${index % 2 === 0 ? "bg-zinc-800" : "bg-zinc-700"} hover:bg-zinc-600`}
-				style={{ minHeight: "3rem" }}
+				className={clsx(
+					"flex items-center transition min-h-[3rem]",
+					index % 2 === 0 ? "bg-zinc-800" : "bg-zinc-700",
+					!isPlaceholder && "hover:bg-zinc-600 focus:ring-2 focus:ring-indigo-500"
+				)}
+				tabIndex={!isPlaceholder ? "0" : undefined}
 			>
 				{isPlaceholder ? (
-					<div className="w-full text-center py-3 text-zinc-400">{message}</div>
+					<div className="w-full text-center py-3 text-zinc-400">{message || "—"}</div>
 				) : (
 					columns.map(({ key, type = "text", width }) => {
 						const value = row[key];
@@ -90,9 +94,8 @@ export default function Table({
 	return (
 		<div className="overflow-x-auto">
 			<div className={`${borderStyle} overflow-hidden`}>
-				{/* <div className="border border-zinc-600 rounded-lg overflow-hidden"> */}
 				{/* Header */}
-				<div className="flex border-b bg-zinc-800">
+				<div className="flex border-b bg-zinc-800 sticky top-0 z-10">
 					{columns.map(({ title, key, width, sortable }) => (
 						<div
 							key={key}
@@ -102,29 +105,42 @@ export default function Table({
 							onClick={() => sortable && onSort?.(key)}
 						>
 							{title}
-							{sortable && sortKey === key && <span className="ml-2">{sortOrder === "asc" ? "▲" : "▼"}</span>}
+							{sortable && sortKey === key && <span className="ml-2 text-xs">{sortOrder === "asc" ? "▲" : "▼"}</span>}
 						</div>
 					))}
 				</div>
 
 				{/* Body with fixed height */}
-				<div className="overflow-y-auto" style={{ height }}>
-					{/* Show loading/error first */}
+				<div className="relative overflow-y-auto" style={{ height }}>
+					{/* Top shadow gradient */}
+					<div className="absolute top-0 left-0 w-full h-4 bg-gradient-to-b from-black/10 to-transparent z-10 pointer-events-none" />
+					{/* Bottom shadow gradient */}
+					<div className="absolute bottom-0 left-0 w-full h-4 bg-gradient-to-t from-black/10 to-transparent z-10 pointer-events-none" />
+
+					{/* Loading */}
 					{loading && (
-						<div className="flex justify-center items-center h-full text-zinc-400 text-3xl">
-							<LoadingSpinner />
+						<div className="flex justify-center items-center h-full text-zinc-400">
+							<LoadingSpinner className="w-6 h-6" />
 						</div>
 					)}
-					{!loading && error && <div className="flex justify-center items-center h-full text-red-300">{error}</div>}
 
-					{/* Show actual rows */}
+					{/* Error */}
+					{!loading && error && (
+						<div className="flex justify-center items-center h-full text-red-400 font-semibold">{error}</div>
+					)}
+
+					{/* Actual rows */}
 					{!loading && !error && data.length > 0 && data.map((row, index) => renderRow(row, index))}
 
-					{/* Fill empty space with placeholders */}
+					{/* Placeholders */}
 					{!loading &&
 						placeholdersNeeded > 0 &&
 						!error &&
-						Array.from({ length: placeholdersNeeded }).map((_, i) => renderRow({}, rowCount + i, true, ""))}
+						Array.from({ length: placeholdersNeeded }).map((_, i) => (
+							<div key={`placeholder-${i}`} className="flex items-center min-h-[3rem] bg-zinc-800 animate-pulse">
+								<div className="w-full text-center text-zinc-500">—</div>
+							</div>
+						))}
 				</div>
 			</div>
 		</div>

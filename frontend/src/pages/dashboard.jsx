@@ -209,7 +209,7 @@ const Dashboard = () => {
 					error={error}
 					loading={loading}
 					height="350px"
-					maxRows={5}
+					maxRows={10}
 					selectedIds={selectedIds}
 					onSelect={toggleSelect}
 					onDelete={() => {}}
