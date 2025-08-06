@@ -1,0 +1,132 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faEdit, faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { formatCurrency, formatDate } from "../libs/utils";
+import clsx from "clsx";
+import { LoadingSpinner } from "./LoadingSpinner";
+
+const renderByType = {
+	image: (value) =>
+		value ? (
+			<img
+				src={`${import.meta.env.VITE_IMAGE_URL + value}`}
+				alt="preview"
+				className="h-16 w-16 object-cover rounded border border-gray-600"
+			/>
+		) : (
+			<div className="flex items-center justify-center h-16 w-16 bg-zinc-700 rounded text-xs text-gray-400 border border-zinc-600">
+				No Image
+			</div>
+		),
+	price: (value) => <span className="text-green-500">{formatCurrency(value, "IDR")}</span>,
+	number: (value) => <span>{value}</span>,
+	date: (value) => formatDate(value),
+	checkbox: (_value, checked, onToggle) => (
+		<input type="checkbox" className="form-checkbox h-4 w-4 text-blue-600" checked={checked} onChange={onToggle} />
+	),
+	delete: (_value, _checked, _onToggle, onDelete) => (
+		<FontAwesomeIcon icon={faTrashCan} className="text-red-500 cursor-pointer" onClick={onDelete} />
+	),
+	edit: (_value, _checked, _onToggle, _onDelete, onEdit) => (
+		<FontAwesomeIcon icon={faEdit} className="text-yellow-500 cursor-pointer" onClick={onEdit} />
+	),
+	text: (value) => <span>{value}</span>,
+};
+
+export default function Table({
+	columns,
+	data,
+	error = "",
+	loading = false,
+	height = "400px",
+	maxRows = 10,
+	selectedIds = [],
+	onSelect,
+	onDelete,
+	onEdit,
+	onSort,
+	sortKey,
+	sortOrder,
+	borderStyle = "",
+}) {
+	borderStyle = clsx(borderStyle);
+
+	const renderRow = (row, index, isPlaceholder = false, message = "") => {
+		return (
+			<div
+				key={isPlaceholder ? `placeholder-${index}` : row.uuid || row.id}
+				className={`flex items-center transition ${index % 2 === 0 ? "bg-zinc-800" : "bg-zinc-700"} hover:bg-zinc-600`}
+				style={{ minHeight: "3rem" }}
+			>
+				{isPlaceholder ? (
+					<div className="w-full text-center py-3 text-zinc-400">{message}</div>
+				) : (
+					columns.map(({ key, type = "text", width }) => {
+						const value = row[key];
+						const isSelected = selectedIds.includes(row.uuid || row.id);
+						const renderFn = renderByType[type] || renderByType.text;
+
+						const content = renderFn(
+							value,
+							isSelected,
+							() => onSelect?.(row.uuid || row.id),
+							() => onDelete?.(row.uuid || row.id),
+							() => onEdit?.(row)
+						);
+
+						return (
+							<div key={key} className={`${width} px-4 py-3 border-zinc-600 flex items-center`}>
+								{content ?? "-"}
+							</div>
+						);
+					})
+				)}
+			</div>
+		);
+	};
+
+	const rowCount = data.length || 0;
+	const placeholdersNeeded = Math.max(0, maxRows - rowCount - (error || loading ? 1 : 0));
+
+	return (
+		<div className="overflow-x-auto">
+			<div className={`${borderStyle} overflow-hidden`}>
+				{/* <div className="border border-zinc-600 rounded-lg overflow-hidden"> */}
+				{/* Header */}
+				<div className="flex border-b bg-zinc-800">
+					{columns.map(({ title, key, width, sortable }) => (
+						<div
+							key={key}
+							className={`${width} flex min-w-max items-center px-4 py-2 text-sm font-semibold select-none ${
+								sortable ? "cursor-pointer hover:bg-zinc-700" : ""
+							}`}
+							onClick={() => sortable && onSort?.(key)}
+						>
+							{title}
+							{sortable && sortKey === key && <span className="ml-2">{sortOrder === "asc" ? "▲" : "▼"}</span>}
+						</div>
+					))}
+				</div>
+
+				{/* Body with fixed height */}
+				<div className="overflow-y-auto" style={{ height }}>
+					{/* Show loading/error first */}
+					{loading && (
+						<div className="flex justify-center items-center h-full text-zinc-400 text-3xl">
+							<LoadingSpinner />
+						</div>
+					)}
+					{!loading && error && <div className="flex justify-center items-center h-full text-red-300">{error}</div>}
+
+					{/* Show actual rows */}
+					{!loading && !error && data.length > 0 && data.map((row, index) => renderRow(row, index))}
+
+					{/* Fill empty space with placeholders */}
+					{!loading &&
+						placeholdersNeeded > 0 &&
+						!error &&
+						Array.from({ length: placeholdersNeeded }).map((_, i) => renderRow({}, rowCount + i, true, ""))}
+				</div>
+			</div>
+		</div>
+	);
+}

@@ -1,22 +1,15 @@
 import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-	faAdd,
-	faDollarSign,
-	faFilter,
-	faFilterCircleDollar,
-	faMoneyBillTransfer,
-} from "@fortawesome/free-solid-svg-icons";
+import { faDollarSign, faFilter, faMoneyBillTransfer } from "@fortawesome/free-solid-svg-icons";
 
 import { AmountCard } from "../components/AmountCard";
-import { TableColumn } from "../components/TableColumn";
-import { TableRow } from "../components/TableRow";
 import { paymentDashboardFields } from "../constants/payment";
 import { useGetPayments, useGetPaymentSummary } from "../hooks/payment/useGetPayments";
 import { formatCurrency } from "../libs/utils";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 import clsx from "clsx";
 import SalesLineChart from "../components/graph/SalesLineChart";
+import Table from "../components/Table"; // ✅ new combined Table component
 
 const Dashboard = () => {
 	const [selectedIds, setSelectedIds] = useState([]);
@@ -26,7 +19,7 @@ const Dashboard = () => {
 		limit: 10,
 		order: "desc",
 		startDate: "",
-		endDate: new Date().toISOString().slice(0, 10), // Format as 'YYYY-MM-DD'
+		endDate: new Date().toISOString().slice(0, 10),
 	});
 
 	const [summaryFilters, setSummaryFilters] = useState({
@@ -62,8 +55,29 @@ const Dashboard = () => {
 
 	const columns = paymentDashboardFields.filter((field) => field.showInTable);
 
-	const onChangeOrder = (newOrder) => {
-		setFilters((prev) => ({ ...prev, order: newOrder }));
+	const onApplyFilter = () => {
+		setFilters((prev) => ({ ...prev, page: 1 }));
+		setPaymentFilter(filters);
+		setSummaryFilters({
+			startDate: filters.startDate,
+			endDate: filters.endDate,
+		});
+		setShowFilter(false);
+	};
+
+	const onResetFilter = () => {
+		setFilters(resetFilters);
+		setPaymentFilter(resetFilters);
+		setSummaryFilters({ startDate: "", endDate: "" });
+		setShowFilter(false);
+	};
+
+	const handleSort = (key) => {
+		setFilters((prev) => ({
+			...prev,
+			order: prev.order === "asc" ? "desc" : "asc",
+			sortKey: key,
+		}));
 	};
 
 	return (
@@ -94,7 +108,7 @@ const Dashboard = () => {
 			<SalesLineChart />
 
 			{/* Transactions */}
-			<div className="transactions w-full bg-zinc-800 shadow-md rounded-lg p-6 mt-8">
+			<div className="transactions w-full bg-zinc-800 shadow-md rounded-lg p-6">
 				<div className="flex justify-between items-center mb-4">
 					<h3 className="text-xl font-semibold text-zinc-300">Transaction List</h3>
 					<button
@@ -178,65 +192,32 @@ const Dashboard = () => {
 
 						{/* Buttons */}
 						<div className="sm:col-span-2 lg:col-span-1 flex items-end gap-2">
-							<button
-								className="bg-green-600 hover:bg-green-700 text-white px-4 py-1 rounded"
-								onClick={() => {
-									setFilters((prev) => ({ ...prev, page: 1 }));
-									setPaymentFilter(filters);
-									setSummaryFilters({
-										startDate: filters.startDate,
-										endDate: filters.endDate,
-									});
-									setShowFilter(false);
-								}}
-							>
+							<button className="bg-green-600 hover:bg-green-700 text-white px-4 py-1 rounded" onClick={onApplyFilter}>
 								Apply
 							</button>
-							<button
-								className="bg-zinc-600 hover:bg-zinc-700 text-white px-4 py-1 rounded"
-								onClick={() => {
-									setFilters(resetFilters);
-									setPaymentFilter(resetFilters);
-									setSummaryFilters({ startDate: "", endDate: "" });
-									setShowFilter(false);
-								}}
-							>
+							<button className="bg-zinc-600 hover:bg-zinc-700 text-white px-4 py-1 rounded" onClick={onResetFilter}>
 								Reset
 							</button>
 						</div>
 					</div>
 				</div>
 
-				<div className="overflow-x-auto">
-					<div className="w-full text-left border-collapse">
-						<TableColumn tableColumns={columns} setOrder={onChangeOrder} />
-						{loading ? (
-							<>
-								<p className="text-center py-4 text-zinc-400">
-									{" "}
-									<LoadingSpinner /> Loading...
-								</p>
-							</>
-						) : error ? (
-							<p className="text-center py-4 text-red-400">{error}</p>
-						) : payments.length === 0 ? (
-							<p className="text-center py-4 text-zinc-400">No transactions found.</p>
-						) : (
-							payments.map((data, index) => (
-								<TableRow
-									key={data.uuid}
-									rowData={data}
-									columns={columns}
-									index={index}
-									selectedIds={selectedIds}
-									onSelect={toggleSelect}
-									onDelete={() => {}}
-									onEdit={() => {}}
-								/>
-							))
-						)}
-					</div>
-				</div>
+				{/* Table */}
+				<Table
+					columns={columns}
+					data={payments}
+					error={error}
+					loading={loading}
+					height="350px"
+					maxRows={5}
+					selectedIds={selectedIds}
+					onSelect={toggleSelect}
+					onDelete={() => {}}
+					onEdit={() => {}}
+					onSort={handleSort}
+					sortKey={filters.sortKey}
+					sortOrder={filters.order}
+				/>
 
 				{/* Pagination */}
 				{meta.totalPages > 1 && (
