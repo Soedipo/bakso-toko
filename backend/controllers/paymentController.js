@@ -41,7 +41,7 @@ export const createPayment = async (req, res) => {
 		for (const item of cartItems) {
 			await client.query(
 				`INSERT INTO paymentss_productss (payment_id, product_id, quantity, unit_price, total_price)
-         VALUES ($1, $2, $3, $4, $5)`,
+         		VALUES ($1, $2, $3, $4, $5)`,
 				[paymentId, item.id, item.quantity, item.unit_price, item.total_price]
 			);
 
@@ -130,8 +130,8 @@ export const getPayments = async (req, res) => {
 			SELECT COUNT(DISTINCT p.id) AS total_count
 			FROM paymentss p
 			LEFT JOIN userss u ON p.created_by = u.id
-			${whereClause};
-		`;
+			${whereClause};`;
+
 		const countResult = await pool.query(countQuery, values);
 		const totalCount = parseInt(countResult.rows[0].total_count);
 
@@ -158,8 +158,7 @@ export const getPayments = async (req, res) => {
 			GROUP BY p.id, ps.name, pm.name, u.name
 			ORDER BY p."createdat" ${orderBy}
 			LIMIT $${values.length + 1}
-			OFFSET $${values.length + 2};
-		`;
+			OFFSET $${values.length + 2};`;
 
 		values.push(limit, offset);
 		const result = await pool.query(query, values);
@@ -169,17 +168,16 @@ export const getPayments = async (req, res) => {
 		if (paymentUuids.length > 0) {
 			const placeholders = paymentUuids.map((_, idx) => `$${idx + 1}`).join(", ");
 			const itemQuery = `
-		SELECT 
-			pp.payment_id,
-			pp.product_id,
-			pr.name,
-			pp.unit_price,
-			pp.total_price
-		FROM paymentss_productss pp
-		LEFT JOIN paymentss p ON p.id = pp.payment_id
-		LEFT JOIN productss pr ON pr.id = pp.product_id
-		WHERE p.uuid IN (${placeholders});
-	`;
+				SELECT 
+					pp.payment_id,
+					pp.product_id,
+					pr.name,
+					pp.unit_price,
+					pp.total_price
+				FROM paymentss_productss pp
+				LEFT JOIN paymentss p ON p.id = pp.payment_id
+				LEFT JOIN productss pr ON pr.id = pp.product_id
+				WHERE p.uuid IN (${placeholders});`;
 
 			const itemRes = await pool.query(itemQuery, paymentUuids);
 
@@ -239,8 +237,7 @@ export const getPaymentDetail = async (req, res) => {
 			FROM paymentss p
 			LEFT JOIN paymentss_methodss pm ON pm.id = p.payment_method_id
 			LEFT JOIN userss u ON u.id = p.created_by
-			WHERE p.uuid = $1
-		`,
+			WHERE p.uuid = $1`,
 			[id]
 		);
 

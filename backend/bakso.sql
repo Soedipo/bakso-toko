@@ -94,6 +94,7 @@ CREATE TABLE paymentss (
 -- ========================================
 CREATE TABLE paymentss_productss (
     id SERIAL PRIMARY KEY,
+    uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
     payment_id INTEGER NOT NULL REFERENCES paymentss(id) ON DELETE CASCADE,
     product_id INTEGER REFERENCES productss(id) ON DELETE SET NULL,
     quantity INTEGER NOT NULL,
@@ -148,8 +149,8 @@ VALUES
 -- Users
 INSERT INTO userss (uuid, name, email, username, password, role_id)
 VALUES
-  (gen_random_uuid(), 'Admin User', 'admin@example.com', 'admin', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 1),
-  (gen_random_uuid(), 'Cashier User', 'cashier@example.com', 'cashier', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 2);
+  (gen_random_uuid(), 'Admin User', 'admin@example.com', 'admin', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 1), -- Admin123
+  (gen_random_uuid(), 'Cashier User', 'cashier@example.com', 'cashier', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 2); -- Admin123
 
 -- Payment Methods
 INSERT INTO paymentss_methodss (uuid, name)
