@@ -341,3 +341,123 @@ export const getPaymentSummary = async (req, res) => {
 		res.status(500).json({ success: false, message: "Failed to fetch summary" });
 	}
 };
+
+export const getPaymentChart = async (req, res) => {
+	try {
+		const { filter } = req.query;
+		const values = [2]; // Completed status only
+		let query,
+			expectedKeys = [];
+
+		const now = new Date();
+		const currentYear = now.getFullYear();
+		const currentMonth = now.getMonth() + 1; // 1-based
+		const currentDate = now.getDate();
+
+		switch (filter) {
+			case "week":
+				query = `
+					SELECT 
+						EXTRACT(DOW FROM createdat)::int + 1 AS date_key,
+						COALESCE(SUM(total_amount), 0) AS sales
+					FROM paymentss
+					WHERE status_id = $1
+						AND createdat >= date_trunc('week', CURRENT_DATE)
+						AND createdat < date_trunc('week', CURRENT_DATE) + interval '7 days'
+					GROUP BY date_key
+					ORDER BY date_key`;
+				expectedKeys = [1, 2, 3, 4, 5, 6, 7]; // Sunday=1 to Saturday=7
+				break;
+
+			case "month3": {
+				const months = [((currentMonth - 2 + 11) % 12) + 1, ((currentMonth - 1 + 11) % 12) + 1, currentMonth];
+				expectedKeys = months;
+				query = `
+					SELECT 
+						EXTRACT(MONTH FROM createdat)::int AS date_key,
+						COALESCE(SUM(total_amount), 0) AS sales
+					FROM paymentss
+					WHERE status_id = $1
+						AND createdat >= date_trunc('month', CURRENT_DATE) - interval '2 months'
+						AND createdat < date_trunc('month', CURRENT_DATE) + interval '1 month'
+					GROUP BY date_key
+					ORDER BY date_key`;
+				break;
+			}
+
+			case "month":
+				query = `
+					SELECT 
+						EXTRACT(DAY FROM createdat)::int AS date_key,
+						COALESCE(SUM(total_amount), 0) AS sales
+					FROM paymentss
+					WHERE status_id = $1
+						AND createdat >= date_trunc('month', CURRENT_DATE)
+						AND createdat < date_trunc('month', CURRENT_DATE) + interval '1 month'
+					GROUP BY date_key
+					ORDER BY date_key`;
+				const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+				expectedKeys = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+				break;
+
+			case "year":
+				query = `
+					SELECT 
+						EXTRACT(MONTH FROM createdat)::int AS date_key,
+						COALESCE(SUM(total_amount), 0) AS sales
+					FROM paymentss
+					WHERE status_id = $1
+						AND EXTRACT(YEAR FROM createdat) = EXTRACT(YEAR FROM CURRENT_DATE)
+					GROUP BY date_key
+					ORDER BY date_key`;
+				expectedKeys = Array.from({ length: 12 }, (_, i) => i + 1); // Months 1–12
+				break;
+
+			case "all":
+				query = `
+					SELECT 
+						EXTRACT(YEAR FROM createdat)::int AS date_key,
+						COALESCE(SUM(total_amount), 0) AS sales
+					FROM paymentss
+					WHERE status_id = $1
+					GROUP BY date_key
+					ORDER BY date_key`;
+				// No fixed expectedKeys for all years
+				break;
+
+			default:
+				return res.status(400).json({ success: false, message: "Invalid filter type" });
+		}
+
+		const result = await pool.query(query, values);
+
+		// Map existing rows
+		const dataMap = {};
+		result.rows.forEach((row) => {
+			dataMap[row.date_key] = parseFloat(row.sales);
+		});
+
+		let finalData;
+		if (expectedKeys.length) {
+			// Pad missing keys
+			finalData = expectedKeys.map((key) => ({
+				date_key: key,
+				sales: dataMap[key] ?? 0,
+			}));
+		} else {
+			// For "all", return as is
+			finalData = result.rows.map((row) => ({
+				date_key: parseInt(row.date_key),
+				sales: parseFloat(row.sales),
+			}));
+		}
+
+		res.status(200).json({
+			success: true,
+			data: finalData,
+		});
+	} catch (error) {
+		console.error(error);
+		res.status(500).json({ success: false, message: "Failed to fetch chart data" });
+	}
+};

@@ -123,75 +123,76 @@ const Dashboard = () => {
 				<div className="relative">
 					<div
 						className={clsx(
-							"absolute right-0 z-10 mt-2 w-[calc(100vw-2rem)] sm:w-[42rem] bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm text-zinc-300 transition-all duration-300 ease-out origin-top",
+							"absolute right-0 z-10 mt-2 w-[calc(100vw-2rem)] sm:w-[42rem] lg:w-[48rem] bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl p-4 text-sm text-zinc-300 transition-all duration-300 ease-out origin-top",
 							showFilter
 								? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
 								: "opacity-0 scale-95 -translate-y-2 pointer-events-none"
 						)}
 					>
-						{/* Date Range */}
-						<div className="flex flex-col">
-							<label className="mb-1">Start Date</label>
-							<input
-								type="date"
-								className="bg-zinc-700 text-white rounded px-2 py-1"
-								value={filters.startDate}
-								onChange={(e) => setFilters((prev) => ({ ...prev, startDate: e.target.value }))}
-							/>
-						</div>
-						<div className="flex flex-col">
-							<label className="mb-1">End Date</label>
-							<input
-								type="date"
-								className="bg-zinc-700 text-white rounded px-2 py-1"
-								value={filters.endDate || ""}
-								onChange={(e) => setFilters((prev) => ({ ...prev, endDate: e.target.value }))}
-							/>
-						</div>
+						<div className={clsx("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4")}>
+							{/* Cashier Name */}
+							<div className="sm:col-span-2 lg:col-span-1 flex flex-col">
+								<label className="mb-1">Cashier Name</label>
+								<input
+									type="text"
+									placeholder="e.g. John"
+									className="bg-zinc-700 text-white rounded px-2 py-1"
+									value={filters.cashier_name || ""}
+									onChange={(e) => setFilters((prev) => ({ ...prev, cashier_name: e.target.value }))}
+								/>
+							</div>
 
-						{/* Payment Method */}
-						<div className="flex flex-col">
-							<label className="mb-1">Payment Method</label>
-							<select
-								className="bg-zinc-700 text-white rounded px-2 py-1"
-								value={filters.payment_method_id || ""}
-								onChange={(e) => setFilters((prev) => ({ ...prev, payment_method_id: e.target.value }))}
-							>
-								<option value="">All</option>
-								<option value="1">Cash</option>
-								<option value="2">QRIS</option>
-							</select>
-						</div>
+							{/* Date Range */}
+							<div className="flex flex-col">
+								<label className="mb-1">Start Date</label>
+								<input
+									type="date"
+									className="bg-zinc-700 text-white rounded px-2 py-1"
+									value={filters.startDate}
+									onChange={(e) => setFilters((prev) => ({ ...prev, startDate: e.target.value }))}
+								/>
+							</div>
+							<div className="flex flex-col">
+								<label className="mb-1">End Date</label>
+								<input
+									type="date"
+									className="bg-zinc-700 text-white rounded px-2 py-1"
+									value={filters.endDate || ""}
+									onChange={(e) => setFilters((prev) => ({ ...prev, endDate: e.target.value }))}
+								/>
+							</div>
 
-						{/* Status */}
-						<div className="flex flex-col">
-							<label className="mb-1">Status</label>
-							<select
-								className="bg-zinc-700 text-white rounded px-2 py-1"
-								value={filters.status_id || ""}
-								onChange={(e) => setFilters((prev) => ({ ...prev, status_id: e.target.value }))}
-							>
-								<option value="">All</option>
-								<option value="1">Pending</option>
-								<option value="2">Completed</option>
-								<option value="3">Cancelled</option>
-							</select>
-						</div>
+							{/* Payment Method */}
+							<div className="flex flex-col">
+								<label className="mb-1">Payment Method</label>
+								<select
+									className="bg-zinc-700 text-white rounded px-2 py-1"
+									value={filters.payment_method_id || ""}
+									onChange={(e) => setFilters((prev) => ({ ...prev, payment_method_id: e.target.value }))}
+								>
+									<option value="">All</option>
+									<option value="1">Cash</option>
+									<option value="2">QRIS</option>
+								</select>
+							</div>
 
-						{/* Cashier Name */}
-						<div className="sm:col-span-2 lg:col-span-1 flex flex-col">
-							<label className="mb-1">Cashier Name</label>
-							<input
-								type="text"
-								placeholder="e.g. John"
-								className="bg-zinc-700 text-white rounded px-2 py-1"
-								value={filters.cashier_name || ""}
-								onChange={(e) => setFilters((prev) => ({ ...prev, cashier_name: e.target.value }))}
-							/>
+							{/* Status */}
+							<div className="flex flex-col">
+								<label className="mb-1">Status</label>
+								<select
+									className="bg-zinc-700 text-white rounded px-2 py-1"
+									value={filters.status_id || ""}
+									onChange={(e) => setFilters((prev) => ({ ...prev, status_id: e.target.value }))}
+								>
+									<option value="">All</option>
+									<option value="1">Pending</option>
+									<option value="2">Completed</option>
+									<option value="3">Cancelled</option>
+								</select>
+							</div>
 						</div>
-
 						{/* Buttons */}
-						<div className="sm:col-span-2 lg:col-span-1 flex items-end gap-2">
+						<div className="flex w-full gap-2 justify-end mt-3">
 							<button className="bg-green-600 hover:bg-green-700 text-white px-4 py-1 rounded" onClick={onApplyFilter}>
 								Apply
 							</button>

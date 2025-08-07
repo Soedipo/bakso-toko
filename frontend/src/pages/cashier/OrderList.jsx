@@ -4,6 +4,7 @@ import { SearchBar } from "../../components/SearchBar";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearch } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "../../components/Button";
+import { useGetPayments } from "../../hooks/payment/useGetPayments";
 
 const dummyOrders = [
 	{
@@ -100,6 +101,32 @@ const dummyOrders = [
 function OrderList() {
 	const [searchTerm, setSearchTerm] = useState("");
 	const [statusFilter, setStatusFilter] = useState(0);
+	const [showFilter, setShowFilter] = useState(false);
+	const [filters, setFilters] = useState({
+		page: 1,
+		limit: 10,
+		order: "desc",
+		startDate: new Date().toISOString().slice(0, 10),
+		endDate: new Date().toISOString().slice(0, 10),
+	});
+
+	const resetFilters = {
+		page: 1,
+		limit: 10,
+		order: "desc",
+		startDate: new Date().toISOString().slice(0, 10),
+		endDate: new Date().toISOString().slice(0, 10),
+	};
+
+	const {
+		payments,
+		meta,
+		loading,
+		error,
+		goToNextPage,
+		goToPrevPage,
+		setFilters: setPaymentFilter,
+	} = useGetPayments(filters);
 
 	return (
 		<>

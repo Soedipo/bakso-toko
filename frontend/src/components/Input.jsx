@@ -1,4 +1,4 @@
-export const Input = ({ id, type = "text", placeholder, value, onChange, options = [], ...props }) => {
+export const Input = ({ id, type = "text", placeholder, value, optionValue, onChange, options = [], ...props }) => {
 	props.className =
 		!props.className || props.className === ""
 			? "border border-zinc-700 rounded w-full px-3 py-2 bg-zinc-700 text-white placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-zinc-500"
@@ -11,7 +11,7 @@ export const Input = ({ id, type = "text", placeholder, value, onChange, options
 			return <input id={id} type={type} placeholder={placeholder} value={value} onChange={onChange} {...props} />;
 		case "select-option":
 			return (
-				<select id={id} onChange={onChange} {...props}>
+				<select id={id} onChange={onChange} value={optionValue} {...props}>
 					<option value="" disabled>
 						{placeholder ?? "Select Option"}
 					</option>
