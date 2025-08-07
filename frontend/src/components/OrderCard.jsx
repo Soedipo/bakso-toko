@@ -10,6 +10,7 @@ export default function OrderCard({
 	orderId = "",
 	type = "",
 	status = "",
+	total_amount = "",
 	time = "",
 	date = "",
 	items = [],
@@ -18,7 +19,6 @@ export default function OrderCard({
 	const [showConfirm, setShowConfirm] = useState(false);
 	const [confirmType, setConfirmType] = useState("complete");
 
-	const total = items.reduce((sum, item) => sum + item.qty * item.price, 0);
 	const displayItems = items.slice(0, 3);
 	const extraItemCount = items.length - displayItems.length;
 	const statuses = {
@@ -49,7 +49,7 @@ export default function OrderCard({
 					<div className="flex items-center gap-2">
 						<div>
 							<div>
-								Order {orderId} / {type}
+								{orderId} / {type}
 							</div>
 						</div>
 					</div>
@@ -71,7 +71,7 @@ export default function OrderCard({
 							<div key={idx} className="flex justify-between py-1">
 								<span className="truncate w-2/5">{item.name}</span>
 								<span className="w-1/5 text-center">x{item.qty}</span>
-								<span className="w-1/3 text-right">${(item.qty * item.price).toFixed(2)}</span>
+								<span className="w-1/3 text-right">{item.price}</span>
 							</div>
 						) : (
 							<div key={`placeholder-${idx}`} className="flex justify-between py-1 text-transparent">
@@ -92,7 +92,7 @@ export default function OrderCard({
 								<div key={`extra-${idx}`} className="flex justify-between py-1 animate-fade-in">
 									<span className="truncate w-2/5">{item.name}</span>
 									<span className="w-1/5 text-center">x{item.qty}</span>
-									<span className="w-1/3 text-right">${(item.qty * item.price).toFixed(2)}</span>
+									<span className="w-1/3 text-right">{item.price}</span>
 								</div>
 							))}
 						</>
@@ -102,7 +102,7 @@ export default function OrderCard({
 				{/* Total */}
 				<div className="flex justify-between text-base font-semibold pt-2">
 					<span>Total</span>
-					<span>${total.toFixed(2)}</span>
+					<span>{total_amount}</span>
 				</div>
 
 				{/* Buttons */}

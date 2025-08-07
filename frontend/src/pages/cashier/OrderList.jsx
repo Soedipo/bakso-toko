@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import OrderCard from "../../components/OrderCard";
 import { SearchBar } from "../../components/SearchBar";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearch } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "../../components/Button";
 import { useGetPayments } from "../../hooks/payment/useGetPayments";
+import { formatCurrency, formatDate } from "../../libs/utils";
 
 const dummyOrders = [
 	{
@@ -128,6 +129,31 @@ function OrderList() {
 		setFilters: setPaymentFilter,
 	} = useGetPayments(filters);
 
+	const [orderList, setOrderList] = useState(null);
+
+	useEffect(() => {
+		if (!Array.isArray(payments)) {
+			setOrderList([]);
+			return;
+		}
+
+		const orders = payments.map((p) => ({
+			orderId: p.payment_number,
+			type: "Dine-In",
+			status: p.status_id,
+			total_amount: formatCurrency(p.total_amount, "IDR"),
+			time: formatDate(p.date).getTime(),
+			date: formatDate(p.date).getDay(),
+			items: p.items.map((i) => ({
+				name: i.name,
+				qty: i.quantity,
+				price: formatCurrency(i.total_price, "IDR"),
+			})),
+		}));
+
+		setOrderList(orders);
+	}, [payments]);
+
 	return (
 		<>
 			<main className="flex flex-col flex-1 bg-gray-100 overflow-hidden relative">
@@ -152,11 +178,10 @@ function OrderList() {
 						</div>
 					</div>
 					<div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
-						{dummyOrders
-							.filter((o) => o.status === statusFilter || statusFilter === 0)
-							.map((order, idx) => (
-								<OrderCard key={idx} {...order} />
-							))}
+						{orderList !== null &&
+							orderList
+								.filter((o) => o.status === statusFilter || statusFilter === 0)
+								.map((order, idx) => <OrderCard key={idx} {...order} />)}
 					</div>
 				</div>
 			</main>

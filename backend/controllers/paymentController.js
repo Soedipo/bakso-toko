@@ -173,6 +173,7 @@ export const getPayments = async (req, res) => {
 					pp.product_id,
 					pr.name,
 					pp.unit_price,
+					pp.quantity,
 					pp.total_price
 				FROM paymentss_productss pp
 				LEFT JOIN paymentss p ON p.id = pp.payment_id
@@ -192,6 +193,7 @@ export const getPayments = async (req, res) => {
 					product_id: item.product_id,
 					name: item.name,
 					unit_price: item.unit_price,
+					quantity: item.quantity,
 					total_price: item.total_price,
 				});
 			});

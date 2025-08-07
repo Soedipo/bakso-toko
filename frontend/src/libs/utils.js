@@ -33,13 +33,37 @@ export const formatCurrency = (amount, currency) => {
 
 export const formatDate = (isoString) => {
 	const d = new Date(isoString);
-	return d.toLocaleDateString("id-ID", {
-		year: "numeric",
-		month: "short",
-		day: "numeric",
-		hour: "2-digit",
-		minute: "2-digit",
-	});
+
+	return {
+		getDay() {
+			return d.toLocaleDateString("id-ID", {
+				year: "numeric",
+				month: "short",
+				day: "numeric",
+			});
+		},
+		getTime() {
+			return d.toLocaleTimeString("id-ID", {
+				hour: "2-digit",
+				minute: "2-digit",
+			});
+		},
+		getFull() {
+			return d.toLocaleString("id-ID", {
+				year: "numeric",
+				month: "short",
+				day: "numeric",
+				hour: "2-digit",
+				minute: "2-digit",
+			});
+		},
+		toString() {
+			return this.getFull();
+		},
+		valueOf() {
+			return this.getFull();
+		},
+	};
 };
 
 export const getThisMonthDates = () => {
