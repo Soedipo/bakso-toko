@@ -1,9 +1,25 @@
+-- ========================================
 -- Enable UUID generation
+-- ========================================
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- Sequence for payment_number
-CREATE SEQUENCE payment_number_seq START 1;
+-- ========================================
+-- Sequence for order_number
+-- ========================================
+CREATE SEQUENCE IF NOT EXISTS order_number_seq START 1;
 
+-- ========================================
+-- Drop Tables (safe re-run)
+-- ========================================
+DROP TABLE IF EXISTS orderss_productss CASCADE;
+DROP TABLE IF EXISTS orderss CASCADE;
+DROP TABLE IF EXISTS orderss_statusess CASCADE;
+DROP TABLE IF EXISTS orderss_typess CASCADE;
+DROP TABLE IF EXISTS paymentss_methodss CASCADE;
+DROP TABLE IF EXISTS productss CASCADE;
+DROP TABLE IF EXISTS productss_categoriess CASCADE;
+DROP TABLE IF EXISTS userss CASCADE;
+DROP TABLE IF EXISTS roless CASCADE;
 
 -- ========================================
 -- Roles
@@ -27,24 +43,6 @@ CREATE TABLE userss (
     role_id INTEGER REFERENCES roless(id) ON DELETE SET NULL,
     createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
--- ========================================
--- Payment Methods
--- ========================================
-CREATE TABLE paymentss_methodss (
-    id SERIAL PRIMARY KEY,
-    uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    name VARCHAR(30) UNIQUE NOT NULL
-);
-
--- ========================================
--- Payment Statuses
--- ========================================
-CREATE TABLE paymentss_statusess (
-    id SERIAL PRIMARY KEY,
-    uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    name VARCHAR(30) UNIQUE NOT NULL
 );
 
 -- ========================================
@@ -75,14 +73,42 @@ CREATE TABLE productss (
 );
 
 -- ========================================
--- Payments
+-- Payment Methods
 -- ========================================
-CREATE TABLE paymentss (
+CREATE TABLE paymentss_methodss (
     id SERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    payment_number VARCHAR(20) UNIQUE,
+    name VARCHAR(30) UNIQUE NOT NULL
+);
+
+-- ========================================
+-- Order Types
+-- ========================================
+CREATE TABLE orderss_typess (
+    id SERIAL PRIMARY KEY,
+    uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
+    name VARCHAR(30) UNIQUE NOT NULL
+);
+
+-- ========================================
+-- Order Statuses
+-- ========================================
+CREATE TABLE orderss_statusess (
+    id SERIAL PRIMARY KEY,
+    uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
+    name VARCHAR(30) UNIQUE NOT NULL
+);
+
+-- ========================================
+-- Orders
+-- ========================================
+CREATE TABLE orderss (
+    id SERIAL PRIMARY KEY,
+    uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
+    order_number VARCHAR(20) UNIQUE,
     payment_method_id INTEGER REFERENCES paymentss_methodss(id) ON DELETE SET NULL,
-    status_id INTEGER REFERENCES paymentss_statusess(id) ON DELETE SET NULL,
+    order_type_id INTEGER REFERENCES orderss_typess(id) ON DELETE SET NULL,
+    order_status_id INTEGER REFERENCES orderss_statusess(id) ON DELETE SET NULL,
     total_amount NUMERIC(12,2) NOT NULL,
     created_by INTEGER REFERENCES userss(id) ON DELETE SET NULL,
     createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -90,12 +116,12 @@ CREATE TABLE paymentss (
 );
 
 -- ========================================
--- Payment Items
+-- Order Items
 -- ========================================
-CREATE TABLE paymentss_productss (
+CREATE TABLE orderss_productss (
     id SERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    payment_id INTEGER NOT NULL REFERENCES paymentss(id) ON DELETE CASCADE,
+    order_id INTEGER NOT NULL REFERENCES orderss(id) ON DELETE CASCADE,
     product_id INTEGER REFERENCES productss(id) ON DELETE SET NULL,
     quantity INTEGER NOT NULL,
     unit_price NUMERIC(10,2) NOT NULL,
@@ -105,122 +131,135 @@ CREATE TABLE paymentss_productss (
 );
 
 -- ========================================
--- Autonumber function
+-- Auto Order Number Function
 -- ========================================
-CREATE OR REPLACE FUNCTION generate_simple_payment_number()
+CREATE OR REPLACE FUNCTION generate_simple_order_number()
 RETURNS TEXT AS $$
 DECLARE
-    nextval INT;
+    seq_val INT;
 BEGIN
-    nextval := nextval('payment_number_seq');
-    RETURN 'ORD-' || LPAD(nextval::TEXT, 7, '0');
+    SELECT nextval('order_number_seq') INTO seq_val;
+    RETURN 'ORD-' || LPAD(seq_val::TEXT, 7, '0');
 END;
 $$ LANGUAGE plpgsql;
 
--- ========================================
--- Trigger Function & Trigger
--- ========================================
-CREATE OR REPLACE FUNCTION set_simple_payment_number()
+CREATE OR REPLACE FUNCTION set_simple_order_number()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF NEW.payment_number IS NULL THEN
-        NEW.payment_number := generate_simple_payment_number();
+    IF NEW.order_number IS NULL THEN
+        NEW.order_number := generate_simple_order_number();
     END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER trg_set_simple_payment_number
-BEFORE INSERT ON paymentss
+CREATE TRIGGER trg_set_simple_order_number
+BEFORE INSERT ON orderss
 FOR EACH ROW
-EXECUTE FUNCTION set_simple_payment_number();
+EXECUTE FUNCTION set_simple_order_number();
 
+-- ========================================
+-- Auto Update updatedAt
+-- ========================================
+CREATE OR REPLACE FUNCTION update_timestamp()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updatedAt = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_update_orderss
+BEFORE UPDATE ON orderss
+FOR EACH ROW
+EXECUTE FUNCTION update_timestamp();
+
+CREATE TRIGGER trg_update_productss
+BEFORE UPDATE ON productss
+FOR EACH ROW
+EXECUTE FUNCTION update_timestamp();
+
+CREATE TRIGGER trg_update_orderss_productss
+BEFORE UPDATE ON orderss_productss
+FOR EACH ROW
+EXECUTE FUNCTION update_timestamp();
+
+-- ========================================
+-- Auto Deduct Stock
+-- ========================================
+CREATE OR REPLACE FUNCTION deduct_stock()
+RETURNS TRIGGER AS $$
+BEGIN
+    UPDATE productss
+    SET stock_quantity = stock_quantity - NEW.quantity
+    WHERE id = NEW.product_id;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_deduct_stock
+AFTER INSERT ON orderss_productss
+FOR EACH ROW
+EXECUTE FUNCTION deduct_stock();
+
+-- ========================================
+-- Indexes for all UUID columns
+-- ========================================
+CREATE INDEX idx_roless_uuid ON roless(uuid);
+CREATE INDEX idx_userss_uuid ON userss(uuid);
+CREATE INDEX idx_productss_categoriess_uuid ON productss_categoriess(uuid);
+CREATE INDEX idx_productss_uuid ON productss(uuid);
+CREATE INDEX idx_paymentss_methodss_uuid ON paymentss_methodss(uuid);
+CREATE INDEX idx_orderss_typess_uuid ON orderss_typess(uuid);
+CREATE INDEX idx_orderss_statusess_uuid ON orderss_statusess(uuid);
+CREATE INDEX idx_orderss_uuid ON orderss(uuid);
+CREATE INDEX idx_orderss_productss_uuid ON orderss_productss(uuid);
 
 -- ========================================
 -- Seed Data
 -- ========================================
-
--- Roles
 INSERT INTO roless (uuid, name)
 VALUES
   (gen_random_uuid(), 'admin'),
   (gen_random_uuid(), 'cashier');
 
--- Users
 INSERT INTO userss (uuid, name, email, username, password, role_id)
 VALUES
-  (gen_random_uuid(), 'Admin User', 'admin@example.com', 'admin', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 1), -- Admin123
-  (gen_random_uuid(), 'Cashier User', 'cashier@example.com', 'cashier', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 2); -- Admin123
+  (gen_random_uuid(), 'Admin User', 'admin@example.com', 'admin', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 1),
+  (gen_random_uuid(), 'Cashier User', 'cashier@example.com', 'cashier', '$2a$10$ZyQx03jrEl4Z6FEYDbSbv.aj8LyZjDhIN5RFGneB/sUOTkzQtb0uO', 2);
 
--- Payment Methods
-INSERT INTO paymentss_methodss (uuid, name)
-VALUES
-  (gen_random_uuid(), 'cash'),
-  (gen_random_uuid(), 'qris');
-
--- Payment Statuses
-INSERT INTO paymentss_statusess (uuid, name)
-VALUES
-  (gen_random_uuid(), 'pending'),
-  (gen_random_uuid(), 'completed'),
-  (gen_random_uuid(), 'cancelled');
-
--- Product Categories
 INSERT INTO productss_categoriess (uuid, name)
 VALUES
   (gen_random_uuid(), 'Makanan'),
   (gen_random_uuid(), 'Minuman'),
   (gen_random_uuid(), 'Snack');
 
--- Products
 INSERT INTO productss (uuid, name, description, sku, price, stock_quantity, category_id, created_by)
 VALUES
   (gen_random_uuid(), 'Bakso', 'Bakso bulat', 'SKU001', 0.50, 100, 1, 1),
-  (gen_random_uuid(), 'Mie Ayam', 'Ayam dikasih mie', 'SKU002', 1.20, 50, 2, 1),
-  (gen_random_uuid(), 'Es Teh', '1L Teh', 'SKU003', 2.00, 30, 3, 2);
+  (gen_random_uuid(), 'Mie Ayam', 'Ayam dikasih mie', 'SKU002', 1.20, 50, 1, 1),
+  (gen_random_uuid(), 'Es Teh', '1L Teh', 'SKU003', 2.00, 30, 2, 2);
 
--- Payment with Auto Payment Number
-INSERT INTO paymentss (uuid, payment_method_id, status_id, total_amount, created_by)
-VALUES (gen_random_uuid(), 1, 2, 3.20, 2);
+INSERT INTO paymentss_methodss (uuid, name)
+VALUES
+  (gen_random_uuid(), 'cash'),
+  (gen_random_uuid(), 'qris');
 
--- Payment Items
-INSERT INTO paymentss_productss (payment_id, product_id, quantity, unit_price, total_price)
+INSERT INTO orderss_typess (uuid, name)
+VALUES
+  (gen_random_uuid(), 'Dine-in'),
+  (gen_random_uuid(), 'Takeaway');
+
+INSERT INTO orderss_statusess (uuid, name)
+VALUES
+  (gen_random_uuid(), 'pending'),
+  (gen_random_uuid(), 'completed'),
+  (gen_random_uuid(), 'cancelled');
+
+INSERT INTO orderss (uuid, payment_method_id, order_status_id, order_type_id, total_amount, created_by)
+VALUES (gen_random_uuid(), 1, 2, 1, 3.20, 2);
+
+INSERT INTO orderss_productss (order_id, product_id, quantity, unit_price, total_price)
 VALUES
   (1, 1, 2, 0.50, 1.00),
-  (1, 2, 2, 1.10, 2.20);
-
-
-
--- ========================================
--- Indexes to Improve Query Performance
--- ========================================
-
--- Faster lookup by SKU
-CREATE INDEX idx_productss_sku ON productss(sku);
-
--- Faster filtering by product category
-CREATE INDEX idx_productss_category_id ON productss(category_id);
-
--- Faster filtering by product creator
-CREATE INDEX idx_productss_created_by ON productss(created_by);
-
--- Faster filtering payments by creation date
-CREATE INDEX idx_paymentss_createdAt ON paymentss(createdAt);
-
--- Faster lookup payments by user
-CREATE INDEX idx_paymentss_user_id ON paymentss(user_id);
-
--- Faster lookup payment items by payment
-CREATE INDEX idx_paymentss_productss_payment_id ON paymentss_productss(payment_id);
-
--- Faster lookup payment items by product
-CREATE INDEX idx_paymentss_productss_product_id ON paymentss_productss(product_id);
-
--- Faster lookup products by name (case insensitive search)
-CREATE INDEX idx_productss_name_lower ON productss(LOWER(name));
-
--- Faster lookup users by username
-CREATE INDEX idx_userss_username ON userss(username);
-
--- Faster lookup users by email
-CREATE INDEX idx_userss_email ON userss(email);
+  (1, 2, 2, 1.20, 2.40);

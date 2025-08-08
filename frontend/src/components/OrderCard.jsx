@@ -46,22 +46,20 @@ export default function OrderCard({
 			<div className="bg-white rounded-2xl shadow-md p-4 w-full max-w-sm space-y-3 text-sm font-medium text-gray-800">
 				{/* Header */}
 				<div className="flex items-center justify-between">
-					<div className="flex items-center gap-2">
-						<div>
-							<div>
-								{orderId} / {type}
-							</div>
+					<div className="flex flex-col items-start">
+						<div className="text-3xl">
+							{orderId}
+						</div>
+						<div className="text-xs text-gray-500">
+							{type}
 						</div>
 					</div>
-					<div className={clsx("text-xs px-3 py-1 rounded-full font-semibold", statusVariants[status])}>
-						{statuses[status]}
+					<div className="flex flex-col space-y-3 items-end text-xs text-gray-500 font-normal">
+						<div className={clsx("text-xs px-3 py-1 rounded-full font-semibold", statusVariants[status])}>
+							{statuses[status]}
+						</div>
+						<div>{date}</div>
 					</div>
-				</div>
-
-				{/* Date & Time */}
-				<div className="flex justify-between text-xs text-gray-500 font-normal">
-					<span>{date}</span>
-					<span>{time}</span>
 				</div>
 
 				{/* Items */}
