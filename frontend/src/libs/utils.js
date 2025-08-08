@@ -32,38 +32,46 @@ export const formatCurrency = (amount, currency) => {
 };
 
 export const formatDate = (isoString) => {
+	if (!isoString) return "";
+
 	const d = new Date(isoString);
 
-	return {
-		getDay() {
-			return d.toLocaleDateString("id-ID", {
-				year: "numeric",
-				month: "short",
-				day: "numeric",
-			});
-		},
-		getTime() {
-			return d.toLocaleTimeString("id-ID", {
-				hour: "2-digit",
-				minute: "2-digit",
-			});
-		},
-		getFull() {
-			return d.toLocaleString("id-ID", {
-				year: "numeric",
-				month: "short",
-				day: "numeric",
-				hour: "2-digit",
-				minute: "2-digit",
-			});
-		},
-		toString() {
-			return this.getFull();
-		},
-		valueOf() {
-			return this.getFull();
-		},
-	};
+	const getDate = () =>
+		d.toLocaleDateString("id-ID", {
+			year: "numeric",
+			month: "short",
+			day: "numeric",
+		});
+
+	const getDay = () =>
+		d.toLocaleDateString("id-ID", {
+			weekday: "long",
+		});
+
+	const getTime = () =>
+		d.toLocaleTimeString("id-ID", {
+			hour: "2-digit",
+			minute: "2-digit",
+		});
+
+	const getFull = () =>
+		d.toLocaleString("id-ID", {
+			weekday: "long",
+			year: "numeric",
+			month: "short",
+			day: "numeric",
+			hour: "2-digit",
+			minute: "2-digit",
+		});
+
+	// Create a String object (so we can add methods)
+	const str = new String(getFull());
+	str.getDate = getDate;
+	str.getDay = getDay;
+	str.getTime = getTime;
+	str.getFull = getFull;
+
+	return str;
 };
 
 export const getThisMonthDates = () => {
