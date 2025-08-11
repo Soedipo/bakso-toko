@@ -1,4 +1,4 @@
-import { getMonthName } from "../libs/common.js";
+import { getMonthName } from "../libs/utils.js";
 import { pool } from "../libs/database.js";
 
 export const getTransactions = async (req, res) => {

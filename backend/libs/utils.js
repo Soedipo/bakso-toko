@@ -1,4 +1,4 @@
-import { pool } from "../libs/database.js";
+import { pool } from "./database.js";
 
 export const getRoleId = async (roleUuid) => {
 	try {
