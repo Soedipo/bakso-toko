@@ -1,12 +1,12 @@
 import { pool } from "../libs/database.js";
 
-export const createPayment = async (req, res) => {
+export const createOrder = async (req, res) => {
 	const client = await pool.connect();
 	try {
 		const { userId: userUuid } = req.body.user;
-		const { paymentMethodId, totalAmount, cartItems } = req.body;
+		const { OrderMethodId, totalAmount, cartItems } = req.body;
 
-		if (!paymentMethodId || !totalAmount || !cartItems || cartItems.length === 0) {
+		if (!OrderMethodId || !totalAmount || !cartItems || cartItems.length === 0) {
 			return res.status(400).json({
 				status: "failed",
 				message: "Provide all required fields.",
@@ -28,21 +28,21 @@ export const createPayment = async (req, res) => {
 
 		const userId = userResult.rows[0].id;
 
-		// Insert into payment
-		const paymentResult = await client.query(
-			`INSERT INTO paymentss (created_by, payment_method_id, status_id, total_amount)
+		// Insert into Order
+		const OrderResult = await client.query(
+			`INSERT INTO orderss (created_by, payment_method_id, order_status_id, total_amount)
      		VALUES ($1, $2, $3, $4) 
 			RETURNING id`,
-			[userId, paymentMethodId, 2, totalAmount]
+			[userId, OrderMethodId, 2, totalAmount]
 		);
 
-		const paymentId = paymentResult.rows[0].id;
+		const OrderId = OrderResult.rows[0].id;
 
 		for (const item of cartItems) {
 			await client.query(
-				`INSERT INTO paymentss_productss (payment_id, product_id, quantity, unit_price, total_price)
+				`INSERT INTO orderss_productss (order_id, product_id, quantity, unit_price, total_price)
          		VALUES ($1, $2, $3, $4, $5)`,
-				[paymentId, item.id, item.quantity, item.unit_price, item.total_price]
+				[OrderId, item.id, item.quantity, item.unit_price, item.total_price]
 			);
 
 			await client.query(
@@ -57,7 +57,7 @@ export const createPayment = async (req, res) => {
 
 		res.status(200).json({
 			status: "success",
-			message: "Payment completed successfully.",
+			message: "Order completed successfully.",
 		});
 	} catch (error) {
 		await client.query("ROLLBACK");
@@ -71,7 +71,7 @@ export const createPayment = async (req, res) => {
 	}
 };
 
-export const getPayments = async (req, res) => {
+export const getOrders = async (req, res) => {
 	try {
 		const {
 			startDate,
@@ -80,7 +80,7 @@ export const getPayments = async (req, res) => {
 			limit = 10,
 			order = "desc",
 			cashier_name,
-			status_id,
+			order_status_id,
 			payment_method_id,
 		} = req.query;
 
@@ -90,16 +90,16 @@ export const getPayments = async (req, res) => {
 		if (startDate && endDate) {
 			values.push(startDate, endDate);
 			conditions.push(
-				`p."createdat" BETWEEN $${values.length - 1}::date AND $${
+				`o."createdat" BETWEEN $${values.length - 1}::date AND $${
 					values.length
 				}::date + INTERVAL '1 day' - INTERVAL '1 second'`
 			);
 		} else if (startDate) {
 			values.push(startDate);
-			conditions.push(`p."createdat" >= $${values.length}::date`);
+			conditions.push(`o."createdat" >= $${values.length}::date`);
 		} else if (endDate) {
 			values.push(endDate);
-			conditions.push(`p."createdat" <= $${values.length}::date + INTERVAL '1 day' - INTERVAL '1 second'`);
+			conditions.push(`o."createdat" <= $${values.length}::date + INTERVAL '1 day' - INTERVAL '1 second'`);
 		}
 
 		// Cashier name filter
@@ -109,15 +109,15 @@ export const getPayments = async (req, res) => {
 		}
 
 		// Status ID filter
-		if (status_id) {
-			values.push(status_id);
-			conditions.push(`p.status_id = $${values.length}`);
+		if (order_status_id) {
+			values.push(order_status_id);
+			conditions.push(`o.order_status_id = $${values.length}`);
 		}
 
-		// Payment method ID filter
+		// Order method ID filter
 		if (payment_method_id) {
 			values.push(payment_method_id);
-			conditions.push(`p.payment_method_id = $${values.length}`);
+			conditions.push(`o.payment_method_id = $${values.length}`);
 		}
 
 		const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
@@ -127,9 +127,9 @@ export const getPayments = async (req, res) => {
 
 		// Total count for pagination
 		const countQuery = `
-			SELECT COUNT(DISTINCT p.id) AS total_count
-			FROM paymentss p
-			LEFT JOIN userss u ON p.created_by = u.id
+			SELECT COUNT(DISTINCT o.id) AS total_count
+			FROM orderss o
+			LEFT JOIN userss u ON o.created_by = u.id
 			${whereClause};`;
 
 		const countResult = await pool.query(countQuery, values);
@@ -138,58 +138,58 @@ export const getPayments = async (req, res) => {
 		// Main query with pagination
 		const query = `
 			SELECT 
-				p.id, 
-				p.uuid, 
-				p.payment_number, 
-				p.status_id,
+				o.id, 
+				o.uuid, 
+				o.order_number, 
+				o.order_status_id,
 				ps.name AS status,
-				p.payment_method_id,
+				o.payment_method_id,
 				pm.name AS payment_method,
 				u.name AS cashier_name,
-				p.total_amount, 
-				p."createdat",
-				COUNT(pp.id) AS total_items
-			FROM paymentss p
-			LEFT JOIN paymentss_productss pp ON pp.payment_id = p.id
-			LEFT JOIN paymentss_statusess ps ON p.status_id = ps.id
-			LEFT JOIN paymentss_methodss pm ON p.payment_method_id = pm.id
-			LEFT JOIN userss u ON p.created_by = u.id
+				o.total_amount, 
+				o."createdat",
+				COUNT(op.id) AS total_items
+			FROM orderss o
+			LEFT JOIN orderss_productss op ON op.order_id = o.id
+			LEFT JOIN orderss_statusess ps ON o.order_status_id = ps.id
+			LEFT JOIN paymentss_methodss pm ON o.payment_method_id = pm.id
+			LEFT JOIN userss u ON o.created_by = u.id
 			${whereClause}
-			GROUP BY p.id, ps.name, pm.name, u.name
-			ORDER BY p."createdat" ${orderBy}
+			GROUP BY o.id, ps.name, pm.name, u.name
+			ORDER BY o."createdat" ${orderBy}
 			LIMIT $${values.length + 1}
 			OFFSET $${values.length + 2};`;
 
 		values.push(limit, offset);
 		const result = await pool.query(query, values);
 
-		// Get payment UUIDs from the current page
-		const paymentUuids = result.rows.map((row) => row.uuid);
-		if (paymentUuids.length > 0) {
-			const placeholders = paymentUuids.map((_, idx) => `$${idx + 1}`).join(", ");
+		// Get Order UUIDs from the current page
+		const OrderUuids = result.rows.map((row) => row.uuid);
+		if (OrderUuids.length > 0) {
+			const placeholders = OrderUuids.map((_, idx) => `$${idx + 1}`).join(", ");
 			const itemQuery = `
 				SELECT 
-					pp.payment_id,
-					pp.product_id,
+					op.order_id,
+					op.product_id,
 					pr.name,
-					pp.unit_price,
-					pp.quantity,
-					pp.total_price
-				FROM paymentss_productss pp
-				LEFT JOIN paymentss p ON p.id = pp.payment_id
-				LEFT JOIN productss pr ON pr.id = pp.product_id
-				WHERE p.uuid IN (${placeholders});`;
+					op.unit_price,
+					op.quantity,
+					op.total_price
+				FROM orderss_productss op
+				LEFT JOIN orderss o ON o.id = op.order_id
+				LEFT JOIN productss pr ON pr.id = op.product_id
+				WHERE o.uuid IN (${placeholders});`;
 
-			const itemRes = await pool.query(itemQuery, paymentUuids);
+			const itemRes = await pool.query(itemQuery, OrderUuids);
 
-			// Group items by payment UUID
-			const itemsByPayment = {};
+			// Group items by Order UUID
+			const itemsByOrder = {};
 			itemRes.rows.forEach((item) => {
-				const payment = result.rows.find((row) => row.id === item.payment_id);
-				if (!payment) return;
-				const uuid = payment.uuid;
-				if (!itemsByPayment[uuid]) itemsByPayment[uuid] = [];
-				itemsByPayment[uuid].push({
+				const Order = result.rows.find((row) => row.id === item.order_id);
+				if (!Order) return;
+				const uuid = Order.uuid;
+				if (!itemsByOrder[uuid]) itemsByOrder[uuid] = [];
+				itemsByOrder[uuid].push({
 					product_id: item.product_id,
 					name: item.name,
 					unit_price: item.unit_price,
@@ -200,7 +200,7 @@ export const getPayments = async (req, res) => {
 
 			// Attach to main results
 			result.rows.forEach((row) => {
-				row.items = itemsByPayment[row.uuid] || [];
+				row.items = itemsByOrder[row.uuid] || [];
 			});
 		}
 
@@ -224,43 +224,43 @@ export const getPayments = async (req, res) => {
 		});
 	} catch (error) {
 		console.error(error);
-		res.status(500).json({ status: "failed", message: "Failed to get payments." });
+		res.status(500).json({ status: "failed", message: "Failed to get Orders." });
 	}
 };
 
-// /controllers/paymentController.js
-export const getPaymentDetail = async (req, res) => {
+// /controllers/OrderController.js
+export const getOrderDetail = async (req, res) => {
 	try {
 		const { id } = req.params;
 
-		const payment = await pool.query(
+		const Order = await pool.query(
 			`
-			SELECT p.id, p.uuid, p.total_amount, p.createdat, pm.name AS method, u.name AS cashier
-			FROM paymentss p
-			LEFT JOIN paymentss_methodss pm ON pm.id = p.payment_method_id
-			LEFT JOIN userss u ON u.id = p.created_by
-			WHERE p.uuid = $1`,
+			SELECT o.id, o.uuid, o.total_amount, o.createdat, pm.name AS method, u.name AS cashier
+			FROM orderss o
+			LEFT JOIN paymentss_methodss pm ON pm.id = o.payment_method_id
+			LEFT JOIN userss u ON u.id = o.created_by
+			WHERE o.uuid = $1`,
 			[id]
 		);
 
 		const items = await pool.query(
 			`
-			SELECT pp.product_id, pr.name, pp.quantity, pp.unit_price, pp.total_price
-			FROM paymentss_productss pp
-			JOIN productss pr ON pr.id = pp.product_id
-			WHERE pp.payment_id = $1
+			SELECT op.product_id, pr.name, op.quantity, op.unit_price, op.total_price
+			FROM orderss_productss op
+			JOIN productss pr ON pr.id = op.product_id
+			WHERE op.order_id = $1
 		`,
-			[payment.rows[0].id]
+			[Order.rows[0].id]
 		);
 
-		if (!payment.rows.length) {
-			return res.status(404).json({ status: "failed", message: "Payment not found." });
+		if (!Order.rows.length) {
+			return res.status(404).json({ status: "failed", message: "Order not found." });
 		}
 
 		res.status(200).json({
 			status: "success",
 			data: {
-				...payment.rows[0],
+				...Order.rows[0],
 				items: items.rows,
 			},
 		});
@@ -270,12 +270,12 @@ export const getPaymentDetail = async (req, res) => {
 	}
 };
 
-export const getPaymentSummary = async (req, res) => {
+export const getOrderSummary = async (req, res) => {
 	try {
 		const { startDate, endDate } = req.query;
 
-		// Always filter by status_id = 2 (Completed)
-		const baseStatusFilter = `WHERE status_id = $1`;
+		// Always filter by order_status_id = 2 (Completed)
+		const baseStatusFilter = `WHERE order_status_id = $1`;
 		const baseValues = [2];
 
 		// Filtered conditions
@@ -305,7 +305,7 @@ export const getPaymentSummary = async (req, res) => {
 				`SELECT
 					COALESCE(SUM(total_amount), 0) AS total_sales,
 					COUNT(id) AS total_transactions
-				FROM paymentss
+				FROM orderss
 				${baseStatusFilter}`,
 				baseValues
 			),
@@ -313,15 +313,15 @@ export const getPaymentSummary = async (req, res) => {
 				`SELECT
 					COALESCE(SUM(total_amount), 0) AS today_sales,
 					COUNT(id) AS today_transactions
-				FROM paymentss
-				WHERE status_id = $1 AND DATE(createdat) = CURRENT_DATE`,
+				FROM orderss
+				WHERE order_status_id = $1 AND DATE(createdat) = CURRENT_DATE`,
 				baseValues
 			),
 			pool.query(
 				`SELECT
 					COALESCE(SUM(total_amount), 0) AS filtered_sales,
 					COUNT(id) AS filtered_transactions
-				FROM paymentss
+				FROM orderss
 				${filterClause}`,
 				filterValues
 			),
@@ -344,7 +344,7 @@ export const getPaymentSummary = async (req, res) => {
 	}
 };
 
-export const getPaymentChart = async (req, res) => {
+export const getOrderChart = async (req, res) => {
 	try {
 		const { filter } = req.query;
 		const values = [2]; // Completed status only
@@ -362,8 +362,8 @@ export const getPaymentChart = async (req, res) => {
 					SELECT 
 						EXTRACT(DOW FROM createdat)::int + 1 AS date_key,
 						COALESCE(SUM(total_amount), 0) AS sales
-					FROM paymentss
-					WHERE status_id = $1
+					FROM orderss
+					WHERE order_status_id = $1
 						AND createdat >= date_trunc('week', CURRENT_DATE)
 						AND createdat < date_trunc('week', CURRENT_DATE) + interval '7 days'
 					GROUP BY date_key
@@ -378,8 +378,8 @@ export const getPaymentChart = async (req, res) => {
 					SELECT 
 						EXTRACT(MONTH FROM createdat)::int AS date_key,
 						COALESCE(SUM(total_amount), 0) AS sales
-					FROM paymentss
-					WHERE status_id = $1
+					FROM orderss
+					WHERE order_status_id = $1
 						AND createdat >= date_trunc('month', CURRENT_DATE) - interval '2 months'
 						AND createdat < date_trunc('month', CURRENT_DATE) + interval '1 month'
 					GROUP BY date_key
@@ -392,8 +392,8 @@ export const getPaymentChart = async (req, res) => {
 					SELECT 
 						EXTRACT(DAY FROM createdat)::int AS date_key,
 						COALESCE(SUM(total_amount), 0) AS sales
-					FROM paymentss
-					WHERE status_id = $1
+					FROM orderss
+					WHERE order_status_id = $1
 						AND createdat >= date_trunc('month', CURRENT_DATE)
 						AND createdat < date_trunc('month', CURRENT_DATE) + interval '1 month'
 					GROUP BY date_key
@@ -407,8 +407,8 @@ export const getPaymentChart = async (req, res) => {
 					SELECT 
 						EXTRACT(MONTH FROM createdat)::int AS date_key,
 						COALESCE(SUM(total_amount), 0) AS sales
-					FROM paymentss
-					WHERE status_id = $1
+					FROM orderss
+					WHERE order_status_id = $1
 						AND EXTRACT(YEAR FROM createdat) = EXTRACT(YEAR FROM CURRENT_DATE)
 					GROUP BY date_key
 					ORDER BY date_key`;
@@ -420,8 +420,8 @@ export const getPaymentChart = async (req, res) => {
 					SELECT 
 						EXTRACT(YEAR FROM createdat)::int AS date_key,
 						COALESCE(SUM(total_amount), 0) AS sales
-					FROM paymentss
-					WHERE status_id = $1
+					FROM orderss
+					WHERE order_status_id = $1
 					GROUP BY date_key
 					ORDER BY date_key`;
 				// No fixed expectedKeys for all years
@@ -443,14 +443,12 @@ export const getPaymentChart = async (req, res) => {
 		if (expectedKeys.length) {
 			// Pad missing keys
 			finalData = expectedKeys.map((key) => ({
-				date_key: key,
-				sales: dataMap[key] ?? 0,
+				[key]: dataMap[key] ?? 0,
 			}));
 		} else {
 			// For "all", return as is
 			finalData = result.rows.map((row) => ({
-				date_key: parseInt(row.date_key),
-				sales: parseFloat(row.sales),
+				[parseInt(row.date_key)]: parseFloat(row.sales),
 			}));
 		}
 
