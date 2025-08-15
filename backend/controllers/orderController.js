@@ -4,9 +4,9 @@ export const createOrder = async (req, res) => {
 	const client = await pool.connect();
 	try {
 		const { userId: userUuid } = req.body.user;
-		const { OrderMethodId, totalAmount, cartItems } = req.body;
+		const { paymentMethodId, orderTypeId, totalAmount, cartItems } = req.body;
 
-		if (!OrderMethodId || !totalAmount || !cartItems || cartItems.length === 0) {
+		if (!paymentMethodId || !orderTypeId || !totalAmount || !cartItems || cartItems.length === 0) {
 			return res.status(400).json({
 				status: "failed",
 				message: "Provide all required fields.",
@@ -30,10 +30,10 @@ export const createOrder = async (req, res) => {
 
 		// Insert into Order
 		const OrderResult = await client.query(
-			`INSERT INTO orderss (created_by, payment_method_id, order_status_id, total_amount)
-     		VALUES ($1, $2, $3, $4) 
+			`INSERT INTO orderss (created_by, order_type_id, payment_method_id, order_status_id, total_amount)
+     		VALUES ($1, $2, $3, $4, $5) 
 			RETURNING id`,
-			[userId, OrderMethodId, 2, totalAmount]
+			[userId, orderTypeId, paymentMethodId, 2, totalAmount]
 		);
 
 		const OrderId = OrderResult.rows[0].id;
@@ -143,6 +143,8 @@ export const getOrders = async (req, res) => {
 				o.order_number, 
 				o.order_status_id,
 				ps.name AS status,
+				o.order_type_id,
+				ot.name AS order_type,
 				o.payment_method_id,
 				pm.name AS payment_method,
 				u.name AS cashier_name,
@@ -152,10 +154,11 @@ export const getOrders = async (req, res) => {
 			FROM orderss o
 			LEFT JOIN orderss_productss op ON op.order_id = o.id
 			LEFT JOIN orderss_statusess ps ON o.order_status_id = ps.id
+			LEFT JOIN orderss_typess ot ON o.order_type_id = ot.id
 			LEFT JOIN paymentss_methodss pm ON o.payment_method_id = pm.id
 			LEFT JOIN userss u ON o.created_by = u.id
 			${whereClause}
-			GROUP BY o.id, ps.name, pm.name, u.name
+			GROUP BY o.id, ps.name, pm.name, u.name, ot.name
 			ORDER BY o."createdat" ${orderBy}
 			LIMIT $${values.length + 1}
 			OFFSET $${values.length + 2};`;
@@ -235,9 +238,10 @@ export const getOrderDetail = async (req, res) => {
 
 		const Order = await pool.query(
 			`
-			SELECT o.id, o.uuid, o.total_amount, o.createdat, pm.name AS method, u.name AS cashier
+			SELECT o.id, o.uuid, o.total_amount, o.createdat, ot.name AS order_type, pm.name AS payment_method, u.name AS cashier
 			FROM orderss o
 			LEFT JOIN paymentss_methodss pm ON pm.id = o.payment_method_id
+			LEFT JOIN orderss_typess ot ON o.order_type_id = ot.id
 			LEFT JOIN userss u ON u.id = o.created_by
 			WHERE o.uuid = $1`,
 			[id]

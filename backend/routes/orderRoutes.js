@@ -7,7 +7,7 @@ import roleMiddleware from "../middleware/roleMiddleware.js";
 const router = express.Router();
 
 // [POST] Create Order — allowed for 'admin' or 'cashier'
-router.post("/add-Order", authMiddleware, roleMiddleware(["admin", "cashier"]), createOrder);
+router.post("/add-order", authMiddleware, roleMiddleware(["admin", "cashier"]), createOrder);
 
 // [GET] List all Orders with optional filters (date range)
 router.get("/", authMiddleware, roleMiddleware(["admin", "cashier"]), getOrders);
