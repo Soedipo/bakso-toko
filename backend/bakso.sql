@@ -27,7 +27,7 @@ DROP TABLE IF EXISTS roless CASCADE;
 CREATE TABLE roless (
     id SERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    name VARCHAR(30) UNIQUE NOT NULL
+    name VARCHAR(30) NOT NULL
 );
 
 -- ========================================
@@ -38,7 +38,7 @@ CREATE TABLE userss (
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(120) UNIQUE NOT NULL,
-    username VARCHAR(50) UNIQUE NOT NULL,
+    username VARCHAR(50) UNIQUE NOT NULL, -- case-sensitive unique
     password TEXT NOT NULL,
     role_id INTEGER REFERENCES roless(id) ON DELETE SET NULL,
     createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -51,7 +51,7 @@ CREATE TABLE userss (
 CREATE TABLE productss_categoriess (
     id SERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    name VARCHAR(50) UNIQUE NOT NULL
+    name VARCHAR(50) NOT NULL
 );
 
 -- ========================================
@@ -78,7 +78,7 @@ CREATE TABLE productss (
 CREATE TABLE paymentss_methodss (
     id SERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    name VARCHAR(30) UNIQUE NOT NULL
+    name VARCHAR(30) NOT NULL
 );
 
 -- ========================================
@@ -87,7 +87,7 @@ CREATE TABLE paymentss_methodss (
 CREATE TABLE orderss_typess (
     id SERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    name VARCHAR(30) UNIQUE NOT NULL
+    name VARCHAR(30) NOT NULL
 );
 
 -- ========================================
@@ -96,7 +96,7 @@ CREATE TABLE orderss_typess (
 CREATE TABLE orderss_statusess (
     id SERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    name VARCHAR(30) UNIQUE NOT NULL
+    name VARCHAR(30) NOT NULL
 );
 
 -- ========================================
@@ -185,22 +185,25 @@ FOR EACH ROW
 EXECUTE FUNCTION update_timestamp();
 
 -- ========================================
--- Auto Deduct Stock
+-- Case-insensitive UNIQUE indexes (except username)
 -- ========================================
-CREATE OR REPLACE FUNCTION deduct_stock()
-RETURNS TRIGGER AS $$
-BEGIN
-    UPDATE productss
-    SET stock_quantity = stock_quantity - NEW.quantity
-    WHERE id = NEW.product_id;
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
+CREATE UNIQUE INDEX roless_name_lower_idx
+    ON roless (LOWER(name));
 
-CREATE TRIGGER trg_deduct_stock
-AFTER INSERT ON orderss_productss
-FOR EACH ROW
-EXECUTE FUNCTION deduct_stock();
+CREATE UNIQUE INDEX productss_categoriess_name_lower_idx
+    ON productss_categoriess (LOWER(name));
+
+CREATE UNIQUE INDEX productss_name_lower_idx
+    ON productss (LOWER(name));
+
+CREATE UNIQUE INDEX paymentss_methodss_name_lower_idx
+    ON paymentss_methodss (LOWER(name));
+
+CREATE UNIQUE INDEX orderss_typess_name_lower_idx
+    ON orderss_typess (LOWER(name));
+
+CREATE UNIQUE INDEX orderss_statusess_name_lower_idx
+    ON orderss_statusess (LOWER(name));
 
 -- ========================================
 -- Indexes for all UUID columns

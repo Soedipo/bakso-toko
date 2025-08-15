@@ -2,7 +2,8 @@ import multer from "multer";
 import { pool } from "../libs/database.js";
 import fs from "fs";
 import path from "path";
-import * as yup from "yup";
+import { productSchema } from "../libs/validationSchemas.js";
+
 
 // Get Products
 export const getAllProducts = async (req, res) => {
@@ -37,16 +38,6 @@ export const getAllProducts = async (req, res) => {
 };
 
 // Upload Products
-// Yup validation schema
-// Schema for validation
-const productSchema = yup.object({
-	name: yup.string().max(100).required(),
-	description: yup.string().nullable(),
-	price: yup.number().positive().required(),
-	stock_quantity: yup.number().integer().min(0).required(),
-	category_name: yup.string().required(),
-});
-
 export const addProduct = async (req, res) => {
 	try {
 		// Validate input
@@ -149,7 +140,6 @@ export const editProduct = async (req, res) => {
 				 price = $3,
 				 stock_quantity = $4,
 				 category_id = $5,
-				 updatedat = CURRENT_TIMESTAMP
 			 WHERE uuid = $6
 			 RETURNING uuid, name, price, stock_quantity`,
 			[data.name, data.description, data.price, data.stock_quantity, categoryId, id]
@@ -495,7 +485,7 @@ export const uploadProductImage = async (req, res) => {
 
 		const result = await pool.query({
 			text: `UPDATE productss 
-			SET image = $1, updatedAt = CURRENT_TIMESTAMP 
+			SET image = $1
 			WHERE uuid = $2 
 			RETURNING name`,
 			values: [imageFilename, productId],

@@ -43,3 +43,11 @@ export const loginUserSchema = yup.object({
 		.matches(passwordNumber, "Password must contain at least one number")
 		.required("Password is required"),
 });
+
+export const productSchema = yup.object({
+	name: yup.string().max(100).required(),
+	description: yup.string().nullable(),
+	price: yup.number().positive().required(),
+	stock_quantity: yup.number().integer().min(0).required(),
+	category_name: yup.string().required(),
+});
