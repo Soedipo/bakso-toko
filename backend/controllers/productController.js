@@ -139,7 +139,7 @@ export const editProduct = async (req, res) => {
 				 description = $2,
 				 price = $3,
 				 stock_quantity = $4,
-				 category_id = $5,
+				 category_id = $5
 			 WHERE uuid = $6
 			 RETURNING uuid, name, price, stock_quantity`,
 			[data.name, data.description, data.price, data.stock_quantity, categoryId, id]
