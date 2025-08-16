@@ -2,9 +2,9 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import api from "../../libs/apiCall";
 
-export const useGetPayments = (initialFilters = {}) => {
+export const useGetOrders = (initialFilters = {}) => {
 	const [filters, setFilters] = useState(initialFilters);
-	const [payments, setPayments] = useState([]);
+	const [orders, setOrders] = useState([]);
 	const [meta, setMeta] = useState({
 		page: 1,
 		limit: 10,
@@ -20,18 +20,18 @@ export const useGetPayments = (initialFilters = {}) => {
 	const [error, setError] = useState(null);
 
 	useEffect(() => {
-		const fetchPayments = async () => {
+		const fetchOrders = async () => {
 			try {
 				setLoading(true);
 				setError(null);
 
 				const params = new URLSearchParams(filters).toString();
-				const { data } = await api.get(`/payment?${params}`);
+				const { data } = await api.get(`/order?${params}`);
 
-				setPayments(data.data || []);
+				setOrders(data.data || []);
 				setMeta(data.pagination || {});
 			} catch (err) {
-				const msg = err?.response?.data?.message || "Failed to fetch payments.";
+				const msg = err?.response?.data?.message || "Failed to fetch orders.";
 				toast.error(msg);
 				setError(msg);
 			} finally {
@@ -39,7 +39,7 @@ export const useGetPayments = (initialFilters = {}) => {
 			}
 		};
 
-		fetchPayments();
+		fetchOrders();
 	}, [JSON.stringify(filters)]);
 
 	// Pagination handlers
@@ -60,7 +60,7 @@ export const useGetPayments = (initialFilters = {}) => {
 	};
 
 	return {
-		payments,
+		orders,
 		meta,
 		loading,
 		error,
@@ -71,38 +71,38 @@ export const useGetPayments = (initialFilters = {}) => {
 	};
 };
 
-// Fetch detail of a single payment by ID
-export const useGetPaymentDetail = (paymentId) => {
-	const [payment, setPayment] = useState(null);
+// Fetch detail of a single order by ID
+export const useGetOrderDetail = (orderId) => {
+	const [order, setOrder] = useState(null);
 	const [loading, setLoading] = useState(true);
 
 	useEffect(() => {
-		const fetchPaymentDetail = async () => {
-			if (!paymentId) return;
+		const fetchOrderDetail = async () => {
+			if (!orderId) return;
 
 			try {
 				setLoading(true);
-				const { data } = await api.get(`/payment/${paymentId}`);
+				const { data } = await api.get(`/order/${orderId}`);
 
 				if (data?.status === "success") {
-					setPayment(data.data);
+					setOrder(data.data);
 				} else {
-					toast.error("Payment not found.");
+					toast.error("Order not found.");
 				}
 			} catch (err) {
-				toast.error(err?.response?.data?.message || "Failed to fetch payment detail.");
+				toast.error(err?.response?.data?.message || "Failed to fetch order detail.");
 			} finally {
 				setLoading(false);
 			}
 		};
 
-		fetchPaymentDetail();
-	}, [paymentId]);
+		fetchOrderDetail();
+	}, [orderId]);
 
-	return { payment, loading };
+	return { order, loading };
 };
 
-export const useGetPaymentSummary = (filters = {}) => {
+export const useGetOrderSummary = (filters = {}) => {
 	const [summary, setSummary] = useState({
 		total_sales: "0",
 		total_transactions: "0",
@@ -119,7 +119,7 @@ export const useGetPaymentSummary = (filters = {}) => {
 				setLoading(true);
 
 				const params = new URLSearchParams(filters).toString();
-				const { data } = await api.get(`/payment/summary?${params}`);
+				const { data } = await api.get(`/order/summary?${params}`);
 
 				if (data?.success) {
 					setSummary(data.data);

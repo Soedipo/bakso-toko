@@ -11,7 +11,6 @@ export default function OrderCard({
 	type = "",
 	status = "",
 	total_amount = "",
-	time = "",
 	date = "",
 	items = [],
 }) {
@@ -21,6 +20,7 @@ export default function OrderCard({
 
 	const displayItems = items.slice(0, 3);
 	const extraItemCount = items.length - displayItems.length;
+	// const extraItemCount = items.length - displayItems.length;
 	const statuses = {
 		1: "pending",
 		2: "completed",
@@ -41,18 +41,20 @@ export default function OrderCard({
 		// }
 	};
 
+	const handleShowDetails = () => {
+		if (extraItemCount > 0) {
+			setShowDetails((prev) => !prev);
+		}
+	};
+
 	return (
 		<>
 			<div className="bg-white rounded-2xl shadow-md p-4 w-full max-w-sm space-y-3 text-sm font-medium text-gray-800">
 				{/* Header */}
 				<div className="flex items-center justify-between">
 					<div className="flex flex-col items-start">
-						<div className="text-3xl">
-							{orderId}
-						</div>
-						<div className="text-xs text-gray-500">
-							{type}
-						</div>
+						<div className="text-2xl">{orderId}</div>
+						<div className="text-xs text-gray-500">{type}</div>
 					</div>
 					<div className="flex flex-col space-y-3 items-end text-xs text-gray-500 font-normal">
 						<div className={clsx("text-xs px-3 py-1 rounded-full font-semibold", statusVariants[status])}>
@@ -63,10 +65,10 @@ export default function OrderCard({
 				</div>
 
 				{/* Items */}
-				<div className="divide-y divide-gray-200 min-h-[96px]">
+				<div className="divide-y divide-transparent min-h-[96px]">
 					{[...displayItems, ...Array(Math.max(0, 3 - displayItems.length)).fill(null)].map((item, idx) =>
 						item ? (
-							<div key={idx} className="flex justify-between py-1">
+							<div key={idx} className="flex justify-between py-1 border-y-2">
 								<span className="truncate w-2/5">{item.name}</span>
 								<span className="w-1/5 text-center">x{item.qty}</span>
 								<span className="w-1/3 text-right">{item.price}</span>
@@ -109,8 +111,11 @@ export default function OrderCard({
 						variant="custom"
 						size="custom"
 						base="justLayout"
-						className="bg-gray-100 text-gray-700 rounded-lg py-2 font-semibold gap-2 hover:bg-gray-200 active:bg-gray-300 transition"
-						onClick={() => setShowDetails((prev) => !prev)}
+						className={clsx(
+							"bg-gray-100 text-gray-700 rounded-lg py-2 font-semibold gap-2 transition",
+							extraItemCount > 0 ? "opacity-100 hover:bg-gray-200 active:bg-gray-300" : "opacity-30"
+						)}
+						onClick={handleShowDetails}
 					>
 						<FontAwesomeIcon icon={faCircleInfo} />
 						{showDetails ? "Hide Details" : "See Details"}

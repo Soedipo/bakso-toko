@@ -4,7 +4,7 @@ import { SearchBar } from "../../components/SearchBar";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearch } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "../../components/Button";
-import { useGetPayments } from "../../hooks/payment/useGetPayments";
+import { useGetOrders } from "../../hooks/order/useGetOrders";
 import { formatCurrency, formatDate } from "../../libs/utils";
 
 const dummyOrders = [
@@ -46,30 +46,29 @@ function OrderList() {
 	};
 
 	const {
-		payments,
+		orders,
 		meta,
 		loading,
 		error,
 		goToNextPage,
 		goToPrevPage,
-		setFilters: setPaymentFilter,
-	} = useGetPayments(filters);
+		setFilters: setOrderFilter,
+	} = useGetOrders(filters);
 
 	const [orderList, setOrderList] = useState(null);
 
 	useEffect(() => {
-		if (!Array.isArray(payments)) {
+		if (!Array.isArray(orders)) {
 			setOrderList([]);
 			return;
 		}
 
-		const orders = payments.map((p) => ({
-			orderId: p.payment_number,
+		const mappedOrders = orders.map((p) => ({
+			orderId: p.order_number,
 			type: "Dine-In",
-			status: p.status_id,
+			status: p.order_status_id,
 			total_amount: formatCurrency(p.total_amount, "IDR"),
-			time: formatDate(p.date).getTime(),
-			date: formatDate(p.date).getDay(),
+			date: formatDate(p.createdat),
 			items: p.items.map((i) => ({
 				name: i.name,
 				qty: i.quantity,
@@ -77,8 +76,8 @@ function OrderList() {
 			})),
 		}));
 
-		setOrderList(orders);
-	}, [payments]);
+		setOrderList(mappedOrders);
+	}, [orders]);
 
 	return (
 		<>

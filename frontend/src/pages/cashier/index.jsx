@@ -13,14 +13,14 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import useGetCategories from "../../hooks/product/useGetCategories";
 import useGetProducts from "../../hooks/product/useGetProducts";
-import { useCreatePayment } from "../../hooks/payment/useCreatePayment";
+import { useCreateOrder } from "../../hooks/order/useCreateOrder";
 import { useNavigate } from "react-router-dom";
 
 const Cashier = () => {
 	const navigate = useNavigate();
 	const { categories, loadingFilter } = useGetCategories();
 	const { products, loadingProduct } = useGetProducts();
-	const { createPayment, loading: loadingPayment } = useCreatePayment({ onSuccess: () => setCartItems([]) });
+	const { createOrder, loading: loadingOrder } = useCreateOrder({ onSuccess: () => setCartItems([]) });
 
 	const [filteredItems, setFilteredItems] = useState([]);
 	const [cartItems, setCartItems] = useState([]);
@@ -29,6 +29,7 @@ const Cashier = () => {
 	const [showCheckout, setShowCheckout] = useState(false);
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [selectedMethod, setSelectedMethod] = useState();
+	const [selectedOrderType, setSelectedOrderType] = useState();
 
 	const addToCart = (item) => {
 		setCartItems((prev) => {
@@ -58,7 +59,8 @@ const Cashier = () => {
 
 	const checkoutCart = () => {
 		const payload = {
-			paymentMethodId: selectedMethod,
+			orderTypeId: selectedMethod,
+			orderMethodId: selectedMethod,
 			totalAmount: total,
 			cartItems: cartItems.map((ci) => ({
 				id: ci.id,
@@ -68,7 +70,7 @@ const Cashier = () => {
 			})),
 		};
 
-		createPayment(payload);
+		createOrder(payload);
 	};
 
 	useEffect(() => {
@@ -127,6 +129,8 @@ const Cashier = () => {
 						{ id: 1, name: "Cash" },
 						{ id: 2, name: "QRIS" },
 					]}
+					selectedOrderType={selectedOrderType}
+					setSelectedOrderType={setSelectedOrderType}
 					selectedMethod={selectedMethod}
 					setSelectedMethod={setSelectedMethod}
 				/>

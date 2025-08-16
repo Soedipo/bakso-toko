@@ -1,5 +1,5 @@
 import React from "react";
-import PaymentCard from "./PaymentCard";
+import PaymentCard from "./PaymentMethodCard";
 
 export default function PaymentWrapper({ methods, selectedMethod, setSelectedMethod }) {
 	return (

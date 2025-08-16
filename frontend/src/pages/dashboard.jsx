@@ -3,8 +3,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDollarSign, faFilter, faMoneyBillTransfer } from "@fortawesome/free-solid-svg-icons";
 
 import { AmountCard } from "../components/AmountCard";
-import { paymentDashboardFields } from "../constants/payment";
-import { useGetPayments, useGetPaymentSummary } from "../hooks/payment/useGetPayments";
+import { orderDashboardFields } from "../constants/order";
+import { useGetOrders, useGetOrderSummary } from "../hooks/order/useGetOrders";
 import { formatCurrency } from "../libs/utils";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 import clsx from "clsx";
@@ -39,25 +39,25 @@ const Dashboard = () => {
 	};
 
 	const {
-		payments,
+		orders,
 		meta,
 		loading,
 		error,
 		goToNextPage,
 		goToPrevPage,
-		setFilters: setPaymentFilter,
-	} = useGetPayments(filters);
-	const { summary } = useGetPaymentSummary(summaryFilters);
+		setFilters: setOrderFilter,
+	} = useGetOrders(filters);
+	const { summary } = useGetOrderSummary(summaryFilters);
 
 	const toggleSelect = (id) => {
 		setSelectedIds((prev) => (prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id]));
 	};
 
-	const columns = paymentDashboardFields.filter((field) => field.showInTable);
+	const columns = orderDashboardFields.filter((field) => field.showInTable);
 
 	const onApplyFilter = () => {
 		setFilters((prev) => ({ ...prev, page: 1 }));
-		setPaymentFilter(filters);
+		setOrderFilter(filters);
 		setSummaryFilters({
 			startDate: filters.startDate,
 			endDate: filters.endDate,
@@ -67,7 +67,7 @@ const Dashboard = () => {
 
 	const onResetFilter = () => {
 		setFilters(resetFilters);
-		setPaymentFilter(resetFilters);
+		setOrderFilter(resetFilters);
 		setSummaryFilters({ startDate: "", endDate: "" });
 		setShowFilter(false);
 	};
@@ -206,7 +206,7 @@ const Dashboard = () => {
 				{/* Table */}
 				<Table
 					columns={columns}
-					data={payments}
+					data={orders}
 					error={error}
 					loading={loading}
 					height="350px"

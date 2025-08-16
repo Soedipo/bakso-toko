@@ -2,7 +2,7 @@ import { faMoneyBills, faQrcode, faQuestionCircle } from "@fortawesome/free-soli
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React from "react";
 
-export default function PaymentCard({ method, setSelectedMethod, selectedMethod }) {
+export default function PaymentMethodCard({ method, setSelectedMethod, selectedMethod }) {
 	return (
 		<div
 			onClick={() => setSelectedMethod(method.id)}

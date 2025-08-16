@@ -3,9 +3,9 @@ import { CartItemCard } from "./CartItemCard";
 import { Button } from "./Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faShoppingCart } from "@fortawesome/free-solid-svg-icons";
-import PaymentWrapper from "./PaymentWrapper";
+import OrderWrapper from "./OrderWrapper";
 import { formatCurrency } from "../libs/utils";
-import PaymentCard from "./PaymentCard";
+import PaymentMethodCard from "./PaymentMethodCard";
 
 export const Cart = ({
 	cartItems,
@@ -14,16 +14,49 @@ export const Cart = ({
 	onSetQty,
 	onCheckout,
 	methods,
+	selectedOrderType,
+	setSelectedOrderType,
 	selectedMethod,
 	setSelectedMethod,
 }) => {
 	const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
+	const OrderToggle = () => {
+		return (
+			<div className="flex justify-center">
+				<div className="bg-white rounded-full shadow p-1 flex gap-2">
+					<button
+						type="button"
+						className={`px-4 rounded-full transition ${
+							selectedOrderType === "dine-in" ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+						}`}
+						onClick={() => setSelectedOrderType("dine-in")}
+					>
+						Dine-in
+					</button>
+					<button
+						type="button"
+						className={`px-4 rounded-full transition ${
+							selectedOrderType === "takeaway"
+								? "bg-blue-500 text-white"
+								: "bg-gray-100 text-gray-600 hover:bg-gray-200"
+						}`}
+						onClick={() => setSelectedOrderType("takeaway")}
+					>
+						Takeaway
+					</button>
+				</div>
+			</div>
+		);
+	};
+
 	return (
 		<div className="flex flex-col 3xl:w-1/2 w-4/12 bg-gray-200 p-4 rounded shadow">
 			{/* Title */}
-			<div className="h-[5%]">
+			<div className="h-[5%] flex justify-between">
 				<h2 className="text-xl font-semibold mb-2">Cart</h2>
+				{/* Order Type Toggle */}
+				<OrderToggle />
 			</div>
 
 			{/* Cart Items */}
@@ -48,7 +81,7 @@ export const Cart = ({
 			{/* Payment Method */}
 			<div className="grid grid-cols-2 gap-4">
 				{methods.map((method) => (
-					<PaymentCard
+					<PaymentMethodCard
 						key={method.id}
 						method={method}
 						selectedMethod={selectedMethod}
