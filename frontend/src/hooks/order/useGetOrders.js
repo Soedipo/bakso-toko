@@ -138,3 +138,38 @@ export const useGetOrderSummary = (filters = {}) => {
 
 	return { summary, loading };
 };
+
+export const useGetOrderSalesChartData = (filter = "week") => {
+	const [chartData, setChartData] = useState([]);
+	const [loading, setLoading] = useState(true);
+
+	useEffect(() => {
+		const fetchChartData = async () => {
+			try {
+				setLoading(true);
+
+				// send filter param to API
+				const { data } = await api.get(`/order/sales-chart?filter=${filter}`);
+
+				if (data?.success) {
+					// normalize response into array of { key, value }
+					const formatted = data.data.map((entry) => {
+						const [key, value] = Object.entries(entry)[0];
+						return { key: Number(key), value };
+					});
+					setChartData(formatted);
+				} else {
+					toast.error("Chart fetch unsuccessful");
+				}
+			} catch (err) {
+				toast.error(`Failed to fetch chart data: ${err}`);
+			} finally {
+				setLoading(false);
+			}
+		};
+
+		fetchChartData();
+	}, [filter]);
+
+	return { chartData, loading };
+};

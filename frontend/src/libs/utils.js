@@ -43,9 +43,26 @@ export const formatDate = (isoString) => {
 			day: "numeric",
 		});
 
+	const getLongDate = () =>
+		d.toLocaleDateString("id-ID", {
+			year: "numeric",
+			month: "long",
+			day: "numeric",
+		});
+
 	const getDay = () =>
 		d.toLocaleDateString("id-ID", {
 			weekday: "long",
+		});
+
+	const getMonth = () =>
+		d.toLocaleDateString("id-ID", {
+			month: "long",
+		});
+
+	const getYear = () =>
+		d.toLocaleDateString("id-ID", {
+			year: "numeric",
 		});
 
 	const getTime = () =>
@@ -67,7 +84,10 @@ export const formatDate = (isoString) => {
 	// Create a String object (so we can add methods)
 	const str = new String(getFull());
 	str.getDate = getDate;
+	str.getLongDate = getLongDate;
 	str.getDay = getDay;
+	str.getMonth = getMonth;
+	str.getYear = getYear;
 	str.getTime = getTime;
 	str.getFull = getFull;
 
