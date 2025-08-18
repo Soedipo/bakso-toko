@@ -1,6 +1,13 @@
 // routes/OrderRoutes.js
 import express from "express";
-import { createOrder, getOrders, getOrderDetail, getOrderSummary, getOrderChart } from "../controllers/orderController.js";
+import {
+	createOrder,
+	getOrders,
+	getOrderDetail,
+	getOrderSummary,
+	getOrderChart,
+    updateOrderStatus,
+} from "../controllers/orderController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 import roleMiddleware from "../middleware/roleMiddleware.js";
 
@@ -17,5 +24,7 @@ router.get("/summary", authMiddleware, roleMiddleware(["admin", "cashier"]), get
 router.get("/sales-chart", authMiddleware, roleMiddleware(["admin"]), getOrderChart);
 router.get("/:id", authMiddleware, roleMiddleware(["admin", "cashier"]), getOrderDetail);
 
+// [PATCH] Update order status (completed / cancelled)
+router.patch("/:id/status", authMiddleware, roleMiddleware(["admin", "cashier"]), updateOrderStatus);
 
 export default router;

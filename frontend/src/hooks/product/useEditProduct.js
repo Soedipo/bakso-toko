@@ -17,7 +17,7 @@ export const useEditProduct = ({ onSuccess, onClose, reset }) => {
 				category_name: data.category_name,
 			};
 
-			const { data: res } = await api.put(`/product/${id}`, payload);
+			const { data: res } = await api.patch(`/product/${id}`, payload);
 
 			if (res?.data?.productId && data.imageFile.length > 0) {
 				try {

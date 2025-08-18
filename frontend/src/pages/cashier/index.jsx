@@ -6,7 +6,7 @@ import { Cart } from "../../components/Cart";
 import { AccountBubble } from "../../components/AccountBubble";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 
-import { filterProducts } from "../../libs/utils";
+import { filterProducts, formatCurrency } from "../../libs/utils";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { Button } from "../../components/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -59,14 +59,15 @@ const Cashier = () => {
 
 	const checkoutCart = () => {
 		const payload = {
-			orderTypeId: selectedMethod,
-			orderMethodId: selectedMethod,
+			orderTypeId: selectedOrderType,
+			paymentMethodId: selectedMethod,
 			totalAmount: total,
 			cartItems: cartItems.map((ci) => ({
 				id: ci.id,
 				quantity: ci.quantity,
 				unit_price: ci.price,
 				total_price: ci.price * ci.quantity,
+				note: ci.note || "", // ✅ include note
 			})),
 		};
 
@@ -82,7 +83,7 @@ const Cashier = () => {
 		<>
 			<ConfirmModal
 				title="Confirm Checkout"
-				description={`Total: Rp${total}`}
+				description={`Total: ${formatCurrency(total, "IDR")}`}
 				visible={showCheckout}
 				confirmCallback={() => {
 					checkoutCart();
@@ -124,6 +125,7 @@ const Cashier = () => {
 					onAddQty={addQty}
 					onRemoveQty={removeQty}
 					onSetQty={setQty}
+					onSetNote={(id, note) => setCartItems((prev) => prev.map((ci) => (ci.id === id ? { ...ci, note } : ci)))}
 					onCheckout={() => setShowCheckout(true)}
 					methods={[
 						{ id: 1, name: "Cash" },

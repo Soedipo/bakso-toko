@@ -57,6 +57,12 @@ function OrderList() {
 
 	const [orderList, setOrderList] = useState(null);
 
+	const onStatusChange = (orderId, newStatus) => {
+		setOrderList((prevOrders) =>
+			prevOrders.map((order) => (order.orderId === orderId ? { ...order, status: newStatus } : order))
+		);
+	};
+
 	useEffect(() => {
 		if (!Array.isArray(orders)) {
 			setOrderList([]);
@@ -64,8 +70,9 @@ function OrderList() {
 		}
 
 		const mappedOrders = orders.map((p) => ({
-			orderId: p.order_number,
-			type: "Dine-In",
+			orderId: p.uuid,
+			orderNumber: p.order_number,
+			type: p.order_type,
 			status: p.order_status_id,
 			total_amount: formatCurrency(p.total_amount, "IDR"),
 			date: formatDate(p.createdat),
@@ -73,6 +80,7 @@ function OrderList() {
 				name: i.name,
 				qty: i.quantity,
 				price: formatCurrency(i.total_price, "IDR"),
+				note: i.note
 			})),
 		}));
 
@@ -106,7 +114,7 @@ function OrderList() {
 						{orderList !== null &&
 							orderList
 								.filter((o) => o.status === statusFilter || statusFilter === 0)
-								.map((order, idx) => <OrderCard key={idx} {...order} />)}
+								.map((order, idx) => <OrderCard key={idx} {...order} onStatusChange={onStatusChange} />)}
 					</div>
 				</div>
 			</main>

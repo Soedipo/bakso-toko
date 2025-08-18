@@ -13,7 +13,7 @@ export const useEditCategory = ({ onSuccess, onClose, reset }) => {
 				name: data.name,
 			};
 
-			const { data: res } = await api.put(`/product/category/${uuid}`, payload);
+			const { data: res } = await api.patch(`/product/category/${uuid}`, payload);
 
 			toast.success("Category updated successfully");
 			onSuccess?.(res.data);

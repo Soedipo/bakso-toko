@@ -20,14 +20,14 @@ const router = express.Router();
 // Product
 router.get("/", authMiddleware, getAllProducts);
 router.post("/", authMiddleware, addProduct);
-router.put("/:id", authMiddleware, editProduct);
+router.patch("/:id", authMiddleware, editProduct);
 router.delete("/delete/:id", authMiddleware, deleteProductByUuid);
 router.delete("/delete-bulk", authMiddleware, deleteProductsBulk);
 
 // Category
 router.get("/category", authMiddleware, getAllCategories);
 router.post("/category", authMiddleware, addCategory);
-router.put("/category/:uuid", authMiddleware, editCategory);
+router.patch("/category/:uuid", authMiddleware, editCategory);
 router.delete("/category/:uuid", authMiddleware, deleteCategory);
 
 // Product Image

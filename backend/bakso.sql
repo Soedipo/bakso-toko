@@ -124,6 +124,7 @@ CREATE TABLE orderss_productss (
     order_id INTEGER NOT NULL REFERENCES orderss(id) ON DELETE CASCADE,
     product_id INTEGER REFERENCES productss(id) ON DELETE SET NULL,
     quantity INTEGER NOT NULL,
+    note VARCHAR(50),
     unit_price NUMERIC(10,2) NOT NULL,
     total_price NUMERIC(12,2) NOT NULL,
     createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -262,7 +263,7 @@ VALUES
 INSERT INTO orderss (uuid, payment_method_id, order_status_id, order_type_id, total_amount, created_by)
 VALUES (gen_random_uuid(), 1, 2, 1, 3.20, 2);
 
-INSERT INTO orderss_productss (order_id, product_id, quantity, unit_price, total_price)
+INSERT INTO orderss_productss (order_id, product_id, quantity, note, unit_price, total_price)
 VALUES
-  (1, 1, 2, 0.50, 1.00),
-  (1, 2, 2, 1.20, 2.40);
+  (1, 1, 2, 'Pedas 1', 0.50, 1.00),
+  (1, 2, 2, '', 1.20, 2.40);

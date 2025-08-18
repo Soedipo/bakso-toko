@@ -1,44 +1,67 @@
 import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCancel, faCheck, faCircleInfo } from "@fortawesome/free-solid-svg-icons";
+import {
+	faBookBookmark,
+	faBookJournalWhills,
+	faCancel,
+	faCheck,
+	faCircleInfo,
+	faHandPaper,
+	faNoteSticky,
+	faPenToSquare,
+	faPersonMilitaryToPerson,
+} from "@fortawesome/free-solid-svg-icons";
 import clsx from "clsx";
 import { ConfirmModal } from "./ConfirmModal";
 import { Button } from "./Button";
+import { useUpdateOrderStatus } from "../hooks/order/useUpdateOrderStatus ";
 
 export default function OrderCard({
 	name = "",
 	orderId = "",
+	orderNumber = "",
 	type = "",
 	status = "",
 	total_amount = "",
 	date = "",
 	items = [],
+	onStatusChange = () => {},
 }) {
 	const [showDetails, setShowDetails] = useState(false);
 	const [showConfirm, setShowConfirm] = useState(false);
 	const [confirmType, setConfirmType] = useState("complete");
 
+	const { updateStatus, loading } = useUpdateOrderStatus();
+
 	const displayItems = items.slice(0, 3);
 	const extraItemCount = items.length - displayItems.length;
-	// const extraItemCount = items.length - displayItems.length;
+
 	const statuses = {
 		1: "pending",
 		2: "completed",
 		3: "cancelled",
 	};
 	const statusVariants = {
-		1: "bg-yellow-100 text-yellow-700", // Pending
-		2: "bg-green-100 text-green-700", // Completed
-		3: "bg-red-100 text-red-700", // Cancelled
-		// 4: "bg-gray-100 text-gray-700", // Ghost
-		// custom: "",
+		1: "bg-yellow-100 text-yellow-700",
+		2: "bg-green-100 text-green-700",
+		3: "bg-red-100 text-red-700",
 	};
 
-	const onConfirm = (confirmType) => {
+	// ✅ confirm action
+	const onConfirm = async () => {
 		setShowConfirm(false);
-		// if (confirmType === "complete") {
-		// } else if (confirmType === "cancel") {
-		// }
+		var isStatusUpdated = false;
+		if (confirmType === "complete") {
+			isStatusUpdated = await updateStatus(orderId, "completed");
+			if (isStatusUpdated) {
+				onStatusChange(orderId, 2);
+			}
+		} else if (confirmType === "cancel") {
+			isStatusUpdated = await updateStatus(orderId, "cancelled");
+			if (isStatusUpdated) {
+				onStatusChange(orderId, 3);
+			}
+		}
 	};
 
 	const handleShowDetails = () => {
@@ -53,7 +76,7 @@ export default function OrderCard({
 				{/* Header */}
 				<div className="flex items-center justify-between">
 					<div className="flex flex-col items-start">
-						<div className="text-2xl">{orderId}</div>
+						<div className="text-2xl">{orderNumber}</div>
 						<div className="text-xs text-gray-500">{type}</div>
 					</div>
 					<div className="flex flex-col space-y-3 items-end text-xs text-gray-500 font-normal">
@@ -68,10 +91,16 @@ export default function OrderCard({
 				<div className="divide-y divide-transparent min-h-[96px]">
 					{[...displayItems, ...Array(Math.max(0, 3 - displayItems.length)).fill(null)].map((item, idx) =>
 						item ? (
-							<div key={idx} className="flex justify-between py-1 border-y-2">
-								<span className="truncate w-2/5">{item.name}</span>
-								<span className="w-1/5 text-center">x{item.qty}</span>
-								<span className="w-1/3 text-right">{item.price}</span>
+							<div key={idx} className="py-1 border-y-2">
+								<div className="flex justify-between">
+									<span className="truncate w-2/5">{item.name}</span>
+									<span className="w-1/5 text-center">x{item.qty}</span>
+									<span className="w-1/3 text-right">{item.price}</span>
+								</div>
+								<div className="text-gray-400">
+									<FontAwesomeIcon icon={faPenToSquare} className="mr-2" />
+									<span className="w-1/3 text-right">{item.note}</span>
+								</div>
 							</div>
 						) : (
 							<div key={`placeholder-${idx}`} className="flex justify-between py-1 text-transparent">
@@ -81,22 +110,20 @@ export default function OrderCard({
 							</div>
 						)
 					)}
+
 					{extraItemCount <= 0 && <div className="pt-1 text-xs text-gray-400 text-transparent">-</div>}
 					{extraItemCount > 0 && !showDetails && (
 						<div className="pt-1 text-xs text-gray-400">+{extraItemCount} more</div>
 					)}
-					{/* Expanded Details Section */}
-					{showDetails && (
-						<>
-							{items.slice(3).map((item, idx) => (
-								<div key={`extra-${idx}`} className="flex justify-between py-1 animate-fade-in">
-									<span className="truncate w-2/5">{item.name}</span>
-									<span className="w-1/5 text-center">x{item.qty}</span>
-									<span className="w-1/3 text-right">{item.price}</span>
-								</div>
-							))}
-						</>
-					)}
+
+					{showDetails &&
+						items.slice(3).map((item, idx) => (
+							<div key={`extra-${idx}`} className="flex justify-between py-1 animate-fade-in">
+								<span className="truncate w-2/5">{item.name}</span>
+								<span className="w-1/5 text-center">x{item.qty}</span>
+								<span className="w-1/3 text-right">{item.price}</span>
+							</div>
+						))}
 				</div>
 
 				{/* Total */}
@@ -129,6 +156,7 @@ export default function OrderCard({
 								setShowConfirm(true);
 								setConfirmType("cancel");
 							}}
+							disabled={loading}
 						>
 							<FontAwesomeIcon icon={faCancel} className="text-lg font-bold" />
 						</Button>
@@ -140,6 +168,7 @@ export default function OrderCard({
 								setShowConfirm(true);
 								setConfirmType("complete");
 							}}
+							disabled={loading}
 						>
 							<FontAwesomeIcon icon={faCheck} className="text-lg font-bold" />
 						</Button>
@@ -156,7 +185,7 @@ export default function OrderCard({
 				cancelButtonTag="Tidak"
 				confirmType="submit"
 				visible={showConfirm}
-				confirmCallback={() => onConfirm(true)}
+				confirmCallback={onConfirm} // ✅ calls hook
 				cancelCallback={() => setShowConfirm(false)}
 			/>
 		</>

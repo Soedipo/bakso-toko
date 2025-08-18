@@ -33,16 +33,16 @@ export const createOrder = async (req, res) => {
 			`INSERT INTO orderss (created_by, order_type_id, payment_method_id, order_status_id, total_amount)
      		VALUES ($1, $2, $3, $4, $5) 
 			RETURNING id`,
-			[userId, orderTypeId, paymentMethodId, 2, totalAmount]
+			[userId, orderTypeId, paymentMethodId, 1, totalAmount]
 		);
 
 		const OrderId = OrderResult.rows[0].id;
 
 		for (const item of cartItems) {
 			await client.query(
-				`INSERT INTO orderss_productss (order_id, product_id, quantity, unit_price, total_price)
-         		VALUES ($1, $2, $3, $4, $5)`,
-				[OrderId, item.id, item.quantity, item.unit_price, item.total_price]
+				`INSERT INTO orderss_productss (order_id, product_id, quantity, note, unit_price, total_price)
+         		VALUES ($1, $2, $3, $4, $5, $6)`,
+				[OrderId, item.id, item.quantity, item.note, item.unit_price, item.total_price]
 			);
 
 			await client.query(
@@ -177,7 +177,8 @@ export const getOrders = async (req, res) => {
 					pr.name,
 					op.unit_price,
 					op.quantity,
-					op.total_price
+					op.total_price,
+					op.note
 				FROM orderss_productss op
 				LEFT JOIN orderss o ON o.id = op.order_id
 				LEFT JOIN productss pr ON pr.id = op.product_id
@@ -198,6 +199,7 @@ export const getOrders = async (req, res) => {
 					unit_price: item.unit_price,
 					quantity: item.quantity,
 					total_price: item.total_price,
+					note: item.note,
 				});
 			});
 
@@ -463,5 +465,86 @@ export const getOrderChart = async (req, res) => {
 	} catch (error) {
 		console.error(error);
 		res.status(500).json({ success: false, message: "Failed to fetch chart data" });
+	}
+};
+
+export const updateOrderStatus = async (req, res) => {
+	const client = await pool.connect();
+	try {
+		const { id } = req.params; // UUID of the order
+		const { status } = req.body; // expected: "completed" or "cancelled"
+
+		if (!id || !status) {
+			return res.status(400).json({
+				status: "failed",
+				message: "Order ID and status are required.",
+			});
+		}
+
+		// Map status string to ID (assuming 2 = completed, 3 = cancelled)
+		const statusMap = {
+			completed: 2,
+			cancelled: 3,
+		};
+
+		const newStatusId = statusMap[status.toLowerCase()];
+		if (!newStatusId) {
+			return res.status(400).json({
+				status: "failed",
+				message: "Invalid status. Use 'completed' or 'cancelled'.",
+			});
+		}
+
+		await client.query("BEGIN");
+
+		// Lock the order
+		const orderRes = await client.query(
+			`SELECT id, order_status_id 
+			 FROM orderss 
+			 WHERE uuid = $1 FOR UPDATE`,
+			[id]
+		);
+
+		if (orderRes.rowCount === 0) {
+			await client.query("ROLLBACK");
+			return res.status(404).json({
+				status: "failed",
+				message: "Order not found.",
+			});
+		}
+
+		const order = orderRes.rows[0];
+		if (order.order_status_id === newStatusId) {
+			await client.query("ROLLBACK");
+			return res.status(400).json({
+				status: "failed",
+				message: `Order is already marked as ${status}.`,
+			});
+		}
+
+		// Update order status
+		await client.query(
+			`UPDATE orderss 
+			 SET order_status_id = $1, updatedat = NOW() 
+			 WHERE id = $2`,
+			[newStatusId, order.id]
+		);
+
+		await client.query("COMMIT");
+
+		res.status(200).json({
+			status: "success",
+			message: `Order marked as ${status}.`,
+		});
+	} catch (error) {
+		await client.query("ROLLBACK");
+		console.error(error);
+		res.status(500).json({
+			status: "failed",
+			message: "Failed to update order status.",
+			error: error.message,
+		});
+	} finally {
+		client.release();
 	}
 };

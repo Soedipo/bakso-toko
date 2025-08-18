@@ -9,6 +9,7 @@ import PaymentMethodCard from "./PaymentMethodCard";
 
 export const Cart = ({
 	cartItems,
+	onSetNote,
 	onAddQty,
 	onRemoveQty,
 	onSetQty,
@@ -28,20 +29,20 @@ export const Cart = ({
 					<button
 						type="button"
 						className={`px-4 rounded-full transition ${
-							selectedOrderType === "dine-in" ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+							selectedOrderType === 1 ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
 						}`}
-						onClick={() => setSelectedOrderType("dine-in")}
+						onClick={() => setSelectedOrderType(1)}
 					>
 						Dine-in
 					</button>
 					<button
 						type="button"
 						className={`px-4 rounded-full transition ${
-							selectedOrderType === "takeaway"
+							selectedOrderType === 2
 								? "bg-blue-500 text-white"
 								: "bg-gray-100 text-gray-600 hover:bg-gray-200"
 						}`}
-						onClick={() => setSelectedOrderType("takeaway")}
+						onClick={() => setSelectedOrderType(2)}
 					>
 						Takeaway
 					</button>
@@ -53,8 +54,8 @@ export const Cart = ({
 	return (
 		<div className="flex flex-col 3xl:w-1/2 w-4/12 bg-gray-200 p-4 rounded shadow">
 			{/* Title */}
-			<div className="h-[5%] flex justify-between">
-				<h2 className="text-xl font-semibold mb-2">Cart</h2>
+			<div className="h-[5%] flex justify-between mb-2">
+				<h2 className="text-xl font-semibold">Cart</h2>
 				{/* Order Type Toggle */}
 				<OrderToggle />
 			</div>
@@ -67,7 +68,14 @@ export const Cart = ({
 			) : (
 				<div className="space-y-2 h-[80%] overflow-y-auto">
 					{cartItems.map((item) => (
-						<CartItemCard key={item.id} item={item} onAddQty={onAddQty} onRemoveQty={onRemoveQty} onSetQty={onSetQty} />
+						<CartItemCard
+							key={item.id}
+							item={item}
+							onAddQty={onAddQty}
+							onRemoveQty={onRemoveQty}
+							onSetQty={onSetQty}
+							onSetNote={onSetNote}
+						/>
 					))}
 				</div>
 			)}
