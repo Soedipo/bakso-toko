@@ -103,10 +103,15 @@ export default function OrderCard({
 								</div>
 							</div>
 						) : (
-							<div key={`placeholder-${idx}`} className="flex justify-between py-1 text-transparent">
-								<span className="w-2/5">-</span>
-								<span className="w-1/5 text-center">-</span>
-								<span className="w-1/3 text-right">-</span>
+							<div key={`placeholder-${idx}`} className="py-1 border-y-2">
+								<div className="flex justify-between text-transparent">
+									<span className="w-2/5">-</span>
+									<span className="w-1/5 text-center">-</span>
+									<span className="w-1/3 text-right">-</span>
+								</div>
+								<div className="text-transparent">
+									<span className="w-1/3 text-right">-</span>
+								</div>
 							</div>
 						)
 					)}
@@ -133,7 +138,7 @@ export default function OrderCard({
 				</div>
 
 				{/* Buttons */}
-				<div className="grid grid-cols-2 gap-3 pt-2 text-sm">
+				<div className={clsx("grid gap-3 pt-2 text-sm", status === 2 || status === 3 ? "grid-cols-1" : "grid-cols-2")}>
 					<Button
 						variant="custom"
 						size="custom"
@@ -147,32 +152,34 @@ export default function OrderCard({
 						<FontAwesomeIcon icon={faCircleInfo} />
 						{showDetails ? "Hide Details" : "See Details"}
 					</Button>
-					<div className="flex gap-1 justify-evenly">
-						<Button
-							variant="danger"
-							size="custom"
-							className="w-1/2 rounded-lg py-2"
-							onClick={() => {
-								setShowConfirm(true);
-								setConfirmType("cancel");
-							}}
-							disabled={loading}
-						>
-							<FontAwesomeIcon icon={faCancel} className="text-lg font-bold" />
-						</Button>
-						<Button
-							variant="success"
-							size="custom"
-							className="w-1/2 rounded-lg py-2"
-							onClick={() => {
-								setShowConfirm(true);
-								setConfirmType("complete");
-							}}
-							disabled={loading}
-						>
-							<FontAwesomeIcon icon={faCheck} className="text-lg font-bold" />
-						</Button>
-					</div>
+					{status === 1 && (
+						<div className="flex gap-1 justify-evenly">
+							<Button
+								variant="danger"
+								size="custom"
+								className="w-1/2 rounded-lg py-2"
+								onClick={() => {
+									setShowConfirm(true);
+									setConfirmType("cancel");
+								}}
+								disabled={loading}
+							>
+								<FontAwesomeIcon icon={faCancel} className="text-lg font-bold" />
+							</Button>
+							<Button
+								variant="success"
+								size="custom"
+								className="w-1/2 rounded-lg py-2"
+								onClick={() => {
+									setShowConfirm(true);
+									setConfirmType("complete");
+								}}
+								disabled={loading}
+							>
+								<FontAwesomeIcon icon={faCheck} className="text-lg font-bold" />
+							</Button>
+						</div>
+					)}
 				</div>
 			</div>
 
