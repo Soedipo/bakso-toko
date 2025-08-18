@@ -29,6 +29,13 @@ function OrderList() {
 	const [searchTerm, setSearchTerm] = useState("");
 	const [statusFilter, setStatusFilter] = useState(0);
 	const [showFilter, setShowFilter] = useState(false);
+
+	// ✅ Filters
+	const [startDate, setStartDate] = useState("");
+	const [endDate, setEndDate] = useState("");
+	const [productFilter, setProductFilter] = useState("");
+	const [typeFilter, setTypeFilter] = useState("");
+
 	const [filters, setFilters] = useState({
 		page: 1,
 		limit: 10,
@@ -63,6 +70,14 @@ function OrderList() {
 		);
 	};
 
+	const onDateChange = (key, value) => {
+		setFilters((prev) => {
+			const updated = { ...prev, [key]: value };
+			setOrderFilter(updated); // now uses the fresh state
+			return updated;
+		});
+	};
+
 	useEffect(() => {
 		if (!Array.isArray(orders)) {
 			setOrderList([]);
@@ -80,7 +95,7 @@ function OrderList() {
 				name: i.name,
 				qty: i.quantity,
 				price: formatCurrency(i.total_price, "IDR"),
-				note: i.note
+				note: i.note,
 			})),
 		}));
 
@@ -91,29 +106,136 @@ function OrderList() {
 		<>
 			<main className="flex flex-col flex-1 bg-gray-100 overflow-hidden relative">
 				<div className="w-full overflow-y-auto p-2 sm:p-4 lg:p-6">
-					<div className="flex justify-between mb-2 gap-2">
-						<div className="flex gap-2">
-							<Button variant="primary" size="md" onClick={() => setStatusFilter(0)}>
-								All
-							</Button>
-							<Button variant="warning" size="md" onClick={() => setStatusFilter(1)}>
-								In-Progress
-							</Button>
-							<Button variant="success" size="md" onClick={() => setStatusFilter(2)}>
-								Completed
-							</Button>
-							<Button variant="danger" size="md" onClick={() => setStatusFilter(3)}>
-								Cancelled
-							</Button>
+					{/* Filter Bar */}
+					<div className="flex flex-col gap-3 mb-4">
+						{/* Top Row: Status + Search */}
+						<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+							{/* Status Buttons */}
+							<div className="flex flex-wrap gap-2">
+								<button
+									className={`px-3 py-1 rounded-lg text-sm font-medium ${
+										statusFilter === 0 ? "bg-blue-600 text-white" : "bg-gray-100 hover:bg-gray-200"
+									}`}
+									onClick={() => setStatusFilter(0)}
+								>
+									All
+								</button>
+								<button
+									className={`px-3 py-1 rounded-lg text-sm font-medium ${
+										statusFilter === 1 ? "bg-yellow-500 text-white" : "bg-gray-100 hover:bg-gray-200"
+									}`}
+									onClick={() => setStatusFilter(1)}
+								>
+									In-Progress
+								</button>
+								<button
+									className={`px-3 py-1 rounded-lg text-sm font-medium ${
+										statusFilter === 2 ? "bg-green-600 text-white" : "bg-gray-100 hover:bg-gray-200"
+									}`}
+									onClick={() => setStatusFilter(2)}
+								>
+									Completed
+								</button>
+								<button
+									className={`px-3 py-1 rounded-lg text-sm font-medium ${
+										statusFilter === 3 ? "bg-red-600 text-white" : "bg-gray-100 hover:bg-gray-200"
+									}`}
+									onClick={() => setStatusFilter(3)}
+								>
+									Cancelled
+								</button>
+							</div>
+
+							{/* Search */}
+							<div className="w-full sm:w-64">
+								<SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="Search Order Number" />
+							</div>
 						</div>
-						<div className="flex items-center">
-							<SearchBar value={searchTerm} onChange={setSearchTerm} className="" placeholder="Search Order Number" />
-						</div>
+
+						{/* Collapsible Filter Section */}
+						<details className="group border rounded-lg p-3 shadow-sm bg-gray-50">
+							<summary className="cursor-pointer select-none font-medium text-gray-700 flex items-center justify-between">
+								<span>More Filters</span>
+								<span className="text-xs text-gray-500 group-open:hidden">▼</span>
+								<span className="text-xs text-gray-500 hidden group-open:inline">▲</span>
+							</summary>
+
+							<div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+								{/* Date Range */}
+								<div className="flex items-center gap-2">
+									<input
+										type="date"
+										value={filters.startDate}
+										onChange={(e) => onDateChange("startDate", e.target.value)}
+										className="border rounded px-2 py-1 w-full"
+										max={filters.endDate || undefined}
+									/>
+									<span className="text-sm">to</span>
+									<input
+										type="date"
+										value={filters.endDate}
+										onChange={(e) => onDateChange("endDate", e.target.value)}
+										className="border rounded px-2 py-1 w-full"
+										min={filters.startDate || undefined}
+									/>
+								</div>
+
+								{/* Product Search */}
+								<div>
+									<input
+										type="text"
+										placeholder="Search Product"
+										value={productFilter}
+										onChange={(e) => setProductFilter(e.target.value)}
+										className="border rounded-lg px-3 py-2 text-sm w-full"
+									/>
+								</div>
+
+								{/* Order Type */}
+								<div>
+									<select
+										value={typeFilter}
+										onChange={(e) => setTypeFilter(e.target.value)}
+										className="border rounded px-2 py-2 w-full text-sm"
+									>
+										<option value="">All Types</option>
+										<option value="dine-in">Dine-In</option>
+										<option value="takeaway">Takeaway</option>
+									</select>
+								</div>
+							</div>
+
+							{/* Clear Filters Button */}
+							<div className="mt-4 flex justify-end">
+								<Button
+									variant="danger"
+									size="sm"
+									onClick={() => {
+										setSearchTerm("");
+										setStatusFilter(0);
+										setProductFilter("");
+										setTypeFilter("");
+										setFilters(resetFilters);
+									}}
+								>
+									Clear Filters
+								</Button>
+							</div>
+						</details>
 					</div>
+
+					{/* Order grid */}
 					<div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
 						{orderList !== null &&
 							orderList
-								.filter((o) => o.status === statusFilter || statusFilter === 0)
+								.filter(
+									(o) =>
+										(statusFilter === 0 || o.status === statusFilter) &&
+										(searchTerm === "" || o.orderNumber.toLowerCase().includes(searchTerm.toLowerCase())) &&
+										(productFilter === "" ||
+											o.items.some((item) => item.name.toLowerCase().includes(productFilter.toLowerCase()))) &&
+										(typeFilter === "" || o.type.toLowerCase() === typeFilter.toLowerCase())
+								)
 								.map((order, idx) => <OrderCard key={idx} {...order} onStatusChange={onStatusChange} />)}
 					</div>
 				</div>
