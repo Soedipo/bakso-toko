@@ -19,7 +19,7 @@ const renderByType = {
 		),
 	price: (value) => <span className="text-green-500">{formatCurrency(value, "IDR")}</span>,
 	number: (value) => <span>{value}</span>,
-	date: (value) => formatDate(value),
+	date: (value) => formatDate?.(value)?.getFullNumeric?.(),
 	checkbox: (_value, checked, onToggle) => (
 		<input type="checkbox" className="form-checkbox h-4 w-4 text-blue-600" checked={checked} onChange={onToggle} />
 	),
@@ -139,7 +139,7 @@ export default function Table({
 							!error &&
 							Array.from({ length: placeholdersNeeded }).map((_, i) => (
 								<div key={`placeholder-${i}`} className="flex items-center min-h-[3rem] bg-zinc-800 animate-pulse">
-									<div className="w-full text-center text-zinc-500">—</div>
+									<div className="w-full text-center text-transparent">—</div>
 								</div>
 							))}
 					</div>

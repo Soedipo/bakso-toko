@@ -33,7 +33,7 @@ const Dashboard = () => {
 		order: "desc",
 		startDate: "",
 		endDate: "",
-		status_id: "",
+		order_status_id: "",
 		payment_method_id: "",
 		cashier_name: "",
 	};
@@ -181,8 +181,8 @@ const Dashboard = () => {
 								<label className="mb-1">Status</label>
 								<select
 									className="bg-zinc-700 text-white rounded px-2 py-1"
-									value={filters.status_id || ""}
-									onChange={(e) => setFilters((prev) => ({ ...prev, status_id: e.target.value }))}
+									value={filters.order_status_id || ""}
+									onChange={(e) => setFilters((prev) => ({ ...prev, order_status_id: e.target.value }))}
 								>
 									<option value="">All</option>
 									<option value="1">Pending</option>

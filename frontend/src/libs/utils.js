@@ -81,6 +81,15 @@ export const formatDate = (isoString) => {
 			minute: "2-digit",
 		});
 
+	const getFullNumeric = () =>
+		d.toLocaleString("id-ID", {
+			year: "numeric",
+			month: "2-digit",
+			day: "numeric",
+			hour: "2-digit",
+			minute: "2-digit",
+		});
+
 	// Create a String object (so we can add methods)
 	const str = new String(getFull());
 	str.getDate = getDate;
@@ -90,6 +99,7 @@ export const formatDate = (isoString) => {
 	str.getYear = getYear;
 	str.getTime = getTime;
 	str.getFull = getFull;
+	str.getFullNumeric = getFullNumeric;
 
 	return str;
 };

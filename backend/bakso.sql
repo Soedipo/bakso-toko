@@ -51,7 +51,9 @@ CREATE TABLE userss (
 CREATE TABLE productss_categoriess (
     id SERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    name VARCHAR(50) NOT NULL
+    name VARCHAR(50) NOT NULL,
+    createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- ========================================
@@ -78,7 +80,9 @@ CREATE TABLE productss (
 CREATE TABLE paymentss_methodss (
     id SERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    name VARCHAR(30) NOT NULL
+    name VARCHAR(30) NOT NULL,
+    createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- ========================================
@@ -87,7 +91,9 @@ CREATE TABLE paymentss_methodss (
 CREATE TABLE orderss_typess (
     id SERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    name VARCHAR(30) NOT NULL
+    name VARCHAR(30) NOT NULL,
+    createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- ========================================
@@ -96,7 +102,9 @@ CREATE TABLE orderss_typess (
 CREATE TABLE orderss_statusess (
     id SERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
-    name VARCHAR(30) NOT NULL
+    name VARCHAR(30) NOT NULL,
+    createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- ========================================
