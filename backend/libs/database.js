@@ -1,6 +1,7 @@
 import pg from "pg";
 import decrypt from "dotenv";
 import dotenv from "dotenv";
+import fs from "fs";
 
 dotenv.config();
 
@@ -28,7 +29,7 @@ export const pool = new Pool({
 	database: process.env.DB_DATABASE,
 	user: process.env.DB_USERNAME,
 	password: process.env.DB_PASSWORD,
-	// idleTimeoutMillis: 30000, // Close idle clients after 30 seconds
-	// connectionTimeoutMillis: 2000, // Return an error after 2 seconds if connection could not be established
+	idleTimeoutMillis: 30000, // Close idle clients after 30 seconds
+	connectionTimeoutMillis: 2000, // Return an error after 2 seconds if connection could not be established
 	ssl: sslConfig, // Use SSL if specified in environment variables
 });

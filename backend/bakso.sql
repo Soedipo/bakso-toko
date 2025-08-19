@@ -6,6 +6,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 -- ========================================
 -- Sequence for order_number
 -- ========================================
+DROP SEQUENCE IF EXISTS order_number_seq CASCADE;
 CREATE SEQUENCE IF NOT EXISTS order_number_seq START 1;
 
 -- ========================================
