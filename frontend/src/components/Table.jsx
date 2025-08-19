@@ -78,7 +78,13 @@ export default function Table({
 						);
 
 						return (
-							<div key={key} className={`${width} px-4 py-3 border-zinc-600 flex items-center`}>
+							<div
+								key={key}
+								className={clsx(
+									width, // ✅ matches header width
+									"px-4 py-3 border-zinc-600 flex items-center"
+								)}
+							>
 								{content ?? "-"}
 							</div>
 						);
@@ -99,9 +105,11 @@ export default function Table({
 					{columns.map(({ title, key, width, sortable }) => (
 						<div
 							key={key}
-							className={`${width} flex min-w-max items-center px-4 py-2 text-xs xl:text-base font-semibold select-none ${
-								sortable ? "cursor-pointer hover:bg-zinc-700" : ""
-							}`}
+							className={clsx(
+								width, // ✅ ensure same width is passed to body
+								"flex items-center px-4 py-2 text-xs xl:text-base font-semibold select-none",
+								sortable && "cursor-pointer hover:bg-zinc-700"
+							)}
 							onClick={() => sortable && onSort?.(key)}
 						>
 							{title}
