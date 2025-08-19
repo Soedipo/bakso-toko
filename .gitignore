@@ -140,4 +140,5 @@ vite.config.ts.timestamp-*
 **/certificates
 **/certifs
 **/certs
+**/cert
 backend/images/*
