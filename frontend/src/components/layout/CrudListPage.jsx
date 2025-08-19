@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAdd, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { ConfirmModal } from "../ConfirmModal";
@@ -27,28 +27,41 @@ export const CrudListPage = ({
 	setOnConfirmDelete,
 	confirmDeleteModal,
 }) => {
+	const getHeight = () => {
+		if (window.innerWidth > 1366) return "400px"; // xl
+		if (window.innerWidth > 1280) return "300px"; // md
+		return "200px"; // default/sm
+	};
+	const [tableHeight, setTableHeight] = useState(getHeight());
+
+	useEffect(() => {
+		const handleResize = () => setTableHeight(getHeight());
+		window.addEventListener("resize", handleResize);
+		return () => window.removeEventListener("resize", handleResize);
+	}, []);
+
 	return (
 		<>
 			<h1 className="text-3xl font-bold text-center mb-6 mt-6">{entityName}</h1>
 			<div className="w-full bg-zinc-800 shadow-md rounded-lg p-6">
 				{/* Header */}
 				<div className="flex justify-between items-center mb-4">
-					<h3 className="text-xl 2xl:text-2xl font-semibold text-zinc-200">{title}</h3>
-					<div className="flex text-lg gap-2">
+					<h3 className="text-lg xl:text-xl 2xl:text-2xl font-semibold text-zinc-200">{title}</h3>
+					<div className="flex xl:text-lg gap-2">
 						<button
 							onClick={onCreateClick}
-							className="flex items-center gap-2 py-2 px-4 rounded text-sm 2xl:text-base font-semibold text-white bg-blue-600 hover:bg-blue-700 transition"
+							className="flex items-center gap-2 py-1.5 px-2 xl:py-2 xl:px-4 rounded text-sm 2xl:text-base font-semibold text-white bg-blue-600 hover:bg-blue-700 transition"
 						>
 							<FontAwesomeIcon icon={faAdd} />
-							<span>Tambah {entityName}</span>
+							<span className="text-xs xl:text-base">Tambah {entityName}</span>
 						</button>
 						{selectedIds?.length > 0 && (
 							<button
 								className="flex items-center gap-2 py-2 px-4 rounded text-sm 2xl:text-base font-semibold text-white bg-red-600 hover:bg-red-700 transition"
 								onClick={() => onDeleteClick(selectedIds)}
 							>
-								<FontAwesomeIcon icon={faTrash} />
-								<span>Hapus ({selectedIds.length})</span>
+								<FontAwesomeIcon icon={faTrash} className="text-xs xl:text-base" />
+								<span className="text-xs xl:text-base">Hapus ({selectedIds.length})</span>
 							</button>
 						)}
 					</div>
@@ -57,6 +70,7 @@ export const CrudListPage = ({
 				{/* Table */}
 				<div className="text-lg overflow-x-auto rounded">
 					<Table
+						height={tableHeight}
 						columns={columns}
 						data={datas}
 						loading={loading}

@@ -92,14 +92,14 @@ export default function Table({
 	const placeholdersNeeded = Math.max(0, maxRows - rowCount - (error || loading ? 1 : 0));
 
 	return (
-		<div className="overflow-x-auto">
+		<div className="overflow-x-auto text-xs xl:text-base">
 			<div className={`${borderStyle} overflow-hidden`}>
 				{/* Header */}
 				<div className="flex border-b bg-zinc-800 sticky top-0">
 					{columns.map(({ title, key, width, sortable }) => (
 						<div
 							key={key}
-							className={`${width} flex min-w-max items-center px-4 py-2 text-sm font-semibold select-none ${
+							className={`${width} flex min-w-max items-center px-4 py-2 text-xs xl:text-base font-semibold select-none ${
 								sortable ? "cursor-pointer hover:bg-zinc-700" : ""
 							}`}
 							onClick={() => sortable && onSort?.(key)}

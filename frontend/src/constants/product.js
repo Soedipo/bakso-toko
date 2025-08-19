@@ -1,5 +1,5 @@
 export const productFields = [
-  { key: "pick", title: "", type: "checkbox", width: "w-[5%]", showInForm: false, showInTable: true },
+  // { key: "pick", title: "", type: "checkbox", width: "w-[5%]", showInForm: false, showInTable: true },
   { key: "image", title: "Foto Produk", type: "image", required: true, width: "w-2/12", showInForm: true, showInTable: true },
   { key: "name", title: "Produk", type: "text", required: true, width: "w-2/12", showInForm: true, showInTable: true },
   { key: "description", title: "Deskripsi", type: "text", required: false, width: "w-2/12", showInForm: true, showInTable: true },
@@ -12,7 +12,7 @@ export const productFields = [
 ];
 
 export const categoryFields = [
-  { key: "pick", title: "", type: "checkbox", width: "w-[5%]", showInForm: false, showInTable: true },
+  // { key: "pick", title: "", type: "checkbox", width: "w-[5%]", showInForm: false, showInTable: true },
   { key: "name", title: "Kategori", type: "text", required: true, width: "w-2/12 flex-grow", showInForm: true, showInTable: true },
   { key: "updatedat", title: "Terakhir Diubah", type: "date", required: false, width: "w-[15%]", showInForm: true, showInTable: true },
   { key: "edit", title: "", type: "edit", width: "w-[2.5%]", showInForm: false, showInTable: true },
