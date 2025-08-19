@@ -307,22 +307,31 @@ export const getOrderSummary = async (req, res) => {
 
 		// Query all 3 summaries in parallel
 		const [total, today, filtered] = await Promise.all([
+			// Total (completed + cancelled)
 			pool.query(
 				`SELECT
 					COALESCE(SUM(total_amount), 0) AS total_sales,
-					COUNT(id) AS total_transactions
+					COUNT(id) AS total_transactions,
+					COUNT(*) FILTER (WHERE order_status_id = 2) AS total_completed_transactions,
+					COUNT(*) FILTER (WHERE order_status_id = 3) AS total_cancelled_transactions
 				FROM orderss
-				${baseStatusFilter}`,
-				baseValues
+				WHERE order_status_id IN ($1, $2)`,
+				[2, 3] // Completed + Cancelled
 			),
+
+			// Today (completed + cancelled)
 			pool.query(
 				`SELECT
 					COALESCE(SUM(total_amount), 0) AS today_sales,
-					COUNT(id) AS today_transactions
+					COUNT(id) AS today_transactions,
+					COUNT(*) FILTER (WHERE order_status_id = 2) AS today_completed_transactions,
+					COUNT(*) FILTER (WHERE order_status_id = 3) AS today_cancelled_transactions
 				FROM orderss
-				WHERE order_status_id = $1 AND DATE(createdat) = CURRENT_DATE`,
-				baseValues
+				WHERE order_status_id IN ($1, $2) AND DATE(createdat) = CURRENT_DATE`,
+				[2, 3] // Completed + Cancelled
 			),
+
+			// Filtered (keep as-is)
 			pool.query(
 				`SELECT
 					COALESCE(SUM(total_amount), 0) AS filtered_sales,
@@ -338,8 +347,14 @@ export const getOrderSummary = async (req, res) => {
 			data: {
 				total_sales: total.rows[0].total_sales,
 				total_transactions: total.rows[0].total_transactions,
+				total_completed_transactions: total.rows[0].total_completed_transactions,
+				total_cancelled_transactions: total.rows[0].total_cancelled_transactions,
+
 				today_sales: today.rows[0].today_sales,
 				today_transactions: today.rows[0].today_transactions,
+				today_completed_transactions: today.rows[0].today_completed_transactions,
+				today_cancelled_transactions: today.rows[0].today_cancelled_transactions,
+
 				filtered_sales: filtered.rows[0].filtered_sales,
 				filtered_transactions: filtered.rows[0].filtered_transactions,
 			},

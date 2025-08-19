@@ -106,8 +106,12 @@ export const useGetOrderSummary = (filters = {}) => {
 	const [summary, setSummary] = useState({
 		total_sales: "0",
 		total_transactions: "0",
+		total_completed_transactions: "0",
+		total_cancelled_transactions: "0",
 		today_sales: "0",
 		today_transactions: "0",
+		today_completed_transactions: "0",
+		today_cancelled_transactions: "0",
 		filtered_sales: "0",
 		filtered_transactions: "0",
 	});

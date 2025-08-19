@@ -1,6 +1,17 @@
 import React, { useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faDollarSign, faFilter, faMoneyBillTransfer } from "@fortawesome/free-solid-svg-icons";
+import {
+	faCheckCircle,
+	faCheckToSlot,
+	faCircleDollarToSlot,
+	faClose,
+	faDollarSign,
+	faFilter,
+	faFolderClosed,
+	faMoneyBillTransfer,
+	faUserCheck,
+	faUserTimes,
+} from "@fortawesome/free-solid-svg-icons";
 
 import { AmountCard } from "../components/AmountCard";
 import { orderDashboardFields } from "../constants/order";
@@ -9,7 +20,7 @@ import { formatCurrency } from "../libs/utils";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 import clsx from "clsx";
 import SalesLineChart from "../components/graph/SalesLineChart";
-import Table from "../components/Table"; // ✅ new combined Table component
+import Table from "../components/Table";
 
 const Dashboard = () => {
 	const [selectedIds, setSelectedIds] = useState([]);
@@ -90,7 +101,22 @@ const Dashboard = () => {
 			<div className="info-container flex w-full min-w-3xl">
 				<div className="flex justify-center gap-6 w-full">
 					<AmountCard text="Total Sales" amount={`${formatCurrency(summary.total_sales, "IDR")}`} icon={faDollarSign} />
-					<AmountCard text="Total Transactions" amount={summary.total_transactions} icon={faMoneyBillTransfer} />
+					<AmountCard
+						text="Total Transactions"
+						amount={
+							<div className="flex w-full justify-center gap-5">
+								<div className="flex gap-2 items-center text-emerald-500">
+									{summary.total_completed_transactions}
+									<FontAwesomeIcon icon={faUserCheck} />
+								</div>
+								<div className="flex gap-2 items-center text-red-500">
+									{summary.total_cancelled_transactions}
+									<FontAwesomeIcon icon={faUserTimes} />
+								</div>
+							</div>
+						}
+						icon={faMoneyBillTransfer}
+					/>
 					<AmountCard
 						text="Today Sales"
 						amount={`${formatCurrency(summary.today_sales, "IDR")}`}
@@ -99,7 +125,18 @@ const Dashboard = () => {
 					/>
 					<AmountCard
 						text="Today Transactions"
-						amount={summary.today_transactions}
+						amount={
+							<div className="flex w-full justify-center gap-5">
+								<div className="flex gap-2 items-center text-emerald-500">
+									{summary.today_completed_transactions}
+									<FontAwesomeIcon icon={faUserCheck} />
+								</div>
+								<div className="flex gap-2 items-center text-red-500">
+									{summary.today_cancelled_transactions}
+									<FontAwesomeIcon icon={faUserTimes} />
+								</div>
+							</div>
+						}
 						icon={faMoneyBillTransfer}
 						color="blue"
 					/>

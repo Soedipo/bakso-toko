@@ -28,12 +28,12 @@ export const AmountCard = ({
 
 	return (
 		<div className={`summary ${getColor(color)} shadow-md rounded-lg ${width} ${height} p-4 gap-4`}>
-			<div className="flex items-center gap-2 amount text-sm 3xl:text-base">
+			<div className="flex items-center gap-2 amount text-xs 3xl:text-base">
 				<FontAwesomeIcon icon={icon} />
 				<h3 className="font-semibold text-zinc-300">{text}</h3>
 			</div>
-			<div className="amount">
-				<p className="text-xl 3xl:text-xl font-bold">{amount}</p>
+			<div className="amount mt-1">
+				<p className="text-lg 3xl:text-xl font-bold">{amount}</p>
 			</div>
 		</div>
 	);
