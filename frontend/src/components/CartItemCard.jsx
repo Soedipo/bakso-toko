@@ -27,20 +27,36 @@ export const CartItemCard = ({ item, onAddQty, onRemoveQty, onSetQty, onSetNote 
 					<div className="text-sm text-gray-600">{formatCurrency(item.price, "IDR")}</div>
 				</div>
 				<div className="flex flex-col items-end justify-between">
-					<div className="flex items-center gap-2">
-						<Button variant="danger" size="sm" onClick={() => onRemoveQty(item.id)}>
+					<div className="flex items-center gap-1">
+						{/* Minus button */}
+						<Button
+							variant="danger"
+							size="custom"
+							onClick={() => onRemoveQty(item.id)}
+							className="2xl:w-7 2xl:h-7 w-5 h-5 rounded-full flex items-center justify-center text-base shadow-sm"
+						>
 							<FontAwesomeIcon icon={faMinus} />
 						</Button>
+
+						{/* Quantity input */}
 						<input
 							type="text"
 							value={item.quantity}
 							onChange={(e) => handleQtyChange(e)}
-							className="w-16 px-1 py-1 border rounded text-center"
+							className="w-6 h-7 border rounded text-center text-base focus:outline-none bg-transparent outline-none border-none focus:bg-zinc-300 transition-all duration-300"
 						/>
-						<Button variant="success" size="sm" onClick={() => onAddQty(item.id)}>
+
+						{/* Plus button */}
+						<Button
+							variant="success"
+							size="custom"
+							onClick={() => onAddQty(item.id)}
+							className="2xl:w-7 2xl:h-7 w-5 h-5 rounded-full flex items-center justify-center text-base shadow-sm"
+						>
 							<FontAwesomeIcon icon={faPlus} />
 						</Button>
 					</div>
+
 					<div className="">
 						<div className="text-md font-bold text-gray-900">{totalPrice}</div>
 					</div>

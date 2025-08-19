@@ -92,8 +92,8 @@ const Cashier = () => {
 				cancelCallback={() => setShowCheckout(false)}
 			/>
 
-			<main className="flex flex-1 lg:flex-row gap-4 p-4 overflow-hidden">
-				<section className="flex flex-col w-full lg:w-11/12 bg-white rounded shadow p-4 overflow-y-auto">
+			<main className="flex flex-1 flex-col md:flex-row gap-4 p-4 overflow-hidden">
+				<section className="flex flex-col w-full md:w-7/12 lg:w-11/12 bg-white rounded shadow p-4 overflow-y-auto">
 					<h2 className="text-lg font-semibold mb-2">Items</h2>
 					<FilterButtons
 						categories={categories.map((cat) => cat.name)}
@@ -135,6 +135,7 @@ const Cashier = () => {
 					setSelectedOrderType={setSelectedOrderType}
 					selectedMethod={selectedMethod}
 					setSelectedMethod={setSelectedMethod}
+					className="md:w-5/12 lg:w-1/3"
 				/>
 			</main>
 		</>

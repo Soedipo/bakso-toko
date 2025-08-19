@@ -38,9 +38,7 @@ export const Cart = ({
 					<button
 						type="button"
 						className={`px-4 rounded-full transition ${
-							selectedOrderType === 2
-								? "bg-blue-500 text-white"
-								: "bg-gray-100 text-gray-600 hover:bg-gray-200"
+							selectedOrderType === 2 ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
 						}`}
 						onClick={() => setSelectedOrderType(2)}
 					>
@@ -52,10 +50,10 @@ export const Cart = ({
 	};
 
 	return (
-		<div className="flex flex-col 3xl:w-1/2 w-4/12 bg-gray-200 p-4 rounded shadow">
+		<div className="flex flex-col w-full md:w-5/12 3xl:w-1/2 p-4 rounded shadow 2xl:text-base text-sm bg-gray-200">
 			{/* Title */}
-			<div className="h-[5%] flex justify-between mb-2">
-				<h2 className="text-xl font-semibold">Cart</h2>
+			<div className="h-[5%] flex justify-between mb-2 items-center">
+				<h2 className="2xl:text-xl text-lg font-semibold">Cart</h2>
 				{/* Order Type Toggle */}
 				<OrderToggle />
 			</div>
@@ -82,8 +80,8 @@ export const Cart = ({
 
 			{/* Total */}
 			<div className="flex h-[15%] justify-between items-center">
-				<div className="mt-4 2xl:text-xl text-lg font-semibold">Total: </div>
-				<div className="mt-4 2xl:text-xl text-lg font-semibold">{formatCurrency(total, "IDR")}</div>
+				<div className="mt-4 2xl:text-xl xl:text-lg text-base font-semibold">Total: </div>
+				<div className="mt-4 2xl:text-xl xl:text-lg text-base font-semibold">{formatCurrency(total, "IDR")}</div>
 			</div>
 
 			{/* Payment Method */}
