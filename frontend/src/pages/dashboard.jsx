@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDollarSign, faFilter, faMoneyBillTransfer } from "@fortawesome/free-solid-svg-icons";
 
@@ -80,6 +80,8 @@ const Dashboard = () => {
 		}));
 	};
 
+	const salesLineChart = useMemo(() => <SalesLineChart />, []);
+
 	return (
 		<>
 			<h1 className="text-3xl font-bold text-center mb-6 mt-6">Overview</h1>
@@ -105,7 +107,7 @@ const Dashboard = () => {
 			</div>
 
 			{/* Line Chart */}
-			<SalesLineChart />
+			{salesLineChart}
 
 			{/* Transactions */}
 			<div className="transactions w-full bg-zinc-800 shadow-md rounded-lg p-6">
