@@ -2,10 +2,15 @@ import React, { useEffect, useState } from "react";
 import OrderCard from "../../components/OrderCard";
 import { SearchBar } from "../../components/SearchBar";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch } from "@fortawesome/free-solid-svg-icons";
+import { faCalendar, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "../../components/Button";
 import { useGetOrders } from "../../hooks/order/useGetOrders";
 import { formatCurrency, formatDate } from "../../libs/utils";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import DateRangePicker from "../../components/DataRangePicker";
+import { date, string } from "zod";
+import { en } from "zod/v4/locales";
 
 const dummyOrders = [
 	{
@@ -31,8 +36,8 @@ function OrderList() {
 	const [showFilter, setShowFilter] = useState(false);
 
 	// ✅ Filters
-	const [startDate, setStartDate] = useState("");
-	const [endDate, setEndDate] = useState("");
+	const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
+	const [endDate, setEndDate] = useState(new Date().toISOString().slice(0, 10));
 	const [productFilter, setProductFilter] = useState("");
 	const [typeFilter, setTypeFilter] = useState("");
 
@@ -70,12 +75,29 @@ function OrderList() {
 		);
 	};
 
-	const onDateChange = (key, value) => {
-		setFilters((prev) => {
-			const updated = { ...prev, [key]: value };
-			setOrderFilter(updated); // now uses the fresh state
-			return updated;
-		});
+	const onDateChange = (dates) => {
+		const { startDate, endDate } = dates || {};
+
+		setStartDate(startDate);
+		setEndDate(endDate);
+
+		// Only update filters if both start and end are provided
+		if ((startDate && endDate) || (startDate === "" && endDate === "")) {
+			setFilters((prev) => {
+				const updated = { ...prev, startDate, endDate };
+				setOrderFilter(updated); // update derived state
+				return updated;
+			});
+		}
+	};
+
+	const formatLocalDate = (date) => {
+		if (!date) return "";
+		const d = new Date(date);
+		const year = d.getFullYear();
+		const month = String(d.getMonth() + 1).padStart(2, "0");
+		const day = String(d.getDate()).padStart(2, "0");
+		return `${year}-${month}-${day}`;
 	};
 
 	useEffect(() => {
@@ -109,7 +131,7 @@ function OrderList() {
 					{/* Filter Bar */}
 					<div className="flex flex-col gap-3 mb-4">
 						{/* Top Row: Status + Search */}
-						<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+						<div className="flex flex-col lg:flex-row sm:items-center justify-between gap-2">
 							{/* Status Buttons */}
 							<div className="flex flex-wrap gap-2">
 								<button
@@ -146,53 +168,38 @@ function OrderList() {
 								</button>
 							</div>
 
-							{/* Search */}
-							<div className="w-full sm:w-64">
+							{/* Search and Datepicker */}
+							<div className="flex gap-2 min-w-80 items-center">
+								{/* Date Range */}
+								<div className="w-full min-w-56">
+									<DateRangePicker startDate={startDate} endDate={endDate} onDateChange={onDateChange} />
+								</div>
 								<SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="Search Order Number" />
 							</div>
 						</div>
 
 						{/* Collapsible Filter Section */}
-						<details className="group border rounded-lg p-3 shadow-sm bg-gray-50">
+						<details className="items-center group border rounded-lg p-3 shadow-sm bg-gray-50">
 							<summary className="cursor-pointer select-none font-medium text-gray-700 flex items-center justify-between">
 								<span>More Filters</span>
 								<span className="text-xs text-gray-500 group-open:hidden">▼</span>
 								<span className="text-xs text-gray-500 hidden group-open:inline">▲</span>
 							</summary>
 
-							<div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-								{/* Date Range */}
-								<div className="flex items-center gap-2">
-									<input
-										type="date"
-										value={filters.startDate}
-										onChange={(e) => onDateChange("startDate", e.target.value)}
-										className="border rounded px-2 py-1 w-full"
-										max={filters.endDate || undefined}
-									/>
-									<span className="text-sm">to</span>
-									<input
-										type="date"
-										value={filters.endDate}
-										onChange={(e) => onDateChange("endDate", e.target.value)}
-										className="border rounded px-2 py-1 w-full"
-										min={filters.startDate || undefined}
-									/>
-								</div>
-
+							<div className="my-3 flex flex-wrap gap-3">
 								{/* Product Search */}
-								<div>
+								<div className="flex-1 min-w-[150px]">
 									<input
 										type="text"
 										placeholder="Search Product"
 										value={productFilter}
 										onChange={(e) => setProductFilter(e.target.value)}
-										className="border rounded-lg px-3 py-2 text-sm w-full"
+										className="border rounded px-3 py-2 w-full text-sm"
 									/>
 								</div>
 
 								{/* Order Type */}
-								<div>
+								<div className="flex-1 min-w-[150px]">
 									<select
 										value={typeFilter}
 										onChange={(e) => setTypeFilter(e.target.value)}
@@ -206,7 +213,7 @@ function OrderList() {
 							</div>
 
 							{/* Clear Filters Button */}
-							<div className="mt-4 flex justify-end">
+							<div className="flex justify-end">
 								<Button
 									variant="danger"
 									size="sm"
