@@ -11,7 +11,7 @@ const DatePickerInput = forwardRef(({ value, onClick, placeholder }, ref) => (
 		className="flex items-center border rounded px-3 py-2 w-56 cursor-pointer bg-white "
 	>
 		<FontAwesomeIcon icon={faCalendar} className="text-gray-400 mr-2" />
-		<span className={`text-sm ${value ? "text-gray-800" : "text-gray-400"}`}>{value || "Select date range"}</span>
+		<span className={`flex w-full text-sm ${value ? "text-gray-800" : "text-gray-400 justify-center"}`}>{value || "Select date range"}</span>
 	</div>
 ));
 
