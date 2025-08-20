@@ -21,6 +21,7 @@ import { LoadingSpinner } from "../components/LoadingSpinner";
 import clsx from "clsx";
 import SalesLineChart from "../components/graph/SalesLineChart";
 import Table from "../components/Table";
+import SalesByPaymentMethodPieChart from "../components/graph/SalesByPaymentMethodPieChart";
 
 const Dashboard = () => {
 	const [selectedIds, setSelectedIds] = useState([]);
@@ -92,6 +93,7 @@ const Dashboard = () => {
 	};
 
 	const salesLineChart = useMemo(() => <SalesLineChart />, []);
+	const salesByPaymentMethodPieChart = useMemo(() => <SalesByPaymentMethodPieChart />, []);
 
 	return (
 		<>
@@ -143,8 +145,12 @@ const Dashboard = () => {
 				</div>
 			</div>
 
+			<div className="flex flex-wrap gap-3 w-full">
+				{salesLineChart}
+				{/* Pie Chart */}
+				{salesByPaymentMethodPieChart}
+			</div>
 			{/* Line Chart */}
-			{salesLineChart}
 
 			{/* Transactions */}
 			<div className="transactions w-full bg-zinc-800 shadow-md rounded-lg p-6">
@@ -162,7 +168,7 @@ const Dashboard = () => {
 				<div className="relative">
 					<div
 						className={clsx(
-							"absolute right-0 z-10 mt-2 w-[calc(100vw-2rem)] sm:w-[42rem] lg:w-[48rem] bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl p-4 text-sm text-zinc-300 transition-all duration-300 ease-out origin-top",
+							"absolute right-0 z-10 mt-2 w-[calc(100vw-13rem)] sm:w-80 lg:w-[48rem] bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl p-4 text-sm text-zinc-300 transition-all duration-300 ease-out origin-top",
 							showFilter
 								? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
 								: "opacity-0 scale-95 -translate-y-2 pointer-events-none"

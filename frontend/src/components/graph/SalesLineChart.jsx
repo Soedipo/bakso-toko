@@ -63,7 +63,7 @@ export default function SalesLineChart() {
 	return (
 		<div className="w-full bg-white rounded-xl p-4 shadow-md">
 			<div className="flex justify-between mb-2">
-				<h3 className="text-lg font-semibold text-gray-800">Sales Over Time ({currentFormattedDate.getLongDate()})</h3>
+				<h3 className="text-lg font-semibold text-gray-800">Sales</h3>
 				<Input
 					id="line-filter"
 					className="border rounded px-3 py-2 bg-white text-zinc-500"
@@ -74,7 +74,7 @@ export default function SalesLineChart() {
 				/>
 			</div>
 
-			<div className="w-full h-48">
+			<div className="w-full h-72 sm:h-64 md:h-72 lg:h-80 flex justify-center items-center">
 				{loading ? (
 					<p className="text-center text-gray-500">Loading chart...</p>
 				) : (
