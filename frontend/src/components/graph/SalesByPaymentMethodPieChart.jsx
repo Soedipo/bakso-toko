@@ -14,9 +14,7 @@ export default function SalesByPaymentMethodPieChart() {
 		{ value: "today", label: "Today" },
 		{ value: "week", label: "This Week" },
 		{ value: "month", label: "This Month" },
-		{ value: "month3", label: "Last 3 Months" },
 		{ value: "year", label: "This Year" },
-		{ value: "all", label: "All Year" },
 	];
 
 	// 🎨 Some example colors

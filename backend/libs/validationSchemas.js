@@ -51,3 +51,35 @@ export const productSchema = yup.object({
 	stock_quantity: yup.number().integer().min(0).required(),
 	category_name: yup.string().required(),
 });
+
+export const salesByMethodPieChartSchema = yup
+	.object({
+		filter: yup
+			.string()
+			.oneOf(["today", "week", "month", "year"], "Invalid filter. Allowed values are: today, week, month, year")
+			.optional(),
+		start: yup
+			.date()
+			.transform((value, originalValue) => (originalValue ? new Date(originalValue) : undefined))
+			.optional(),
+		end: yup
+			.date()
+			.transform((value, originalValue) => (originalValue ? new Date(originalValue) : undefined))
+			.optional()
+			.when("start", {
+				is: (start) => !!start,
+				then: (schema) => schema.required("end date is required when start date is provided"),
+			}),
+	})
+	.test("valid-range", "end date must be greater than or equal to start date", (values) => {
+		if (values.start && values.end) {
+			return values.end >= values.start;
+		}
+		return true;
+	})
+	.test("exclusive", "cannot provide both filter and start/end", (values) => {
+		if (values.filter && (values.start || values.end)) {
+			return false;
+		}
+		return true;
+	});

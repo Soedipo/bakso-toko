@@ -1,4 +1,5 @@
 import { pool } from "../libs/database.js";
+import { salesByMethodPieChartSchema } from "../libs/validationSchemas.js";
 
 export const createOrder = async (req, res) => {
 	const client = await pool.connect();
@@ -365,7 +366,7 @@ export const getOrderSummary = async (req, res) => {
 	}
 };
 
-export const getOrderChart = async (req, res) => {
+export const getOrderSalesLineChart = async (req, res) => {
 	try {
 		const { filter } = req.query;
 		const values = [2]; // Completed status only
@@ -478,6 +479,90 @@ export const getOrderChart = async (req, res) => {
 			data: finalData,
 		});
 	} catch (error) {
+		console.error(error);
+		res.status(500).json({ success: false, message: "Failed to fetch chart data" });
+	}
+};
+
+export const getOrderSalesByPayMethodPieChart = async (req, res) => {
+	try {
+		// ✅ Validate query params
+		const { filter, start, end } = await salesByMethodPieChartSchema.validate(req.query, {
+			abortEarly: false,
+			stripUnknown: true,
+		});
+
+		const values = [2]; // Completed status
+		let dateCondition = "";
+		let appliedFilter = filter;
+
+		// 1️⃣ Predefined filters
+		if (filter) {
+			switch (filter) {
+				case "today":
+					dateCondition = `AND DATE(o.created_at) = CURRENT_DATE`;
+					break;
+				case "week":
+					dateCondition = `AND DATE_TRUNC('week', o.created_at) = DATE_TRUNC('week', CURRENT_DATE)`;
+					break;
+				case "month":
+					dateCondition = `AND DATE_TRUNC('month', o.created_at) = DATE_TRUNC('month', CURRENT_DATE)`;
+					break;
+				case "year":
+					dateCondition = `AND DATE_TRUNC('year', o.created_at) = DATE_TRUNC('year', CURRENT_DATE)`;
+					break;
+				default:
+					appliedFilter = "month"; // fallback if wrong value
+					dateCondition = `AND DATE_TRUNC('month', o.created_at) = DATE_TRUNC('month', CURRENT_DATE)`;
+					break;
+			}
+		}
+		// 2️⃣ Custom range
+		else if (start && end) {
+			values.push(start, end);
+			dateCondition = `AND DATE(o.created_at) BETWEEN $2 AND $3`;
+			appliedFilter = "custom";
+		}
+		// 3️⃣ Default → month
+		else {
+			appliedFilter = "month";
+			dateCondition = `AND DATE_TRUNC('month', o.created_at) = DATE_TRUNC('month', CURRENT_DATE)`;
+		}
+
+		const query = `
+			SELECT 
+				pm.name AS payment_method,
+				COALESCE(SUM(o.total_amount), 0) AS sales
+			FROM orderss o
+			JOIN paymentss_methodss pm ON pm.id = o.payment_method_id
+			WHERE o.order_status_id = $1
+			${dateCondition}
+			GROUP BY pm.name
+			ORDER BY pm.name
+		`;
+
+		const result = await pool.query(query, values);
+
+		const finalData = {};
+		result.rows.forEach((row) => {
+			finalData[row.payment_method] = parseFloat(row.sales);
+		});
+
+		res.status(200).json({
+			success: true,
+			filter: appliedFilter,
+			range: appliedFilter === "custom" ? { start, end } : undefined,
+			data: finalData,
+		});
+	} catch (error) {
+		if (error.name === "ValidationError") {
+			return res.status(400).json({
+				success: false,
+				message: "Invalid query parameters",
+				errors: error.errors,
+			});
+		}
+
 		console.error(error);
 		res.status(500).json({ success: false, message: "Failed to fetch chart data" });
 	}

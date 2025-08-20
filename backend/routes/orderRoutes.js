@@ -4,8 +4,6 @@ import {
 	createOrder,
 	getOrders,
 	getOrderDetail,
-	getOrderSummary,
-	getOrderChart,
     updateOrderStatus,
 } from "../controllers/orderController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -20,8 +18,6 @@ router.post("/add-order", authMiddleware, roleMiddleware(["admin", "cashier"]), 
 router.get("/", authMiddleware, roleMiddleware(["admin", "cashier"]), getOrders);
 
 // [GET] Get detail of a specific Order by ID
-router.get("/summary", authMiddleware, roleMiddleware(["admin", "cashier"]), getOrderSummary);
-router.get("/sales-chart", authMiddleware, roleMiddleware(["admin"]), getOrderChart);
 router.get("/:id", authMiddleware, roleMiddleware(["admin", "cashier"]), getOrderDetail);
 
 // [PATCH] Update order status (completed / cancelled)

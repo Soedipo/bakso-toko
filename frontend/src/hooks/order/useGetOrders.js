@@ -123,7 +123,7 @@ export const useGetOrderSummary = (filters = {}) => {
 				setLoading(true);
 
 				const params = new URLSearchParams(filters).toString();
-				const { data } = await api.get(`/order/summary?${params}`);
+				const { data } = await api.get(`/analytics/sales/summary?${params}`);
 
 				if (data?.success) {
 					setSummary(data.data);
@@ -153,7 +153,7 @@ export const useGetOrderSalesChartData = (filter = "week") => {
 				setLoading(true);
 
 				// send filter param to API
-				const { data } = await api.get(`/order/sales-chart?filter=${filter}`);
+				const { data } = await api.get(`/analytics/sales/by-date/linechart?filter=${filter}`);
 
 				if (data?.success) {
 					// normalize response into array of { key, value }
