@@ -17,11 +17,17 @@ export const CartItemCard = ({ item, onAddQty, onRemoveQty, onSetQty, onSetNote 
 	return (
 		<div className="flex flex-col items-center bg-gray-50 border rounded p-3 shadow-sm">
 			<div className="w-full flex  bg-gray-50 p-3">
-				<img
-					src={import.meta.env.VITE_IMAGE_URL + item.image}
-					alt={item.name}
-					className="w-16 h-16 object-cover rounded mr-3"
-				/>
+				{item.image ? (
+					<img
+						src={import.meta.env.VITE_IMAGE_URL + item.image}
+						alt={item.name}
+						className="w-16 h-16 object-cover rounded-lg border"
+					/>
+				) : (
+					<div className="flex items-center justify-center w-16 h-16 mr-3 object-cover rounded-lg border text-xs bg-zinc-300 text-gray-400 border-zinc-200">
+						No Image
+					</div>
+				)}
 				<div className="flex-1">
 					<div className="font-medium">{item.name}</div>
 					<div className="text-sm text-gray-600">{formatCurrency(item.price, "IDR")}</div>

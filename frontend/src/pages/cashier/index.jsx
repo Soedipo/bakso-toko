@@ -10,11 +10,13 @@ import { filterProducts, formatCurrency } from "../../libs/utils";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { Button } from "../../components/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRight, faShoppingCart } from "@fortawesome/free-solid-svg-icons";
 import useGetCategories from "../../hooks/product/useGetCategories";
 import useGetProducts from "../../hooks/product/useGetProducts";
 import { useCreateOrder } from "../../hooks/order/useCreateOrder";
 import { useNavigate } from "react-router-dom";
+import { ItemCard } from "../../components/ItemCard";
+import { useMediaQuery } from "../../hooks/libs/useMediaQuery";
 
 const Cashier = () => {
 	const navigate = useNavigate();
@@ -30,6 +32,31 @@ const Cashier = () => {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [selectedMethod, setSelectedMethod] = useState();
 	const [selectedOrderType, setSelectedOrderType] = useState();
+	const [dragStartY, setDragStartY] = useState(null);
+	const [dragOffset, setDragOffset] = useState(0);
+
+	const handlePointerDown = (e) => {
+		setDragStartY(e.clientY || e.touches?.[0]?.clientY);
+	};
+
+	const handlePointerUp = () => {
+		if (dragOffset > 100) {
+			// threshold: if dragged down more than 100px, close
+			setMenuOpen(false);
+		}
+		setDragStartY(null);
+		setDragOffset(0);
+	};
+
+	const handlePointerMove = (e) => {
+		if (dragStartY === null) return;
+
+		const currentY = e.clientY || e.touches?.[0]?.clientY;
+		const offset = Math.max(0, currentY - dragStartY); // only drag downward
+		setDragOffset(offset);
+	};
+
+	const isMd = useMediaQuery("(min-width: 768px)");
 
 	const addToCart = (item) => {
 		setCartItems((prev) => {
@@ -92,8 +119,9 @@ const Cashier = () => {
 				cancelCallback={() => setShowCheckout(false)}
 			/>
 
-			<main className="flex flex-1 flex-col md:flex-row gap-4 p-4 overflow-hidden">
-				<section className="flex flex-col w-full md:w-7/12 lg:w-11/12 bg-white rounded shadow p-4 overflow-y-auto">
+			<main className="flex flex-1 flex-col md:flex-row gap-4 p-2 md:p-4 overflow-hidden relative">
+				{/* Product List */}
+				<section className="flex flex-col w-full md:w-7/12 lg:w-11/12 bg-white rounded shadow p-2 md:p-4 overflow-y-auto">
 					<h2 className="text-lg font-semibold mb-2">Items</h2>
 					<FilterButtons
 						categories={categories.map((cat) => cat.name)}
@@ -109,34 +137,101 @@ const Cashier = () => {
 								<span>Loading products...</span>
 							</div>
 						) : filteredItems.length > 0 ? (
-							<ItemList
-								items={filteredItems}
-								onAdd={addToCart}
-								className="grid gap-4 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3"
-							/>
+							<ItemList items={filteredItems} onAdd={addToCart} className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3" />
 						) : (
 							<p>No products found.</p>
 						)}
 					</div>
 				</section>
 
-				<Cart
-					cartItems={cartItems}
-					onAddQty={addQty}
-					onRemoveQty={removeQty}
-					onSetQty={setQty}
-					onSetNote={(id, note) => setCartItems((prev) => prev.map((ci) => (ci.id === id ? { ...ci, note } : ci)))}
-					onCheckout={() => setShowCheckout(true)}
-					methods={[
-						{ id: 1, name: "Cash" },
-						{ id: 2, name: "QRIS" },
-					]}
-					selectedOrderType={selectedOrderType}
-					setSelectedOrderType={setSelectedOrderType}
-					selectedMethod={selectedMethod}
-					setSelectedMethod={setSelectedMethod}
-					className="md:w-5/12 lg:w-1/3"
-				/>
+				{menuOpen && <div className="fixed inset-0 bg-black/40 z-20" onClick={() => setMenuOpen(false)} />}
+
+				{isMd ? (
+					<Cart
+						cartItems={cartItems}
+						onAddQty={addQty}
+						onRemoveQty={removeQty}
+						onSetQty={setQty}
+						onSetNote={(id, note) => setCartItems((prev) => prev.map((ci) => (ci.id === id ? { ...ci, note } : ci)))}
+						onCheckout={() => setShowCheckout(true)}
+						methods={[
+							{ id: 1, name: "Cash" },
+							{ id: 2, name: "QRIS" },
+						]}
+						selectedOrderType={selectedOrderType}
+						setSelectedOrderType={setSelectedOrderType}
+						selectedMethod={selectedMethod}
+						setSelectedMethod={setSelectedMethod}
+						className="md:w-5/12 lg:w-1/3 md:block"
+					/>
+				) : (
+					<>
+						{/* Mobile Cart Drawer */}
+						{/* Floating Cart Button for mobile */}
+						<button
+							onClick={() => setMenuOpen(true)}
+							className="md:hidden fixed bottom-6 right-6 bg-blue-600 text-white rounded-full shadow-lg w-14 h-14 flex items-center justify-center z-20"
+						>
+							<FontAwesomeIcon icon={faShoppingCart} size="lg" />
+							{cartItems.length > 0 && (
+								<span className="absolute -top-1 -right-1 bg-red-500 text-xs text-white rounded-full px-2 py-0.5">
+									{cartItems.length}
+								</span>
+							)}
+						</button>
+
+						<div
+							className={`fixed inset-x-0 bottom-0 bg-gray-100 rounded-t-2xl shadow-lg transform transition-transform duration-300 z-30 md:hidden ${
+								menuOpen ? "translate-y-0" : "translate-y-full"
+							}`}
+							style={{
+								touchAction: "none", // prevents browser scrolling interfering with drag
+								transform: `translateY(${menuOpen ? dragOffset : 100}%)`,
+								transition: dragStartY === null ? "transform 0.5s ease" : "none",
+							}}
+							// onMouseDown={handlePointerDown}
+							// onMouseMove={handlePointerMove}
+							// onMouseUp={handlePointerUp}
+							// onTouchStart={handlePointerDown}
+							// onTouchMove={handlePointerMove}
+							// onTouchEnd={handlePointerUp}
+							onPointerDown={handlePointerDown}
+							onPointerMove={handlePointerMove}
+							onPointerUp={handlePointerUp}
+						>
+							{/* Handle / Capsule */}
+							<div className="flex justify-center py-3">
+								<button
+									onClick={() => setMenuOpen(false)}
+									className="w-12 h-1.5 bg-gray-400 rounded-full transition-transform active:scale-90"
+								/>
+							</div>
+
+							{/* Cart content */}
+							<Cart
+								cartItems={cartItems}
+								onAddQty={addQty}
+								onRemoveQty={removeQty}
+								onSetQty={setQty}
+								onSetNote={(id, note) =>
+									setCartItems((prev) => prev.map((ci) => (ci.id === id ? { ...ci, note } : ci)))
+								}
+								onCheckout={() => {
+									setShowCheckout(true);
+									setMenuOpen(false);
+								}}
+								methods={[
+									{ id: 1, name: "Cash" },
+									{ id: 2, name: "QRIS" },
+								]}
+								selectedOrderType={selectedOrderType}
+								setSelectedOrderType={setSelectedOrderType}
+								selectedMethod={selectedMethod}
+								setSelectedMethod={setSelectedMethod}
+							/>
+						</div>
+					</>
+				)}
 			</main>
 		</>
 	);

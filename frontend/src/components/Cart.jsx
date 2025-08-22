@@ -50,7 +50,7 @@ export const Cart = ({
 	};
 
 	return (
-		<div className="flex flex-col w-full md:w-5/12 3xl:w-1/2 p-4 rounded shadow 2xl:text-base text-sm bg-gray-200">
+		<div className="flex flex-col w-full md:w-5/12 3xl:w-1/2 p-4 h-[80vh] md:h-auto rounded shadow 2xl:text-base text-sm bg-gray-200">
 			{/* Title */}
 			<div className="h-[5%] flex justify-between mb-2 items-center">
 				<h2 className="2xl:text-xl text-lg font-semibold">Cart</h2>
