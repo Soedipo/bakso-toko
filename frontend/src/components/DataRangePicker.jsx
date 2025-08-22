@@ -4,7 +4,7 @@ import { faCalendar } from "@fortawesome/free-solid-svg-icons";
 import DatePicker from "react-datepicker";
 
 // Custom input component
-const DatePickerInput = forwardRef(({ value, onClick, placeholder }, ref) => (
+const DatePickerInput = forwardRef(({ value, onClick }, ref) => (
 	<div
 		onClick={onClick}
 		ref={ref}

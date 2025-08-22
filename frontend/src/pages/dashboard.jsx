@@ -59,7 +59,8 @@ const Dashboard = () => {
 		goToPrevPage,
 		setFilters: setOrderFilter,
 	} = useGetOrders(filters);
-	const { summary } = useGetOrderSummary(summaryFilters);
+
+	const { summary, loading: loadingSummary } = useGetOrderSummary(summaryFilters);
 
 	const toggleSelect = (id) => {
 		setSelectedIds((prev) => (prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id]));
@@ -102,7 +103,12 @@ const Dashboard = () => {
 			{/* Summary Cards */}
 			<div className="info-container flex w-full min-w-3xl">
 				<div className="flex justify-center gap-6 w-full">
-					<AmountCard text="Total Sales" amount={`${formatCurrency(summary.total_sales, "IDR")}`} icon={faDollarSign} />
+					<AmountCard
+						text="Total Sales"
+						amount={`${formatCurrency(summary.total_sales, "IDR")}`}
+						icon={faDollarSign}
+						loading={loadingSummary}
+					/>
 					<AmountCard
 						text="Total Transactions"
 						amount={
@@ -118,12 +124,14 @@ const Dashboard = () => {
 							</div>
 						}
 						icon={faMoneyBillTransfer}
+						loading={loadingSummary}
 					/>
 					<AmountCard
 						text="Today Sales"
 						amount={`${formatCurrency(summary.today_sales, "IDR")}`}
 						icon={faDollarSign}
 						color="green"
+						loading={loadingSummary}
 					/>
 					<AmountCard
 						text="Today Transactions"
@@ -141,16 +149,18 @@ const Dashboard = () => {
 						}
 						icon={faMoneyBillTransfer}
 						color="blue"
+						loading={loadingSummary}
 					/>
 				</div>
 			</div>
 
 			<div className="flex flex-wrap gap-3 w-full">
+				{/* Line Chart */}
 				{salesLineChart}
+
 				{/* Pie Chart */}
 				{salesByPaymentMethodPieChart}
 			</div>
-			{/* Line Chart */}
 
 			{/* Transactions */}
 			<div className="transactions w-full bg-zinc-800 shadow-md rounded-lg p-6">

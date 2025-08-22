@@ -177,3 +177,39 @@ export const useGetOrderSalesChartData = (filter = "week") => {
 
 	return { chartData, loading };
 };
+
+export const useGetOrderSalesByPaymentMethodPieChartData = (filter = "", startDate = "", endDate = "") => {
+	const [chartData, setChartData] = useState([]);
+	const [loading, setLoading] = useState(true);
+
+	startDate = startDate !== "" ? `startDate=${startDate}` : "";
+	endDate = endDate !== "" ? `&endDate=${endDate}` : "";
+
+	useEffect(() => {
+		const fetchChartData = async () => {
+			try {
+				setLoading(true);
+
+				// send filter param to API
+				const { data } = await api.get(
+					`/analytics/sales/by-method/piechart?filter=${filter}${filter === "" ? "" : "&"}${startDate}${endDate}`
+				);
+
+				if (data?.success) {
+					// normalize response into array of { key, value }
+					setChartData(data.data);
+				} else {
+					toast.error("Chart fetch unsuccessful");
+				}
+			} catch (err) {
+				toast.error(`Failed to fetch chart data: ${err}`);
+			} finally {
+				setLoading(false);
+			}
+		};
+
+		fetchChartData();
+	}, [filter, startDate, endDate]);
+
+	return { chartData, loading };
+};

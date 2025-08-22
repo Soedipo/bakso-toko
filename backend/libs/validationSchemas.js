@@ -52,6 +52,13 @@ export const productSchema = yup.object({
 	category_name: yup.string().required(),
 });
 
+export const getOrderDetailSchema = yup.object({
+	id: yup
+		.string()
+		.uuid("Invalid order UUID format")
+		.required("Order ID is required"),
+});
+
 export const salesByMethodPieChartSchema = yup
 	.object({
 		filter: yup

@@ -1,5 +1,5 @@
 import { pool } from "../libs/database.js";
-import { salesByMethodPieChartSchema } from "../libs/validationSchemas.js";
+import { getOrderDetailSchema, salesByMethodPieChartSchema } from "../libs/validationSchemas.js";
 
 export const createOrder = async (req, res) => {
 	const client = await pool.connect();
@@ -237,6 +237,9 @@ export const getOrders = async (req, res) => {
 // /controllers/OrderController.js
 export const getOrderDetail = async (req, res) => {
 	try {
+		// ✅ Validate params first
+		await getOrderDetailSchema.validate(req.params, { abortEarly: false });
+
 		const { id } = req.params;
 
 		const Order = await pool.query(
@@ -250,6 +253,10 @@ export const getOrderDetail = async (req, res) => {
 			[id]
 		);
 
+		if (!Order.rows.length) {
+			return res.status(404).json({ status: "failed", message: "Order not found." });
+		}
+
 		const items = await pool.query(
 			`
 			SELECT op.product_id, pr.name, op.quantity, op.unit_price, op.total_price
@@ -260,10 +267,6 @@ export const getOrderDetail = async (req, res) => {
 			[Order.rows[0].id]
 		);
 
-		if (!Order.rows.length) {
-			return res.status(404).json({ status: "failed", message: "Order not found." });
-		}
-
 		res.status(200).json({
 			status: "success",
 			data: {
@@ -273,6 +276,15 @@ export const getOrderDetail = async (req, res) => {
 		});
 	} catch (error) {
 		console.error(error);
+
+		// ✅ If validation error, send 400 instead of 500
+		if (error.name === "ValidationError") {
+			return res.status(400).json({
+				status: "failed",
+				message: error.errors, // array of validation messages
+			});
+		}
+
 		res.status(500).json({ status: "failed", message: error.message });
 	}
 };
@@ -500,33 +512,33 @@ export const getOrderSalesByPayMethodPieChart = async (req, res) => {
 		if (filter) {
 			switch (filter) {
 				case "today":
-					dateCondition = `AND DATE(o.created_at) = CURRENT_DATE`;
+					dateCondition = `AND DATE(o.createdat) = CURRENT_DATE`;
 					break;
 				case "week":
-					dateCondition = `AND DATE_TRUNC('week', o.created_at) = DATE_TRUNC('week', CURRENT_DATE)`;
+					dateCondition = `AND DATE_TRUNC('week', o.createdat) = DATE_TRUNC('week', CURRENT_DATE)`;
 					break;
 				case "month":
-					dateCondition = `AND DATE_TRUNC('month', o.created_at) = DATE_TRUNC('month', CURRENT_DATE)`;
+					dateCondition = `AND DATE_TRUNC('month', o.createdat) = DATE_TRUNC('month', CURRENT_DATE)`;
 					break;
 				case "year":
-					dateCondition = `AND DATE_TRUNC('year', o.created_at) = DATE_TRUNC('year', CURRENT_DATE)`;
+					dateCondition = `AND DATE_TRUNC('year', o.createdat) = DATE_TRUNC('year', CURRENT_DATE)`;
 					break;
 				default:
 					appliedFilter = "month"; // fallback if wrong value
-					dateCondition = `AND DATE_TRUNC('month', o.created_at) = DATE_TRUNC('month', CURRENT_DATE)`;
+					dateCondition = `AND DATE_TRUNC('month', o.createdat) = DATE_TRUNC('month', CURRENT_DATE)`;
 					break;
 			}
 		}
 		// 2️⃣ Custom range
 		else if (start && end) {
 			values.push(start, end);
-			dateCondition = `AND DATE(o.created_at) BETWEEN $2 AND $3`;
+			dateCondition = `AND DATE(o.createdat) BETWEEN $2 AND $3`;
 			appliedFilter = "custom";
 		}
 		// 3️⃣ Default → month
 		else {
 			appliedFilter = "month";
-			dateCondition = `AND DATE_TRUNC('month', o.created_at) = DATE_TRUNC('month', CURRENT_DATE)`;
+			dateCondition = `AND DATE_TRUNC('month', o.createdat) = DATE_TRUNC('month', CURRENT_DATE)`;
 		}
 
 		const query = `
@@ -543,7 +555,10 @@ export const getOrderSalesByPayMethodPieChart = async (req, res) => {
 
 		const result = await pool.query(query, values);
 
-		const finalData = {};
+		const finalData = {
+			cash: 0,
+			qris: 0,
+		};
 		result.rows.forEach((row) => {
 			finalData[row.payment_method] = parseFloat(row.sales);
 		});

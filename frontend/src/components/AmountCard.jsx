@@ -1,6 +1,7 @@
 import { icon } from "@fortawesome/fontawesome-svg-core";
 import { faHelicopter, faMoneyBill } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { LoadingSpinner } from "./LoadingSpinner";
 
 export const AmountCard = ({
 	text = "Total Amount",
@@ -9,6 +10,7 @@ export const AmountCard = ({
 	width = "w-full",
 	height = "",
 	icon = faMoneyBill,
+	loading = false,
 }) => {
 	const colorList = {
 		g: "bg-green-800",
@@ -33,7 +35,13 @@ export const AmountCard = ({
 				<h3 className="font-semibold text-zinc-300">{text}</h3>
 			</div>
 			<div className="amount mt-1">
-				<p className="text-lg 3xl:text-xl font-bold">{amount}</p>
+				{loading ? (
+					<p className="text-lg 3xl:text-xl font-bold">
+						<LoadingSpinner loading={loading} />
+					</p>
+				) : (
+					<p className="text-lg 3xl:text-xl font-bold">{amount}</p>
+				)}
 			</div>
 		</div>
 	);

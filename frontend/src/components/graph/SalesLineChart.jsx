@@ -3,6 +3,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { formatCurrency, formatDate } from "../../libs/utils";
 import { Input } from "../Input";
 import { useGetOrderSalesChartData } from "../../hooks/order/useGetOrders";
+import { LoadingSpinner } from "../LoadingSpinner";
 
 export default function SalesLineChart() {
 	const [selectedFilter, setSelectedFilter] = useState("week");
@@ -76,7 +77,10 @@ export default function SalesLineChart() {
 
 			<div className="w-full h-72 sm:h-64 md:h-72 lg:h-80 flex justify-center items-center">
 				{loading ? (
-					<p className="text-center text-gray-500">Loading chart...</p>
+					<span className="text-center text-gray-500">
+						<LoadingSpinner loading={loading} className="text-center text-gray-500 mr-2" />
+						Loading chart...
+					</span>
 				) : (
 					<ResponsiveContainer width="100%" height="100%">
 						<LineChart data={formattedData}>

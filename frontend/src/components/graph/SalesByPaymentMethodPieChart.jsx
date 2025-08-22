@@ -2,13 +2,14 @@ import React, { useState } from "react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { formatCurrency } from "../../libs/utils";
 import { Input } from "../Input";
-import { useGetOrderSalesChartData } from "../../hooks/order/useGetOrders";
+import { useGetOrderSalesByPaymentMethodPieChartData } from "../../hooks/order/useGetOrders";
+import { LoadingSpinner } from "../LoadingSpinner";
 
 export default function SalesByPaymentMethodPieChart() {
 	const [selectedFilter, setSelectedFilter] = useState("week");
 
 	// ✅ Use the hook
-	const { chartData, loading } = useGetOrderSalesChartData(selectedFilter);
+	const { chartData, loading } = useGetOrderSalesByPaymentMethodPieChartData(selectedFilter);
 
 	const filterOptions = [
 		{ value: "today", label: "Today" },
@@ -17,22 +18,30 @@ export default function SalesByPaymentMethodPieChart() {
 		{ value: "year", label: "This Year" },
 	];
 
-	// 🎨 Some example colors
 	const COLORS = [
-		"#4F46E5", // Indigo
-		"#EF4444", // Red
-		"#10B981", // Green
-		"#F59E0B", // Amber
-		"#3B82F6", // Blue
-		"#8B5CF6", // Purple
+		"#FACC15", // Yellow
+		"#10B981", // Emerald
 	];
 
 	// Map API response into recharts format
-	const formattedData = chartData.map((d, i) => ({
-		name: d.key, // label (e.g., payment method / time period)
-		value: d.value, // sales amount
+	var formattedData = Object.entries(chartData).map(([method, value], i) => ({
+		method: String(method).toUpperCase(), // label (e.g., payment method / time period)
+		value: value, // sales amount
 		color: COLORS[i % COLORS.length], // cycle through colors
 	}));
+
+	const RADIAN = Math.PI / 180;
+	const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+		const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+		const x = cx + radius * Math.cos(-(midAngle ?? 0) * RADIAN);
+		const y = cy + radius * Math.sin(-(midAngle ?? 0) * RADIAN);
+
+		return (
+			<text x={x} y={y} fill="white" textAnchor={"middle"} dominantBaseline="central">
+				{`${((percent ?? 1) * 100).toFixed(0)}%`}
+			</text>
+		);
+	};
 
 	return (
 		<div className="w-full bg-white rounded-xl p-4 shadow-md">
@@ -50,21 +59,24 @@ export default function SalesByPaymentMethodPieChart() {
 
 			<div className="w-full h-72 sm:h-64 md:h-72 lg:h-80 flex justify-center items-center">
 				{loading ? (
-					<p className="text-center text-gray-500">Loading chart...</p>
+					<span className="text-center text-gray-500">
+						<LoadingSpinner loading={loading} className="text-center text-gray-500 mr-2" />
+						Loading chart...
+					</span>
 				) : (
 					<ResponsiveContainer width="100%" height="100%">
 						<PieChart>
 							<Pie
 								data={formattedData}
+								nameKey="method"
 								dataKey="value"
-								nameKey="name"
 								cx="50%"
 								cy="50%"
 								outerRadius="70%"
-								label={(entry) => `${entry.name}: ${formatCurrency(entry.value, "IDR")}`}
+								label={renderCustomizedLabel}
 							>
-								{formattedData.map((entry, index) => (
-									<Cell key={`cell-${index}`} fill={entry.color} stroke="#fff" strokeWidth={2} />
+								{formattedData.map((data, index) => (
+									<Cell key={`cell-${index}`} fill={data.color} stroke="#fff" strokeWidth={0} />
 								))}
 							</Pie>
 							<Tooltip formatter={(val, name) => [formatCurrency(val, "IDR"), name]} />
