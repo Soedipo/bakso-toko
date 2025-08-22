@@ -22,7 +22,7 @@ const Login = () => {
 		resolver: zodResolver(LoginSchema),
 	});
 	const navigate = useNavigate();
-	const [loading, setLoading] = useState();
+	const [loading, setLoading] = useState(false);
 
 	useEffect(() => {
 		user && navigate("/");
@@ -81,8 +81,7 @@ const Login = () => {
 							type="submit"
 							className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded mt-2 flex items-center justify-center gap-2"
 						>
-							<LoadingSpinner loading={loading} />
-							Log in
+							{loading ? <LoadingSpinner loading={loading} /> : "Log in"}
 						</button>
 					</form>
 				</div>
