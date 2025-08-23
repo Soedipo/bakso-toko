@@ -103,58 +103,40 @@ const Dashboard = () => {
 			{/* Summary Cards */}
 			<div className="info-container flex w-full min-w-3xl">
 				<div className="flex justify-center gap-6 w-full">
-					<AmountCard
-						text="Total Sales"
-						amount={`${formatCurrency(summary.total_sales, "IDR")}`}
-						icon={faDollarSign}
-						loading={loadingSummary}
-					/>
-					<AmountCard
-						text="Total Transactions"
-						amount={
-							<div className="flex w-full justify-center gap-5">
-								<div className="flex gap-2 items-center text-emerald-500">
-									{summary.total_completed_transactions}
-									<FontAwesomeIcon icon={faUserCheck} />
-								</div>
-								<div className="flex gap-2 items-center text-red-500">
-									{summary.total_cancelled_transactions}
-									<FontAwesomeIcon icon={faUserTimes} />
-								</div>
-							</div>
-						}
-						icon={faMoneyBillTransfer}
-						loading={loadingSummary}
-					/>
-					<AmountCard
-						text="Today Sales"
-						amount={`${formatCurrency(summary.today_sales, "IDR")}`}
-						icon={faDollarSign}
-						color="green"
-						loading={loadingSummary}
-					/>
-					<AmountCard
-						text="Today Transactions"
-						amount={
-							<div className="flex w-full justify-center gap-5">
-								<div className="flex gap-2 items-center text-emerald-500">
-									{summary.today_completed_transactions}
-									<FontAwesomeIcon icon={faUserCheck} />
-								</div>
-								<div className="flex gap-2 items-center text-red-500">
-									{summary.today_cancelled_transactions}
-									<FontAwesomeIcon icon={faUserTimes} />
-								</div>
-							</div>
-						}
-						icon={faMoneyBillTransfer}
-						color="blue"
-						loading={loadingSummary}
-					/>
+					<div className="flex justify-center gap-6 w-full flex-col sm:flex-row">
+						<AmountCard
+							text="Total Sales"
+							amount={`${formatCurrency(summary.total_sales, "IDR")}`}
+							icon={faDollarSign}
+							loading={loadingSummary}
+						/>
+						<AmountCard
+							text="Total Order"
+							amount={summary.total_completed_transactions}
+							icon={faMoneyBillTransfer}
+							loading={loadingSummary}
+						/>
+					</div>
+					<div className="flex justify-center gap-6 w-full flex-col sm:flex-row">
+						<AmountCard
+							text="Today Sales"
+							amount={`${formatCurrency(summary.today_sales, "IDR")}`}
+							icon={faDollarSign}
+							color="green"
+							loading={loadingSummary}
+						/>
+						<AmountCard
+							text="Today Transactions"
+							amount={summary.today_completed_transactions}
+							icon={faMoneyBillTransfer}
+							color="blue"
+							loading={loadingSummary}
+						/>
+					</div>
 				</div>
 			</div>
 
-			<div className="flex flex-wrap gap-3 w-full">
+			<div className="flex flex-col md:flex-row gap-3 w-full">
 				{/* Line Chart */}
 				{salesLineChart}
 
@@ -178,7 +160,7 @@ const Dashboard = () => {
 				<div className="relative">
 					<div
 						className={clsx(
-							"absolute right-0 z-10 mt-2 w-[calc(100vw-13rem)] sm:w-80 lg:w-[48rem] bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl p-4 text-sm text-zinc-300 transition-all duration-300 ease-out origin-top",
+							"absolute right-0 z-50 mt-2 w-[calc(100vw-13rem)] sm:w-80 lg:w-[48rem] bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl p-4 text-sm text-zinc-300 transition-all duration-300 ease-out origin-top",
 							showFilter
 								? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
 								: "opacity-0 scale-95 -translate-y-2 pointer-events-none"

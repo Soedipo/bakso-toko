@@ -52,7 +52,7 @@ export default function SalesLineChart() {
 		if (selectedFilter === "month" && payload.key === currentDate) {
 			return <circle cx={cx} cy={cy} r={5} fill="#EF4444" stroke="#fff" strokeWidth={2} />;
 		}
-		return <circle cx={cx} cy={cy} r={4} fill="#4F46E5" stroke="#fff" strokeWidth={2} />;
+		return <circle cx={cx} cy={cy} r={3} fill="#4F46E5" stroke="#fff" strokeWidth={0} />;
 	};
 
 	// Map API response into recharts format
@@ -75,7 +75,7 @@ export default function SalesLineChart() {
 				/>
 			</div>
 
-			<div className="w-full h-72 sm:h-64 md:h-72 lg:h-80 flex justify-center items-center">
+			<div className="w-full h-72 sm:h-64 md:h-72 lg:h-80 flex justify-center -ml-6 items-center">
 				{loading ? (
 					<span className="text-center text-gray-500">
 						<LoadingSpinner loading={loading} className="text-center text-gray-500 mr-2" />

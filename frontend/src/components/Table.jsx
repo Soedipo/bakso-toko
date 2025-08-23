@@ -10,16 +10,16 @@ const renderByType = {
 			<img
 				src={`${import.meta.env.VITE_IMAGE_URL + value}`}
 				alt="preview"
-				className="h-16 w-16 object-cover rounded border border-gray-600"
+				className="h-16 md:h-24 w-16 md:w-24 object-cover rounded border border-gray-600"
 			/>
 		) : (
-			<div className="flex items-center justify-center h-16 w-16 bg-zinc-700 rounded text-xs text-gray-400 border border-zinc-600">
+			<div className="flex items-center justify-center h-16 md:h-24 w-16 md:w-24 bg-zinc-700 rounded text-xs text-gray-400 border border-zinc-600">
 				No Image
 			</div>
 		),
 	price: (value) => <span className="text-green-500">{formatCurrency(value, "IDR")}</span>,
 	number: (value) => <span>{value}</span>,
-	date: (value) => formatDate?.(value)?.getFullNumeric?.(),
+	date: (value) => <span>{formatDate?.(value)?.getFullNumeric?.()}</span>,
 	checkbox: (_value, checked, onToggle) => (
 		<input type="checkbox" className="form-checkbox h-4 w-4 text-blue-600" checked={checked} onChange={onToggle} />
 	),
@@ -98,58 +98,41 @@ export default function Table({
 	const placeholdersNeeded = Math.max(0, maxRows - rowCount - (error || loading ? 1 : 0));
 
 	return (
-		<div className="overflow-x-auto text-xs xl:text-base">
-			<div className={`${borderStyle} overflow-hidden`}>
-				{/* Header */}
-				<div className="flex border-b bg-zinc-800 sticky top-0">
-					{columns.map(({ title, key, width, sortable }) => (
-						<div
-							key={key}
-							className={clsx(
-								width, // ✅ ensure same width is passed to body
-								"flex items-center px-4 py-2 text-xs xl:text-base font-semibold select-none",
-								sortable && "cursor-pointer hover:bg-zinc-700"
-							)}
-							onClick={() => sortable && onSort?.(key)}
-						>
-							{title}
-							{sortable && sortKey === key && <span className="ml-2 text-xs">{sortOrder === "asc" ? "▲" : "▼"}</span>}
-						</div>
-					))}
-				</div>
-
-				{/* Body with fixed height */}
-				<div className="relative">
-					<div className="overflow-y-auto" style={{ height }}>
-						{/* Top shadow gradient */}
-						<div className="absolute top-0 left-0 w-full h-4 bg-gradient-to-b from-black/10 to-transparent pointer-events-none" />
-						{/* Bottom shadow gradient */}
-						<div className="absolute bottom-0 left-0 w-full h-4 bg-gradient-to-t from-black/10 to-transparent pointer-events-none"></div>
-
-						{/* Loading */}
-						{loading && (
-							<div className="flex justify-center items-center h-full text-zinc-400">
-								<LoadingSpinner className="w-6 h-6" />
+		<div className="text-xs xl:text-base">
+			{/* Horizontal scroll wrapper */}
+			<div className="overflow-x-auto">
+				<div className={clsx(borderStyle, "inline-block min-w-full")}>
+					{/* Header */}
+					<div className="flex w-full border-b bg-zinc-800 sticky top-0 z-10">
+						{columns.map(({ title, key, width, sortable }) => (
+							<div
+								key={key}
+								className={clsx(
+									width,
+									"flex items-center px-4 py-2 font-semibold select-none",
+									sortable && "cursor-pointer hover:bg-zinc-700"
+								)}
+								onClick={() => sortable && onSort?.(key)}
+							>
+								{title}
+								{sortable && sortKey === key && <span className="ml-2 text-xs">{sortOrder === "asc" ? "▲" : "▼"}</span>}
 							</div>
-						)}
+						))}
+					</div>
 
-						{/* Error */}
-						{!loading && error && (
-							<div className="flex justify-center items-center h-full text-red-400 font-semibold">{error}</div>
-						)}
-
-						{/* Actual rows */}
-						{!loading && !error && data.length > 0 && data.map((row, index) => renderRow(row, index))}
-
-						{/* Placeholders */}
-						{!loading &&
-							placeholdersNeeded > 0 &&
-							!error &&
-							Array.from({ length: placeholdersNeeded }).map((_, i) => (
-								<div key={`placeholder-${i}`} className="flex items-center min-h-[3rem] bg-zinc-800 animate-pulse">
-									<div className="w-full text-center text-transparent">—</div>
+					{/* Body with vertical scroll */}
+					<div className="relative flex flex-col w-full">
+						<div className="overflow-y-auto" style={{ height }}>
+							{!loading && !error && data.map((row, index) => renderRow(row, index))}
+							{loading && (
+								<div className="flex justify-center items-center h-full text-zinc-400">
+									<LoadingSpinner className="w-6 h-6" />
 								</div>
-							))}
+							)}
+							{!loading && error && (
+								<div className="flex justify-center items-center h-full text-red-400 font-semibold">{error}</div>
+							)}
+						</div>
 					</div>
 				</div>
 			</div>
