@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import api from "../../libs/apiCall";
+import { checkAuth } from "../../libs/utils";
 
 export const useCreateCategory = ({ onSuccess, onClose } = {}) => {
 	const [loading, setLoading] = useState(false);
@@ -16,6 +17,7 @@ export const useCreateCategory = ({ onSuccess, onClose } = {}) => {
 			onClose?.();
 		} catch (error) {
 			toast.error("Failed to create category: " + (error?.response?.data?.message || error.message));
+			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
 			setLoading(false);
 		}

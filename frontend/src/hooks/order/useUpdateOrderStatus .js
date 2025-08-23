@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import api from "../../libs/apiCall";
+import { checkAuth } from "../../libs/utils";
 
 // Update order status (e.g., "complete", "cancelled")
 export const useUpdateOrderStatus = () => {
@@ -20,6 +21,7 @@ export const useUpdateOrderStatus = () => {
 			const msg = err?.response?.data?.message || "Failed to update order status.";
 			toast.error(msg);
 			setError(msg);
+			checkAuth(error?.response?.data?.status || error.status);
 			return false;
 		} finally {
 			setLoading(false);

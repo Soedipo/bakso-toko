@@ -1,6 +1,7 @@
 import { useState } from "react";
 import api from "../../libs/apiCall";
 import { toast } from "sonner";
+import { checkAuth } from "../../libs/utils";
 
 export const useCreateOrder = ({ onSuccess, onClose } = {}) => {
 	const [loading, setLoading] = useState(false);
@@ -15,6 +16,7 @@ export const useCreateOrder = ({ onSuccess, onClose } = {}) => {
 			onClose?.();
 		} catch (error) {
 			toast.error(error?.response?.data?.message || "Failed to create order");
+			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
 			setLoading(false);
 		}

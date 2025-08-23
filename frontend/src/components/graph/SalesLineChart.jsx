@@ -64,7 +64,7 @@ export default function SalesLineChart() {
 	return (
 		<div className="w-full bg-white rounded-xl p-4 shadow-md">
 			<div className="flex justify-between mb-2">
-				<h3 className="text-lg font-semibold text-gray-800">Sales</h3>
+				<h3 className="text-lg font-semibold text-gray-800">Sales (Rp)</h3>
 				<Input
 					id="line-filter"
 					className="border rounded px-3 py-2 bg-white text-zinc-500"

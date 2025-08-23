@@ -1,6 +1,7 @@
 import { useState } from "react";
 import api from "../../libs/apiCall";
 import { toast } from "sonner";
+import { checkAuth } from "../../libs/utils";
 
 export const useDeleteProduct = ({ onSuccess }) => {
 	const [loading, setLoading] = useState(false);
@@ -12,6 +13,7 @@ export const useDeleteProduct = ({ onSuccess }) => {
 			toast.success("Product deleted successfully");
 		} catch (error) {
 			toast.error("Failed to delete product: " + (error?.response?.data?.message || error.message));
+			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
 			onSuccess?.();
 			setLoading(false);
@@ -27,6 +29,7 @@ export const useDeleteProduct = ({ onSuccess }) => {
 			toast.success("Product(s) deleted successfully");
 		} catch (error) {
 			toast.error("Failed to delete product(s): " + (error?.response?.data?.message || error.message));
+			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
 			onSuccess?.();
 			setLoading(false);

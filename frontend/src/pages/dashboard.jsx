@@ -111,7 +111,7 @@ const Dashboard = () => {
 							loading={loadingSummary}
 						/>
 						<AmountCard
-							text="Total Order"
+							text="Total Orders"
 							amount={summary.total_completed_transactions}
 							icon={faMoneyBillTransfer}
 							loading={loadingSummary}
@@ -126,7 +126,7 @@ const Dashboard = () => {
 							loading={loadingSummary}
 						/>
 						<AmountCard
-							text="Today Transactions"
+							text="Today Orders"
 							amount={summary.today_completed_transactions}
 							icon={faMoneyBillTransfer}
 							color="blue"

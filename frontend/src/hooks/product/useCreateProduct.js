@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 import api from "../../libs/apiCall";
 import { useState } from "react";
+import { checkAuth } from "../../libs/utils";
 
 export const useCreateProduct = ({ onSuccess, onClose } = {}) => {
 	const [loading, setLoading] = useState(false);
@@ -26,6 +27,7 @@ export const useCreateProduct = ({ onSuccess, onClose } = {}) => {
 					// Rollback product
 					await api.delete(`/product/${res.data.productId}`);
 					toast.error("Failed to upload image: " + (imageErr?.response?.data?.message || imageErr.message));
+					checkAuth(imageErr?.response?.data?.status || imageErr.status);
 					return;
 				}
 			}
@@ -35,6 +37,7 @@ export const useCreateProduct = ({ onSuccess, onClose } = {}) => {
 			onClose?.();
 		} catch (error) {
 			toast.error(error?.response?.data?.message || error.message);
+			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
 			setLoading(false);
 		}

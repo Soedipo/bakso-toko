@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import api from "../../libs/apiCall";
+import { checkAuth } from "../../libs/utils";
 
 export const useGetOrders = (initialFilters = {}) => {
 	const [filters, setFilters] = useState(initialFilters);
@@ -130,8 +131,9 @@ export const useGetOrderSummary = (filters = {}) => {
 				} else {
 					toast.error("Summary fetch unsuccessful");
 				}
-			} catch (err) {
-				toast.error(`Failed to fetch summary: ${err}`);
+			} catch (error) {
+				toast.error(`Failed to fetch summary: ${error}`);
+				checkAuth(error?.response?.data?.status || error.status);
 			} finally {
 				setLoading(false);
 			}
@@ -165,8 +167,9 @@ export const useGetOrderSalesChartData = (filter = "week") => {
 				} else {
 					toast.error("Chart fetch unsuccessful");
 				}
-			} catch (err) {
-				toast.error(`Failed to fetch chart data: ${err}`);
+			} catch (error) {
+				toast.error(`Failed to fetch chart data: ${error}`);
+				checkAuth(error?.response?.data?.status || error.status);
 			} finally {
 				setLoading(false);
 			}
@@ -201,8 +204,9 @@ export const useGetOrderSalesByPaymentMethodPieChartData = (filter = "", startDa
 				} else {
 					toast.error("Chart fetch unsuccessful");
 				}
-			} catch (err) {
-				toast.error(`Failed to fetch chart data: ${err}`);
+			} catch (error) {
+				toast.error(`Failed to fetch chart data: ${error}`);
+				checkAuth(error?.response?.data?.status || error.status);
 			} finally {
 				setLoading(false);
 			}
