@@ -30,7 +30,7 @@ export const CrudListPage = ({
 	const getHeight = () => {
 		if (window.innerWidth > 1366) return "400px"; // xl
 		if (window.innerWidth > 1280) return "300px"; // md
-		return "200px"; // default/sm
+		return "500px"; // default/sm
 	};
 	const [tableHeight, setTableHeight] = useState(getHeight());
 
@@ -43,7 +43,7 @@ export const CrudListPage = ({
 	return (
 		<>
 			<h1 className="text-3xl font-bold text-center mb-6 mt-6">{entityName}</h1>
-			<div className="w-full bg-zinc-800 shadow-md rounded-lg p-6">
+			<div className="w-full md:max-w-2xl lg:max-w-3xl xl:max-w-none bg-zinc-800 shadow-md rounded-lg p-6">
 				{/* Header */}
 				<div className="flex justify-between items-center mb-4">
 					<h3 className="text-lg xl:text-xl 2xl:text-2xl font-semibold text-zinc-200">{title}</h3>
@@ -68,18 +68,18 @@ export const CrudListPage = ({
 				</div>
 
 				{/* Table */}
-				<div className="text-lg overflow-x-auto rounded">
-					<Table
-						height={tableHeight}
-						columns={columns}
-						data={datas}
-						loading={loading}
-						selectedIds={selectedIds}
-						onSelect={toggleSelect}
-						onDelete={onDeleteClick}
-						onEdit={onEditClick}
-					/>
-				</div>
+				{/* <div className="text-lg overflow-x-auto rounded"> */}
+				<Table
+					height={tableHeight}
+					columns={columns}
+					data={datas}
+					loading={loading}
+					selectedIds={selectedIds}
+					onSelect={toggleSelect}
+					onDelete={onDeleteClick}
+					onEdit={onEditClick}
+				/>
+				{/* </div> */}
 
 				{/* Delete confirm */}
 				<ConfirmModal

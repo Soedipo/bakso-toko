@@ -10,10 +10,10 @@ const renderByType = {
 			<img
 				src={`${import.meta.env.VITE_IMAGE_URL + value}`}
 				alt="preview"
-				className="h-16 md:h-24 w-16 md:w-24 object-cover rounded border border-gray-600"
+				className="h-14 md:h-24 w-14 md:w-24 object-cover rounded border border-gray-600"
 			/>
 		) : (
-			<div className="flex items-center justify-center h-16 md:h-24 w-16 md:w-24 bg-zinc-700 rounded text-xs text-gray-400 border border-zinc-600">
+			<div className="flex items-center justify-center h-14 md:h-24 w-14 md:w-24 bg-zinc-700 rounded text-xs text-gray-400 border border-zinc-600">
 				No Image
 			</div>
 		),
@@ -29,7 +29,7 @@ const renderByType = {
 	edit: (_value, _checked, _onToggle, _onDelete, onEdit) => (
 		<FontAwesomeIcon icon={faEdit} className="text-yellow-500 cursor-pointer" onClick={onEdit} />
 	),
-	text: (value) => <span>{value}</span>,
+	text: (value) => <p className="truncate">{value}</p>,
 };
 
 export default function Table({
