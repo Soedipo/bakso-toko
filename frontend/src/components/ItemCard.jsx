@@ -5,13 +5,13 @@ import { formatCurrency } from "../libs/utils";
 export const ItemCard = ({ item, onAdd, className = "" }) => {
 	return (
 		<div
-			className={`flex items-start gap-3 bg-white border rounded-xl p-3 shadow hover:shadow-md transition ${className}`}
+			className={`flex w-full min-w-0 items-start gap-3 bg-white border rounded-xl p-3 shadow hover:shadow-md transition ${className}`}
 		>
 			{item.image ? (
 				<img
 					src={import.meta.env.VITE_IMAGE_URL + item.image}
 					alt={item.name}
-					className="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-lg border shrink-0"
+					className="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-lg border"
 				/>
 			) : (
 				<div className="flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-lg border text-xs bg-zinc-300 text-gray-400 border-zinc-200 shrink-0">
