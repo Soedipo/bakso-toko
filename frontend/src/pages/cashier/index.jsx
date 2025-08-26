@@ -162,7 +162,7 @@ const Cashier = () => {
 						setSelectedOrderType={setSelectedOrderType}
 						selectedMethod={selectedMethod}
 						setSelectedMethod={setSelectedMethod}
-						className="md:w-5/12 lg:w-1/3 md:block"
+						className="md:w-5/12 lg:w-1/3 md:flex"
 					/>
 				) : (
 					<>

@@ -94,9 +94,6 @@ export default function Table({
 		);
 	};
 
-	const rowCount = data.length || 0;
-	const placeholdersNeeded = Math.max(0, maxRows - rowCount - (error || loading ? 1 : 0));
-
 	return (
 		<div className="text-xs xl:text-base">
 			{/* Horizontal scroll wrapper */}

@@ -1,11 +1,7 @@
 import {
-	BrowserRouter as Router,
-	Routes,
-	Route,
 	createBrowserRouter,
 	RouterProvider,
 	Navigate,
-	Outlet,
 } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Register from "./pages/auth/register";
@@ -137,7 +133,7 @@ function App() {
 		<>
 			<RouterProvider router={router} />
 
-			<Toaster richColors position="bottom-right" expand={true} />
+			<Toaster richColors position="bottom-right" expand={true} mobileOffset={{ bottom: "16px" }} />
 		</>
 	);
 }

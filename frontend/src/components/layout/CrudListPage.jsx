@@ -18,7 +18,6 @@ export const CrudListPage = ({
 	onCreateClick,
 	onEditClick,
 	onDeleteClick,
-	renderList, // component like <ProductList />
 	renderForm, // modal form component
 	showForm,
 	setShowForm,
@@ -43,6 +42,7 @@ export const CrudListPage = ({
 	return (
 		<>
 			<h1 className="text-3xl font-bold text-center mb-6 mt-6">{entityName}</h1>
+			{/* Table Container */}
 			<div className="w-full md:max-w-2xl lg:max-w-3xl xl:max-w-none bg-zinc-800 shadow-md rounded-lg p-6">
 				{/* Header */}
 				<div className="flex justify-between items-center mb-4">
@@ -68,7 +68,6 @@ export const CrudListPage = ({
 				</div>
 
 				{/* Table */}
-				{/* <div className="text-lg overflow-x-auto rounded"> */}
 				<Table
 					height={tableHeight}
 					columns={columns}
@@ -79,7 +78,6 @@ export const CrudListPage = ({
 					onDelete={onDeleteClick}
 					onEdit={onEditClick}
 				/>
-				{/* </div> */}
 
 				{/* Delete confirm */}
 				<ConfirmModal

@@ -70,16 +70,6 @@ const Product = () => {
 				onCreateClick={() => setShowProductForm(true)}
 				onEditClick={handleEdit}
 				onDeleteClick={handleDelete}
-				renderList={({ data, toggleSelect, onEditClick, onDeleteClick, selectedIds }) => (
-					<ProductList
-						products={data}
-						tableColumns={tableColumns}
-						selectedIds={selectedIds}
-						toggleSelect={toggleSelect}
-						handleDelete={onDeleteClick}
-						handleEdit={onEditClick}
-					/>
-				)}
 				renderForm={() => (
 					<ProductFormModal
 						mode={editingProduct ? "edit" : "create"}

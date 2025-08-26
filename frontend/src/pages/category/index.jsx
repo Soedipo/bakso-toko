@@ -1,11 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 //
-import { ProductList } from "../../components/ProductList";
 import { categoryFields } from "../../constants/product";
-import { ProductFormModal } from "../../components/ProductFormModal";
 //
 import useGetCategories from "../../hooks/product/useGetCategories";
-import { useDeleteProduct } from "../../hooks/product/useDeleteProduct";
 import { CrudListPage } from "../../components/layout/CrudListPage";
 import { useDeleteCategory } from "../../hooks/product/useDeleteCategory";
 import { CategoryFormModal } from "../../components/CategoryFormModal";

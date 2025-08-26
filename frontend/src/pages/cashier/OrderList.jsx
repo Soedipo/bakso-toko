@@ -1,34 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import OrderCard from "../../components/OrderCard";
 import { SearchBar } from "../../components/SearchBar";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCalendar, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "../../components/Button";
 import { useGetOrders } from "../../hooks/order/useGetOrders";
 import { formatCurrency, formatDate } from "../../libs/utils";
-import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import DateRangePicker from "../../components/DataRangePicker";
-import { date, string } from "zod";
-import { en } from "zod/v4/locales";
-
-const dummyOrders = [
-	{
-		name: "Morgan Cox",
-		orderId: "#910",
-		type: "Takeaway",
-		status: 1,
-		date: formatDate("2025-08-07T07:50:22.374Z"),
-		items: [
-			{ name: "Vegetarian Pad Thai", qty: 1, price: 16.99 },
-			{ name: "Shrimp Tacos", qty: 2, price: 19.49 },
-			{ name: "Belgian Waffles", qty: 1, price: 38.98 },
-			{ name: "Freshly Coffee", qty: 1, price: 11.5 },
-			{ name: "Spring Rolls", qty: 1, price: 9.99 },
-		],
-	},
-	// Add more mock orders as needed
-];
 
 function OrderList() {
 	const [searchTerm, setSearchTerm] = useState("");
@@ -89,15 +66,6 @@ function OrderList() {
 				return updated;
 			});
 		}
-	};
-
-	const formatLocalDate = (date) => {
-		if (!date) return "";
-		const d = new Date(date);
-		const year = d.getFullYear();
-		const month = String(d.getMonth() + 1).padStart(2, "0");
-		const day = String(d.getDate()).padStart(2, "0");
-		return `${year}-${month}-${day}`;
 	};
 
 	useEffect(() => {
