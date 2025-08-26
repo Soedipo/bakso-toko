@@ -6,11 +6,12 @@ import { useGetOrders } from "../../hooks/order/useGetOrders";
 import { formatCurrency, formatDate } from "../../libs/utils";
 import "react-datepicker/dist/react-datepicker.css";
 import DateRangePicker from "../../components/DataRangePicker";
+import { useSearchParams } from "react-router-dom";
 
 function OrderList() {
+	const [searchParams, setSearchParams] = useSearchParams();
 	const [searchTerm, setSearchTerm] = useState("");
 	const [statusFilter, setStatusFilter] = useState(0);
-	const [showFilter, setShowFilter] = useState(false);
 
 	// ✅ Filters
 	const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
@@ -18,15 +19,20 @@ function OrderList() {
 	const [productFilter, setProductFilter] = useState("");
 	const [typeFilter, setTypeFilter] = useState("");
 
-	const [filters, setFilters] = useState({
-		page: 1,
-		limit: 10,
-		order: "desc",
-		startDate: new Date().toISOString().slice(0, 10),
-		endDate: new Date().toISOString().slice(0, 10),
-	});
+	const initialFilters = {
+		page: Number(searchParams.get("page")) || 1,
+		limit: Number(searchParams.get("limit")) || 10,
+		order: searchParams.get("order") || "desc",
+		startDate: searchParams.get("startDate") || new Date().toISOString().slice(0, 10),
+		endDate: searchParams.get("endDate") || new Date().toISOString().slice(0, 10),
+		order_status_id: searchParams.get("order_status_id") || "",
+		payment_method_id: searchParams.get("payment_method_id") || "",
+		cashier_name: searchParams.get("cashier_name") || "",
+	};
 
-	const resetFilters = {
+	const [draftFilters, setDraftFilters] = useState(initialFilters);
+
+	const defaultFilters = {
 		page: 1,
 		limit: 10,
 		order: "desc",
@@ -42,7 +48,7 @@ function OrderList() {
 		goToNextPage,
 		goToPrevPage,
 		setFilters: setOrderFilter,
-	} = useGetOrders(filters);
+	} = useGetOrders(draftFilters);
 
 	const [orderList, setOrderList] = useState(null);
 
@@ -60,7 +66,7 @@ function OrderList() {
 
 		// Only update filters if both start and end are provided
 		if ((startDate && endDate) || (startDate === "" && endDate === "")) {
-			setFilters((prev) => {
+			setDraftFilters((prev) => {
 				const updated = { ...prev, startDate, endDate };
 				setOrderFilter(updated); // update derived state
 				return updated;
@@ -190,7 +196,7 @@ function OrderList() {
 										setStatusFilter(0);
 										setProductFilter("");
 										setTypeFilter("");
-										setFilters(resetFilters);
+										setDraftFilters(defaultFilters);
 									}}
 								>
 									Clear Filters
@@ -213,6 +219,27 @@ function OrderList() {
 								)
 								.map((order, idx) => <OrderCard key={idx} {...order} onStatusChange={onStatusChange} />)}
 					</div>
+
+					{/* Pagination */}
+					{meta.totalPages > 1 && (
+						<div className="flex justify-center items-center mt-6 gap-2">
+							<button
+								disabled={!meta.hasPreviousPage}
+								className="px-3 py-1 bg-gray-700 text-white rounded disabled:opacity-50"
+								onClick={() => goToPrevPage()}
+							>
+								Previous
+							</button>
+							<span className="text-gray-700">{`Page ${meta.page} of ${meta.totalPages}`}</span>
+							<button
+								disabled={!meta.hasNextPage}
+								className="px-3 py-1 bg-gray-700 text-white rounded disabled:opacity-50"
+								onClick={() => goToNextPage()}
+							>
+								Next
+							</button>
+						</div>
+					)}
 				</div>
 			</main>
 		</>
