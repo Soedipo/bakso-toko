@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { toast } from "sonner";
 import api from "../../libs/apiCall";
 import { checkAuth } from "../../libs/utils";
 import { notify } from "../../libs/notify";
+import { useSearchParams } from "react-router-dom";
 
 export const useGetOrders = (initialFilters = {}) => {
 	const [filters, setFilters] = useState(initialFilters);
@@ -20,6 +20,22 @@ export const useGetOrders = (initialFilters = {}) => {
 	});
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
+
+	const [searchParams, setSearchParams] = useSearchParams();
+
+	// Sync filters → URL
+	useEffect(() => {
+		const params = new URLSearchParams();
+
+		Object.entries(filters).forEach(([key, value]) => {
+			// only append if value is not null/undefined/""
+			if (value !== "" && value !== null && value !== undefined) {
+				params.append(key, value);
+			}
+		});
+
+		setSearchParams(params);
+	}, [filters, setSearchParams]);
 
 	useEffect(() => {
 		const fetchOrders = async () => {

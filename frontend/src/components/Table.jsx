@@ -126,8 +126,10 @@ export default function Table({
 									<LoadingSpinner className="w-6 h-6" />
 								</div>
 							)}
-							{!loading && error && (
-								<div className="flex justify-center items-center h-full text-red-400 font-semibold">{error}</div>
+							{!loading && (error || data.length === 0) && (
+								<div className="flex justify-center items-center h-full text-red-400 font-semibold">
+									{error || "No record found"}
+								</div>
 							)}
 						</div>
 					</div>

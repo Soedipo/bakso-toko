@@ -1,42 +1,38 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-	faCheckCircle,
-	faCheckToSlot,
-	faCircleDollarToSlot,
-	faClose,
-	faDollarSign,
-	faFilter,
-	faFolderClosed,
-	faMoneyBillTransfer,
-	faUserCheck,
-	faUserTimes,
-} from "@fortawesome/free-solid-svg-icons";
+import { faDollarSign, faFilter, faMoneyBillTransfer } from "@fortawesome/free-solid-svg-icons";
 
 import { AmountCard } from "../components/AmountCard";
 import { orderDashboardFields } from "../constants/order";
 import { useGetOrders, useGetOrderSummary } from "../hooks/order/useGetOrders";
 import { formatCurrency } from "../libs/utils";
-import { LoadingSpinner } from "../components/LoadingSpinner";
 import clsx from "clsx";
 import SalesLineChart from "../components/graph/SalesLineChart";
 import Table from "../components/Table";
 import SalesByPaymentMethodPieChart from "../components/graph/SalesByPaymentMethodPieChart";
+import { useSearchParams } from "react-router-dom";
 
 const Dashboard = () => {
 	const [selectedIds, setSelectedIds] = useState([]);
 	const [showFilter, setShowFilter] = useState(false);
-	const [filters, setFilters] = useState({
-		page: 1,
-		limit: 10,
-		order: "desc",
-		startDate: "",
-		endDate: new Date().toISOString().slice(0, 10),
-	});
+	const [searchParams] = useSearchParams();
+
+	const initialFilters = {
+		page: Number(searchParams.get("page")) || 1,
+		limit: Number(searchParams.get("limit")) || 10,
+		order: searchParams.get("order") || "desc",
+		startDate: searchParams.get("startDate") || "",
+		endDate: searchParams.get("endDate") || new Date().toISOString().slice(0, 10),
+		order_status_id: searchParams.get("order_status_id") || "",
+		payment_method_id: searchParams.get("payment_method_id") || "",
+		cashier_name: searchParams.get("cashier_name") || "",
+	};
+
+	const [draftFilters, setDraftFilters] = useState(initialFilters);
 
 	const [summaryFilters, setSummaryFilters] = useState({
-		startDate: filters.startDate,
-		endDate: filters.endDate,
+		startDate: draftFilters.startDate,
+		endDate: draftFilters.endDate,
 	});
 
 	const resetFilters = {
@@ -44,7 +40,7 @@ const Dashboard = () => {
 		limit: 10,
 		order: "desc",
 		startDate: "",
-		endDate: "",
+		endDate: new Date().toISOString().slice(0, 10),
 		order_status_id: "",
 		payment_method_id: "",
 		cashier_name: "",
@@ -58,7 +54,7 @@ const Dashboard = () => {
 		goToNextPage,
 		goToPrevPage,
 		setFilters: setOrderFilter,
-	} = useGetOrders(filters);
+	} = useGetOrders(draftFilters);
 
 	const { summary, loading: loadingSummary } = useGetOrderSummary(summaryFilters);
 
@@ -69,24 +65,24 @@ const Dashboard = () => {
 	const columns = orderDashboardFields.filter((field) => field.showInTable);
 
 	const onApplyFilter = () => {
-		setFilters((prev) => ({ ...prev, page: 1 }));
-		setOrderFilter(filters);
+		setDraftFilters((prev) => ({ ...prev, page: 1 }));
+		setOrderFilter(draftFilters);
 		setSummaryFilters({
-			startDate: filters.startDate,
-			endDate: filters.endDate,
+			startDate: draftFilters.startDate,
+			endDate: draftFilters.endDate,
 		});
 		setShowFilter(false);
 	};
 
 	const onResetFilter = () => {
-		setFilters(resetFilters);
+		setDraftFilters(resetFilters);
 		setOrderFilter(resetFilters);
 		setSummaryFilters({ startDate: "", endDate: "" });
 		setShowFilter(false);
 	};
 
 	const handleSort = (key) => {
-		setFilters((prev) => ({
+		setDraftFilters((prev) => ({
 			...prev,
 			order: prev.order === "asc" ? "desc" : "asc",
 			sortKey: key,
@@ -174,8 +170,8 @@ const Dashboard = () => {
 									type="text"
 									placeholder="e.g. John"
 									className="bg-zinc-700 text-white rounded px-2 py-1"
-									value={filters.cashier_name || ""}
-									onChange={(e) => setFilters((prev) => ({ ...prev, cashier_name: e.target.value }))}
+									value={draftFilters.cashier_name || ""}
+									onChange={(e) => setDraftFilters((prev) => ({ ...prev, cashier_name: e.target.value }))}
 								/>
 							</div>
 
@@ -185,8 +181,8 @@ const Dashboard = () => {
 								<input
 									type="date"
 									className="bg-zinc-700 text-white rounded px-2 py-1"
-									value={filters.startDate}
-									onChange={(e) => setFilters((prev) => ({ ...prev, startDate: e.target.value }))}
+									value={draftFilters.startDate}
+									onChange={(e) => setDraftFilters((prev) => ({ ...prev, startDate: e.target.value }))}
 								/>
 							</div>
 							<div className="flex flex-col">
@@ -194,8 +190,8 @@ const Dashboard = () => {
 								<input
 									type="date"
 									className="bg-zinc-700 text-white rounded px-2 py-1"
-									value={filters.endDate || ""}
-									onChange={(e) => setFilters((prev) => ({ ...prev, endDate: e.target.value }))}
+									value={draftFilters.endDate || ""}
+									onChange={(e) => setDraftFilters((prev) => ({ ...prev, endDate: e.target.value }))}
 								/>
 							</div>
 
@@ -204,8 +200,8 @@ const Dashboard = () => {
 								<label className="mb-1">Payment Method</label>
 								<select
 									className="bg-zinc-700 text-white rounded px-2 py-1"
-									value={filters.payment_method_id || ""}
-									onChange={(e) => setFilters((prev) => ({ ...prev, payment_method_id: e.target.value }))}
+									value={draftFilters.payment_method_id || ""}
+									onChange={(e) => setDraftFilters((prev) => ({ ...prev, payment_method_id: e.target.value }))}
 								>
 									<option value="">All</option>
 									<option value="1">Cash</option>
@@ -218,8 +214,8 @@ const Dashboard = () => {
 								<label className="mb-1">Status</label>
 								<select
 									className="bg-zinc-700 text-white rounded px-2 py-1"
-									value={filters.order_status_id || ""}
-									onChange={(e) => setFilters((prev) => ({ ...prev, order_status_id: e.target.value }))}
+									value={draftFilters.order_status_id || ""}
+									onChange={(e) => setDraftFilters((prev) => ({ ...prev, order_status_id: e.target.value }))}
 								>
 									<option value="">All</option>
 									<option value="1">Pending</option>
@@ -253,8 +249,8 @@ const Dashboard = () => {
 					onDelete={() => {}}
 					onEdit={() => {}}
 					onSort={handleSort}
-					sortKey={filters.sortKey}
-					sortOrder={filters.order}
+					sortKey={draftFilters.sortKey}
+					sortOrder={draftFilters.order}
 				/>
 
 				{/* Pagination */}
