@@ -2,10 +2,10 @@ export const orderDashboardFields = [
 	// { key: "uuid", title: "ID Transaksi", type: "text", width: "w-[20%]", showInTable: true },
 	// { key: "user_name", title: "Pembeli", type: "text", width: "w-[15%]", showInTable: true },
 	{ key: "order_number", title: "Order Number", type: "string", width: "w-32 md:flex-grow md:w-[10%]", showInTable: true },
-	{ key: "order_type", title: "Dine-in/Takeaway", type: "string", width: "flex-grow w-[10%] hidden md:block", showInTable: true },
+	{ key: "order_type", title: "Dine-in/Takeaway", type: "string", width: "flex-grow w-[10%] hidden md:flex", showInTable: true },
 	{ key: "total_amount", title: "Total Pembayaran", type: "price", width: "w-40 md:w-[15%]", showInTable: true },
-	{ key: "payment_method", title: "Metode Pembayaran", type: "text", width: "w-[15%] hidden md:block", showInTable: true },
+	{ key: "payment_method", title: "Metode Pembayaran", type: "text", width: "w-[15%] hidden md:flex", showInTable: true },
 	{ key: "status", title: "Status", type: "badge", width: "w-24 md:w-[10%]", showInTable: true },
-	{ key: "cashier_name", title: "Cashier Name", type: "badge", width: "w-[10%] hidden md:block", showInTable: true },
+	{ key: "cashier_name", title: "Cashier Name", type: "badge", width: "w-[10%] hidden md:flex", showInTable: true },
 	{ key: "createdat", title: "Tanggal", type: "date", width: "w-32 md:w-[15%]", showInTable: true },
 ];
