@@ -2,6 +2,7 @@ import { useState } from "react";
 import api from "../../libs/apiCall";
 import { toast } from "sonner";
 import { checkAuth } from "../../libs/utils";
+import { notify } from "../../libs/notify";
 
 export const useDeleteCategory = ({ onSuccess }) => {
 	const [loading, setLoading] = useState(false);
@@ -10,9 +11,12 @@ export const useDeleteCategory = ({ onSuccess }) => {
 		try {
 			setLoading(true);
 			await api.delete(`/product/category/${uuid}`);
-			toast.success("Kategori berhasil dihapus");
+			notify({ mode: "success", description: "Kategori berhasil dihapus" });
 		} catch (error) {
-			toast.error("Gagal menghapus kategori: " + (error?.response?.data?.message || error.message));
+			notify({
+				mode: "error",
+				description: "Gagal menghapus kategori: " + (error?.response?.data?.message || error.message),
+			});
 			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
 			onSuccess?.();

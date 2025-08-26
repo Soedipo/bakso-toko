@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import api from "../../libs/apiCall";
 import { checkAuth } from "../../libs/utils";
+import { notify } from "../../libs/notify";
 
 // Update order status (e.g., "complete", "cancelled")
 export const useUpdateOrderStatus = () => {
@@ -15,11 +16,11 @@ export const useUpdateOrderStatus = () => {
 
 			await api.patch(`/order/${orderId}/status`, { status: newStatus });
 
-			toast.success(`Order marked as ${newStatus}`);
+			notify({ mode: "success", description: `Order marked as ${newStatus}` });
 			return true;
 		} catch (err) {
 			const msg = err?.response?.data?.message || "Failed to update order status.";
-			toast.error(msg);
+			notify({ mode: "error", description: msg });
 			setError(msg);
 			checkAuth(error?.response?.data?.status || error.status);
 			return false;

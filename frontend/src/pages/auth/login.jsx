@@ -11,6 +11,7 @@ import api from "../../libs/apiCall";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
+import { notify } from "../../libs/notify";
 
 const Login = () => {
 	const { user, setCredentials } = useStore((state) => state);
@@ -35,7 +36,7 @@ const Login = () => {
 			const { data: res } = await api.post("/auth/login", data);
 
 			if (res?.user) {
-				toast.success("Login successfully");
+				notify({ mode: "success", description: "Login successfully" });
 
 				const userInfo = { ...res?.user, token: res.token };
 				localStorage.setItem("user", JSON.stringify(userInfo));
@@ -47,7 +48,7 @@ const Login = () => {
 			}
 		} catch (error) {
 			setLoading(false);
-			toast.error(error?.response?.data?.message || error.message);
+			notify({ mode: "error", description: error?.response?.data?.message || error.message });
 		} finally {
 			setLoading(false);
 		}

@@ -2,6 +2,7 @@ import { toast } from "sonner";
 import api from "../../libs/apiCall";
 import { useState } from "react";
 import { checkAuth } from "../../libs/utils";
+import { notify } from "../../libs/notify";
 
 export const useCreateProduct = ({ onSuccess, onClose } = {}) => {
 	const [loading, setLoading] = useState(false);
@@ -22,11 +23,14 @@ export const useCreateProduct = ({ onSuccess, onClose } = {}) => {
 						headers: { "Content-Type": "multipart/form-data" },
 					});
 
-					toast.success("Product created successfully");
+					notify({ mode: "success", description: "Product created successfully" });
 				} catch (imageErr) {
 					// Rollback product
 					await api.delete(`/product/${res.data.productId}`);
-					toast.error("Failed to upload image: " + (imageErr?.response?.data?.message || imageErr.message));
+					notify({
+						mode: "error",
+						description: "Failed to upload image: " + (imageErr?.response?.data?.message || imageErr.message),
+					});
 					checkAuth(imageErr?.response?.data?.status || imageErr.status);
 					return;
 				}
@@ -36,7 +40,7 @@ export const useCreateProduct = ({ onSuccess, onClose } = {}) => {
 			reset?.();
 			onClose?.();
 		} catch (error) {
-			toast.error(error?.response?.data?.message || error.message);
+			notify({ mode: "error", description: error?.response?.data?.message || error.message });
 			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
 			setLoading(false);

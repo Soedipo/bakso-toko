@@ -2,6 +2,7 @@ import { useState } from "react";
 import api from "../../libs/apiCall";
 import { toast } from "sonner";
 import { checkAuth } from "../../libs/utils";
+import { notify } from "../../libs/notify";
 
 export const useDeleteProduct = ({ onSuccess }) => {
 	const [loading, setLoading] = useState(false);
@@ -10,9 +11,12 @@ export const useDeleteProduct = ({ onSuccess }) => {
 		try {
 			setLoading(true);
 			await api.delete(`/product/delete/${id}`);
-			toast.success("Product deleted successfully");
+			notify({ mode: "success", description: "Produk berhasil dihapus" });
 		} catch (error) {
-			toast.error("Failed to delete product: " + (error?.response?.data?.message || error.message));
+			notify({
+				mode: "error",
+				description: "Failed to delete product: " + (error?.response?.data?.message || error.message),
+			});
 			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
 			onSuccess?.();
@@ -26,9 +30,12 @@ export const useDeleteProduct = ({ onSuccess }) => {
 			await api.delete(`/product/delete-bulk`, {
 				data: { ids },
 			});
-			toast.success("Product(s) deleted successfully");
+			notify({ mode: "success", description: "Product(s) deleted successfully" });
 		} catch (error) {
-			toast.error("Failed to delete product(s): " + (error?.response?.data?.message || error.message));
+			notify({
+				mode: "error",
+				description: "Failed to delete product(s): " + (error?.response?.data?.message || error.message),
+			});
 			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
 			onSuccess?.();

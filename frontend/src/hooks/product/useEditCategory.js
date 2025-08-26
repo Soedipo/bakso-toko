@@ -2,6 +2,7 @@ import { useState } from "react";
 import api from "../../libs/apiCall";
 import { toast } from "sonner";
 import { checkAuth } from "../../libs/utils";
+import { notify } from "../../libs/notify";
 
 export const useEditCategory = ({ onSuccess, onClose, reset }) => {
 	const [loading, setLoading] = useState(false);
@@ -16,12 +17,12 @@ export const useEditCategory = ({ onSuccess, onClose, reset }) => {
 
 			const { data: res } = await api.patch(`/product/category/${uuid}`, payload);
 
-			toast.success("Category updated successfully");
+			notify({ mode: "success", description: "Category updated successfully" });
 			onSuccess?.(res.data);
 			reset?.();
 			onClose?.();
 		} catch (error) {
-			toast.error(error?.response?.data?.message || error.message);
+			notify({ mode: "error", description: error?.response?.data?.message || error.message });
 			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
 			setLoading(false);

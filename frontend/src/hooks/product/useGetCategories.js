@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { checkAuth } from "../../libs/utils";
 import { toast } from "sonner";
 import api from "../../libs/apiCall";
+import { notify } from "../../libs/notify";
 
 const useGetCategories = () => {
 	const [categories, setCategories] = useState([]);
@@ -14,9 +15,10 @@ const useGetCategories = () => {
 			const { data: res } = await api.get("/product/category");
 			setCategories([{ name: "All" }, ...(res.data || [])]);
 		} catch (error) {
-			toast.error("Fetching categories failed", {
+			notify({
+				mode: "error",
+				title: "Fetching categories failed",
 				description: error?.response?.data?.message || error.message,
-				duration: 3000,
 			});
 			checkAuth(error?.response?.data?.status || error.status);
 		} finally {

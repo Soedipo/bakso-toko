@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { ConfirmModal } from "../../components/ConfirmModal";
+import { notify } from "../../libs/notify";
 
 const Register = () => {
 	const [loading, setLoading] = useState();
@@ -29,12 +30,12 @@ const Register = () => {
 			const { data: res } = await api.post("/auth/register", data);
 
 			if (res?.user) {
-				toast.success("Registered successfully");
+				notify({ mode: "success", description: "Registered successfully" });
 				reset();
 			}
 		} catch (error) {
 			setLoading(false);
-			toast.error(error?.response?.data?.message || error.message);
+			notify({ mode: "error", description: error?.response?.data?.message || error.message });
 		} finally {
 			setLoading(false);
 		}

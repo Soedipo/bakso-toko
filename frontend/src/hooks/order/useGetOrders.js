@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import api from "../../libs/apiCall";
 import { checkAuth } from "../../libs/utils";
+import { notify } from "../../libs/notify";
 
 export const useGetOrders = (initialFilters = {}) => {
 	const [filters, setFilters] = useState(initialFilters);
@@ -33,7 +34,7 @@ export const useGetOrders = (initialFilters = {}) => {
 				setMeta(data.pagination || {});
 			} catch (err) {
 				const msg = err?.response?.data?.message || "Failed to fetch orders.";
-				toast.error(msg);
+				notify({ mode: "error", description: msg });
 				setError(msg);
 			} finally {
 				setLoading(false);
@@ -88,10 +89,10 @@ export const useGetOrderDetail = (orderId) => {
 				if (data?.status === "success") {
 					setOrder(data.data);
 				} else {
-					toast.error("Order not found.");
+					notify({ mode: "error", description: "Order not found." });
 				}
 			} catch (err) {
-				toast.error(err?.response?.data?.message || "Failed to fetch order detail.");
+				notify({ mode: "error", description: err?.response?.data?.message || "Failed to fetch order detail." });
 			} finally {
 				setLoading(false);
 			}
@@ -129,10 +130,10 @@ export const useGetOrderSummary = (filters = {}) => {
 				if (data?.success) {
 					setSummary(data.data);
 				} else {
-					toast.error("Summary fetch unsuccessful");
+					notify({ mode: "error", description: "Summary fetch failed." });
 				}
 			} catch (error) {
-				toast.error(`Failed to fetch summary: ${error}`);
+				notify({ mode: "error", description: `Failed to fetch summary: ${error}` });
 				checkAuth(error?.response?.data?.status || error.status);
 			} finally {
 				setLoading(false);
@@ -165,10 +166,10 @@ export const useGetOrderSalesChartData = (filter = "week") => {
 					});
 					setChartData(formatted);
 				} else {
-					toast.error("Chart fetch unsuccessful");
+					notify({ mode: "error", description: "Chart fetch failed" });
 				}
 			} catch (error) {
-				toast.error(`Failed to fetch chart data: ${error}`);
+				notify({ mode: "error", description: `Failed to fetch chart data: ${error}` });
 				checkAuth(error?.response?.data?.status || error.status);
 			} finally {
 				setLoading(false);
@@ -202,10 +203,10 @@ export const useGetOrderSalesByPaymentMethodPieChartData = (filter = "", startDa
 					// normalize response into array of { key, value }
 					setChartData(data.data);
 				} else {
-					toast.error("Chart fetch unsuccessful");
+					notify({ mode: "error", description: "Chart fetch unsuccessful" });
 				}
 			} catch (error) {
-				toast.error(`Failed to fetch chart data: ${error}`);
+				notify({ mode: "error", description: `Failed to fetch chart data: ${error}` });
 				checkAuth(error?.response?.data?.status || error.status);
 			} finally {
 				setLoading(false);

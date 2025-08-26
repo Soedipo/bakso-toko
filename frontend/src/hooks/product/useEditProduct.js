@@ -2,6 +2,7 @@ import { useState } from "react";
 import api from "../../libs/apiCall";
 import { toast } from "sonner";
 import { checkAuth } from "../../libs/utils";
+import { notify } from "../../libs/notify";
 
 export const useEditProduct = ({ onSuccess, onClose, reset }) => {
 	const [loading, setLoading] = useState(false);
@@ -30,17 +31,20 @@ export const useEditProduct = ({ onSuccess, onClose, reset }) => {
 						headers: { "Content-Type": "multipart/form-data" },
 					});
 				} catch (imageErr) {
-					toast.error("Failed to upload image: " + (imageErr?.response?.data?.message || imageErr.message));
+					notify({
+						mode: "error",
+						description: "Failed to upload image: " + (imageErr?.response?.data?.message || imageErr.message),
+					});
 					return;
 				}
 			}
 
-			toast.success("Product updated successfully");
+			notify({ mode: "success", description: "Product updated successfully" });
 			onSuccess?.(res.data);
 			reset?.();
 			onClose?.();
 		} catch (error) {
-			toast.error(error?.response?.data?.message || error.message);
+			notify({ mode: "error", description: error?.response?.data?.message || error.message });
 			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
 			setLoading(false);

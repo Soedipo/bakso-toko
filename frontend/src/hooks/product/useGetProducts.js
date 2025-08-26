@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { checkAuth } from "../../libs/utils";
 import { toast } from "sonner";
 import api from "../../libs/apiCall";
+import { notify } from "../../libs/notify";
 
 const useGetProducts = () => {
 	const [products, setProducts] = useState([]);
@@ -14,9 +15,10 @@ const useGetProducts = () => {
 			const { data: res } = await api.get("/product");
 			setProducts(res.data || []);
 		} catch (error) {
-			toast.error("Fetching products failed", {
+			notify({
+				mode: "error",
+				title: "Fetching products failed",
 				description: error?.response?.data?.message || error.message,
-				duration: 3000,
 			});
 			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
