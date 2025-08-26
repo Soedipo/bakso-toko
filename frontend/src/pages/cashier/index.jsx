@@ -40,7 +40,7 @@ const Cashier = () => {
 	};
 
 	const handlePointerUp = () => {
-		if (dragOffset > 100) {
+		if (dragOffset > 250) {
 			// threshold: if dragged down more than 100px, close
 			setMenuOpen(false);
 		}
@@ -186,15 +186,9 @@ const Cashier = () => {
 							}`}
 							style={{
 								touchAction: "none", // prevents browser scrolling interfering with drag
-								transform: `translateY(${menuOpen ? dragOffset : 100}%)`,
-								transition: dragStartY === null ? "transform 0.5s ease" : "none",
+								transform: `translateY(${menuOpen ? dragOffset + "px" : 100 + "%"})`,
+								transition: dragStartY === null ? "transform 0.4s ease" : "transform 0.05s ease",
 							}}
-							// onMouseDown={handlePointerDown}
-							// onMouseMove={handlePointerMove}
-							// onMouseUp={handlePointerUp}
-							// onTouchStart={handlePointerDown}
-							// onTouchMove={handlePointerMove}
-							// onTouchEnd={handlePointerUp}
 							onPointerDown={handlePointerDown}
 							onPointerMove={handlePointerMove}
 							onPointerUp={handlePointerUp}
