@@ -72,11 +72,6 @@ export const SideNav = () => {
 							onClick={() => setMobileOpen(false)} // close on mobile click
 						/>
 					))}
-					<li>
-						<button onClick={onLogout} className="w-full text-left px-2 py-1 rounded hover:bg-zinc-700">
-							Logout
-						</button>
-					</li>
 				</ul>
 			</div>
 

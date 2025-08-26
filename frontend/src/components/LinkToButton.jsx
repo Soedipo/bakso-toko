@@ -11,6 +11,7 @@ export const LinkToButton = ({
 	variant = "custom", // "navbar" or "custom"
 	allowedRoles = [], // array of role names, e.g., ["admin"]
 	icon = null, // icon consist of name & color e.g., {name: "icon-name", color: "icon-color"}
+	onClick,
 }) => {
 	const location = useLocation();
 	const { user, signOut } = useStore((state) => state);
@@ -36,7 +37,7 @@ export const LinkToButton = ({
 
 	return (
 		<>
-			<Link to={link} className={baseClasses}>
+			<Link to={link} className={baseClasses} onClick={onClick}>
 				{icon && <FontAwesomeIcon icon={icon.name} className={`${icon.color}`} />}
 				{title}
 			</Link>
