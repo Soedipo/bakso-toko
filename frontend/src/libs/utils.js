@@ -22,10 +22,40 @@ export const filterProducts = (products, selectedCategory, searchTerm) => {
 		.sort((a, b) => a.name.localeCompare(b.name));
 };
 
-export const formatCurrency = (amount, currency) => {
+export const formatCurrency = (amount, currency, { compact = false } = {}) => {
+	if (compact) {
+		// Handle compact format (K/M/B)
+		const absAmount = Math.abs(amount);
+		let formatted = amount;
+
+		if (absAmount >= 1_000_000_000) {
+			formatted = (amount / 1_000_000_000).toFixed(2) + "B";
+		} else if (absAmount >= 1_000_000) {
+			formatted = (amount / 1_000_000).toFixed(2) + "M";
+		} else if (absAmount >= 1_000) {
+			formatted = (amount / 1_000).toFixed(2) + "K";
+		} else {
+			formatted = amount.toFixed(2);
+		}
+
+		// Add currency symbol only (no full locale formatting)
+		const symbol = new Intl.NumberFormat("id-ID", {
+			style: "currency",
+			currency,
+			currencyDisplay: "narrowSymbol",
+			minimumFractionDigits: 0,
+			maximumFractionDigits: 0,
+		})
+			.formatToParts(1)
+			.find((p) => p.type === "currency").value;
+
+		return symbol + formatted;
+	}
+
+	// ✅ Default full format
 	return new Intl.NumberFormat("id-ID", {
 		style: "currency",
-		currency: currency,
+		currency,
 		minimumFractionDigits: 2,
 		maximumFractionDigits: 2,
 	}).format(amount);

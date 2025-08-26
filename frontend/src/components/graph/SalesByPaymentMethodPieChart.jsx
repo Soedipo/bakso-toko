@@ -30,15 +30,27 @@ export default function SalesByPaymentMethodPieChart() {
 		color: COLORS[i % COLORS.length], // cycle through colors
 	}));
 
-	const RADIAN = Math.PI / 180;
-	const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+	const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, value, name }) => {
+		if (!percent || percent === 0) return null;
+
+		// ✅ Special case: 100% slice → show in center
+		if (percent === 1) {
+			return (
+				<text x={cx} y={cy} fill="white" fontWeight="bold" textAnchor="middle" dominantBaseline="central">
+					{`${formatCurrency(value, "IDR", { compact: true })}`}
+				</text>
+			);
+		}
+
+		// ✅ Normal slices
+		const RADIAN = Math.PI / 180;
 		const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-		const x = cx + radius * Math.cos(-(midAngle ?? 0) * RADIAN);
-		const y = cy + radius * Math.sin(-(midAngle ?? 0) * RADIAN);
+		const x = cx + radius * Math.cos(-midAngle * RADIAN);
+		const y = cy + radius * Math.sin(-midAngle * RADIAN);
 
 		return (
-			<text x={x} y={y} fill="white" textAnchor={"middle"} dominantBaseline="central">
-				{`${((percent ?? 1) * 100).toFixed(0)}%`}
+			<text x={x} y={y} fill="white" fontWeight="bold" textAnchor="middle" dominantBaseline="central">
+				{`${formatCurrency(value, "IDR", { compact: true })}`}
 			</text>
 		);
 	};
