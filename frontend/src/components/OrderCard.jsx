@@ -74,16 +74,16 @@ export default function OrderCard({
 		<>
 			<div className="bg-white rounded-2xl shadow-md p-4 w-full max-w-sm space-y-3 text-sm font-medium text-gray-800">
 				{/* Header */}
-				<div className="flex items-center justify-between">
-					<div className="flex flex-col items-start">
-						<div className="text-2xl">{orderNumber}</div>
-						<div className="text-xs text-gray-500">{type}</div>
-					</div>
-					<div className="flex flex-col space-y-3 items-end text-xs text-gray-500 font-normal">
+				<div className="flex flex-col space-y-3">
+					<div className="flex items-center justify-between">
+						<div className="font-bold text-xl">{orderNumber}</div>
 						<div className={clsx("text-xs px-3 py-1 rounded-full font-semibold", statusVariants[status])}>
 							{statuses[status]}
 						</div>
-						<div>{date}</div>
+					</div>
+					<div className="flex items-center justify-between text-xs text-gray-500">
+						<div className="font-semibold">{type}</div>
+						<div className="font-semibold">{date}</div>
 					</div>
 				</div>
 
@@ -123,11 +123,17 @@ export default function OrderCard({
 
 					{showDetails &&
 						items.slice(3).map((item, idx) => (
-							<div key={`extra-${idx}`} className="flex justify-between py-1 animate-fade-in">
-								<span className="truncate w-2/5">{item.name}</span>
-								<span className="w-1/5 text-center">x{item.qty}</span>
-								<span className="w-1/3 text-right">{item.price}</span>
-							</div>
+							<>
+								<div key={`extra-${idx}`} className="flex justify-between py-1 animate-fade-in">
+									<span className="truncate w-2/5">{item.name}</span>
+									<span className="w-1/5 text-center">x{item.qty}</span>
+									<span className="w-1/3 text-right">{item.price}</span>
+								</div>
+								<div className="text-gray-400">
+									<FontAwesomeIcon icon={faPenToSquare} className="mr-2" />
+									<span className="w-1/3 text-right">{item.note}</span>
+								</div>
+							</>
 						))}
 				</div>
 

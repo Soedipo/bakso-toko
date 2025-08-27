@@ -206,7 +206,7 @@ function OrderList() {
 					</div>
 
 					{/* Order grid */}
-					<div className="w-full grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-6">
+					<div className="w-full grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-6 items-start">
 						{orderList !== null &&
 							orderList
 								.filter(
