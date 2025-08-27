@@ -82,7 +82,7 @@ export default function Table({
 								key={key}
 								className={clsx(
 									width, // ✅ matches header width
-									"px-4 py-3 border-zinc-600 flex items-center"
+									"px-4 py-3 border-zinc-600 flex items-center overflow-hidden"
 								)}
 							>
 								{content ?? "-"}
