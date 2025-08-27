@@ -8,10 +8,12 @@ const DatePickerInput = forwardRef(({ value, onClick }, ref) => (
 	<div
 		onClick={onClick}
 		ref={ref}
-		className="flex items-center border rounded px-3 py-2 w-56 cursor-pointer bg-white "
+		className="flex items-center border rounded px-3 py-2 w-full cursor-pointer bg-white"
 	>
 		<FontAwesomeIcon icon={faCalendar} className="text-gray-400 mr-2" />
-		<span className={`flex w-full text-sm ${value ? "text-gray-800" : "text-gray-400 justify-center"}`}>{value || "Select date range"}</span>
+		<span className={`flex w-full text-sm ${value ? "text-gray-800" : "text-gray-400 justify-center"}`}>
+			{value || "Select date range"}
+		</span>
 	</div>
 ));
 
@@ -43,7 +45,7 @@ export default function DateRangePicker({ startDate, endDate, onDateChange }) {
 				const [startDate, endDate] = dates;
 				onDateChange({ startDate: formatLocalDate(startDate) || "", endDate: formatLocalDate(endDate) || "" });
 			}}
-			customInput={<DatePickerInput placeholder={"Select date range"} value={getDisplayValue()} />}
+			customInput={<DatePickerInput value={getDisplayValue()} />}
 		/>
 	);
 }

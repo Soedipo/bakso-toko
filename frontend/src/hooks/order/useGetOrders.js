@@ -52,6 +52,7 @@ export const useGetOrders = (initialFilters = {}) => {
 				const msg = err?.response?.data?.message || "Failed to fetch orders.";
 				notify({ mode: "error", description: msg });
 				setError(msg);
+				checkAuth(error?.response?.data?.status || error.status);
 			} finally {
 				setLoading(false);
 			}

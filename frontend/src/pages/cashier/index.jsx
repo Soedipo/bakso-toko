@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { ItemList } from "../../components/ItemList";
 import { FilterButtons } from "../../components/FilterButtons";
 import { SearchBar } from "../../components/SearchBar";
 import { Cart } from "../../components/Cart";
@@ -121,7 +120,7 @@ const Cashier = () => {
 
 			<main className="flex flex-1 flex-col md:flex-row gap-4 p-2 md:p-4 overflow-hidden relative">
 				{/* Product List */}
-				<section className="flex flex-col w-full md:w-7/12 lg:w-11/12 bg-white rounded shadow p-2 md:p-4 overflow-y-auto">
+				<section className="flex flex-col w-full md:w-7/12 lg:w-11/12 md:bg-white md:rounded md:shadow p-2 md:p-4 overflow-y-auto">
 					<h2 className="text-lg font-semibold mb-2">Items</h2>
 					<FilterButtons
 						categories={categories.map((cat) => cat.name)}
@@ -137,7 +136,11 @@ const Cashier = () => {
 								<span>Loading products...</span>
 							</div>
 						) : filteredItems.length > 0 ? (
-							<ItemList items={filteredItems} onAdd={addToCart} className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3" />
+							<div className={`grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3`}>
+								{filteredItems?.map((item) => (
+									<ItemCard key={item.uuid} item={item} onAdd={addToCart} size="lg" />
+								))}
+							</div>
 						) : (
 							<p>No products found.</p>
 						)}

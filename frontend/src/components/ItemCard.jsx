@@ -20,8 +20,8 @@ export const ItemCard = ({ item, onAdd, className = "" }) => {
 			)}
 			<div className="flex flex-col flex-1 overflow-hidden">
 				<div className="text-sm sm:text-base font-semibold text-gray-900 truncate">{item.name}</div>
-				<div className="text-xs sm:text-sm text-gray-500 line-clamp-2 mb-1">{item.description}</div>
-				<div className="text-sm font-medium text-green-700 mb-2">{formatCurrency(item.price, "IDR")}</div>
+				<div className="mb-1 text-xs sm:text-sm text-gray-500 truncate line-clamp-2">{item.description}</div>
+				<div className="mb-2 text-sm font-medium text-green-700">{formatCurrency(item.price, "IDR")}</div>
 				<div className="mt-auto">
 					<Button variant="success" size="sm" onClick={() => onAdd(item)}>
 						Add
