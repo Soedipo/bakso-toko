@@ -83,6 +83,9 @@ export const getOrders = async (req, res) => {
 			cashier_name,
 			order_status_id,
 			payment_method_id,
+			order_number,
+			product_name, // ✅ new
+			order_type_id, // ✅ new
 		} = req.query;
 
 		const conditions = [];
@@ -103,6 +106,12 @@ export const getOrders = async (req, res) => {
 			conditions.push(`o."createdat" <= $${values.length}::date + INTERVAL '1 day' - INTERVAL '1 second'`);
 		}
 
+		// Order number filter
+		if (order_number) {
+			values.push(`%${req.query.order_number}%`);
+			conditions.push(`o.order_number ILIKE $${values.length}`);
+		}
+
 		// Cashier name filter
 		if (cashier_name) {
 			values.push(`%${cashier_name}%`);
@@ -115,10 +124,30 @@ export const getOrders = async (req, res) => {
 			conditions.push(`o.order_status_id = $${values.length}`);
 		}
 
-		// Order method ID filter
+		// Payment method ID filter
 		if (payment_method_id) {
 			values.push(payment_method_id);
 			conditions.push(`o.payment_method_id = $${values.length}`);
+		}
+
+		// Order type filter
+		if (order_type_id) {
+			values.push(order_type_id);
+			conditions.push(`o.order_type_id = $${values.length}`);
+		}
+
+		// Product name filter
+		if (product_name) {
+			values.push(`%${product_name}%`);
+			conditions.push(`
+				EXISTS (
+					SELECT 1 
+					FROM orderss_productss op2
+					JOIN productss pr2 ON pr2.id = op2.product_id
+					WHERE op2.order_id = o.id
+					AND pr2.name ILIKE $${values.length}
+				)
+			`);
 		}
 
 		const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
@@ -153,11 +182,12 @@ export const getOrders = async (req, res) => {
 				o."createdat",
 				COUNT(op.id) AS total_items
 			FROM orderss o
-			LEFT JOIN orderss_productss op ON op.order_id = o.id
-			LEFT JOIN orderss_statusess ps ON o.order_status_id = ps.id
-			LEFT JOIN orderss_typess ot ON o.order_type_id = ot.id
-			LEFT JOIN paymentss_methodss pm ON o.payment_method_id = pm.id
-			LEFT JOIN userss u ON o.created_by = u.id
+				LEFT JOIN orderss_productss op ON op.order_id = o.id
+				LEFT JOIN productss pr ON pr.id = op.product_id
+				LEFT JOIN orderss_statusess ps ON o.order_status_id = ps.id
+				LEFT JOIN orderss_typess ot ON o.order_type_id = ot.id
+				LEFT JOIN paymentss_methodss pm ON o.payment_method_id = pm.id
+				LEFT JOIN userss u ON o.created_by = u.id
 			${whereClause}
 			GROUP BY o.id, ps.name, pm.name, u.name, ot.name
 			ORDER BY o."createdat" ${orderBy}

@@ -2,9 +2,7 @@ import React, { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAdd, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { ConfirmModal } from "../ConfirmModal";
-import { TableColumn } from "../TableColumn";
 import { LoadingSpinner } from "../LoadingSpinner";
-import { TableRow } from "../TableRow";
 import Table from "../Table";
 
 export const CrudListPage = ({

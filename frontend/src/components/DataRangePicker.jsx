@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCalendar } from "@fortawesome/free-solid-svg-icons";
+import { faCalendar, faClose, faXmarkCircle } from "@fortawesome/free-solid-svg-icons";
 import DatePicker from "react-datepicker";
 
 // Custom input component
@@ -10,10 +10,10 @@ const DatePickerInput = forwardRef(({ value, onClick }, ref) => (
 		ref={ref}
 		className="flex items-center border rounded px-3 py-2 w-full cursor-pointer bg-white"
 	>
-		<FontAwesomeIcon icon={faCalendar} className="text-gray-400 mr-2" />
-		<span className={`flex w-full text-sm ${value ? "text-gray-800" : "text-gray-400 justify-center"}`}>
+		<div className={`flex w-full text-sm items-center ${value ? "text-gray-800" : "text-gray-400 justify-center"}`}>
+			<FontAwesomeIcon icon={faCalendar} className="text-gray-400 mr-2" />
 			{value || "Select date range"}
-		</span>
+		</div>
 	</div>
 ));
 

@@ -15,8 +15,9 @@ import { Toaster } from "sonner";
 import AdminLayout from "./components/AdminLayout";
 import ProtectedRoot from "./components/routes/ProtectedRoot";
 import RoleRoute from "./components/routes/RoleRoute";
-import OrderList from "./pages/cashier/orderList";
+
 import CashierLayout from "./components/layout/CashierLayout";
+import OrderList from "./pages/cashier/OrderList";
 
 const RoleRedirect = () => {
 	const { user } = useStore((state) => state);

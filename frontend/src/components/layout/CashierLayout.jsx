@@ -11,6 +11,14 @@ export default function CashierLayout({ children }) {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const isMd = useMediaQuery("(min-width: 768px)");
 
+	const navLinks = [
+		{ link: "/dashboard", title: "Dashboard", roles: ["admin"] },
+		{ link: "/product", title: "Product", roles: ["admin"] },
+		{ link: "/category", title: "Category", roles: ["admin"] },
+		{ link: "/register", title: "Register Account", roles: ["admin"] },
+		{ link: "/cashier", title: "Go To Cashier", roles: ["admin", "cashier"] },
+	];
+
 	return (
 		<>
 			<div className="flex flex-col max-w-screen h-screen bg-gray-100">
@@ -23,21 +31,29 @@ export default function CashierLayout({ children }) {
 							}`}
 						>
 							<Button
-								variant="danger"
+								variant="custom"
 								size="md"
-								className="rounded-xl shadow"
+								className={`rounded-xl gap-2 ${
+									location.pathname === "/cashier"
+										? "scale-110 bg-indigo-500 text-white"
+										: "scale-95 opacity-70 bg-transparent text-inherit"
+								}`}
 								onClick={() => navigate("/cashier", { replace: true })}
 							>
-								Cashier
+								<FontAwesomeIcon icon={faCashRegister} /> Cashier
 							</Button>
 
 							<Button
-								variant="success"
+								variant="custom"
 								size="md"
-								className="rounded-xl shadow"
+								className={`rounded-xl gap-2 ${
+									location.pathname === "/order-list"
+										? "scale-110 bg-indigo-500 text-white"
+										: "scale-95 opacity-70 bg-transparent text-inherit"
+								}`}
 								onClick={() => navigate("/order-list", { replace: true })}
 							>
-								Order List
+								<FontAwesomeIcon icon={faClipboardList} /> Order List
 							</Button>
 
 							<Button
@@ -95,7 +111,7 @@ export default function CashierLayout({ children }) {
 				{children}
 
 				<footer className="p-2 text-center text-gray-600 text-xs bg-gray-200 shadow-inner">
-					© {new Date().getFullYear()} Kasir System. All rights reserved.
+					© {new Date().getFullYear()} Pondok Jajanan. All rights reserved.
 				</footer>
 			</div>
 		</>

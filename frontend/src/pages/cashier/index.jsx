@@ -21,7 +21,7 @@ const Cashier = () => {
 	const navigate = useNavigate();
 	const { categories, loadingFilter } = useGetCategories();
 	const { products, loadingProduct } = useGetProducts();
-	const { createOrder, loading: loadingOrder } = useCreateOrder({ onSuccess: () => setCartItems([]) });
+	const { createOrder, loading: loadingCreateOrder } = useCreateOrder({ onSuccess: () => setCartItems([]) });
 
 	const [filteredItems, setFilteredItems] = useState([]);
 	const [cartItems, setCartItems] = useState([]);

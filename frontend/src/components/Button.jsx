@@ -37,7 +37,7 @@ export const Button = ({
 
 	const sizes = {
 		sm: "px-3 py-1 text-sm",
-		md: "px-4 py-2 text-base",
+		md: "px-2 py-1 lg:px-4 md:py-2 text-sm lg:text-base",
 		lg: "px-5 py-3 text-lg",
 		xl: "px-6 py-4 text-xl",
 		xxl: "px-8 py-5 text-2xl",

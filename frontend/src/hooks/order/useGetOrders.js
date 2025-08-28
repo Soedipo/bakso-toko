@@ -48,8 +48,8 @@ export const useGetOrders = (initialFilters = {}) => {
 
 				setOrders(data.data || []);
 				setMeta(data.pagination || {});
-			} catch (err) {
-				const msg = err?.response?.data?.message || "Failed to fetch orders.";
+			} catch (error) {
+				const msg = error?.response?.data?.message || "Failed to fetch orders.";
 				notify({ mode: "error", description: msg });
 				setError(msg);
 				checkAuth(error?.response?.data?.status || error.status);
@@ -108,8 +108,9 @@ export const useGetOrderDetail = (orderId) => {
 				} else {
 					notify({ mode: "error", description: "Order not found." });
 				}
-			} catch (err) {
-				notify({ mode: "error", description: err?.response?.data?.message || "Failed to fetch order detail." });
+			} catch (error) {
+				notify({ mode: "error", description: error?.response?.data?.message || "Failed to fetch order detail." });
+				checkAuth(error?.response?.data?.status || error.status);
 			} finally {
 				setLoading(false);
 			}

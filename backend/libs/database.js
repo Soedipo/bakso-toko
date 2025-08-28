@@ -30,6 +30,6 @@ export const pool = new Pool({
 	user: process.env.DB_USERNAME,
 	password: process.env.DB_PASSWORD,
 	idleTimeoutMillis: 30000, // Close idle clients after 30 seconds
-	connectionTimeoutMillis: 2000, // Return an error after 2 seconds if connection could not be established
+	connectionTimeoutMillis: 15000, // Return an error after 2 seconds if connection could not be established
 	ssl: sslConfig, // Use SSL if specified in environment variables
 });

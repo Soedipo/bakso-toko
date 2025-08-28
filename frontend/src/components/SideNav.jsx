@@ -8,14 +8,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars, faTimes } from "@fortawesome/free-solid-svg-icons";
 
 export const SideNav = () => {
-	const navigate = useNavigate();
-	const { user, signOut } = useStore((state) => state);
 	const [mobileOpen, setMobileOpen] = useState(false);
-
-	const onLogout = () => {
-		signOut();
-		localStorage.removeItem("user");
-	};
 
 	const toggleMobile = () => setMobileOpen((prev) => !prev);
 

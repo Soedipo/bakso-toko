@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 //
-import { ProductList } from "../../components/ProductList";
 import { productFields } from "../../constants/product";
 import { ProductFormModal } from "../../components/ProductFormModal";
 //
