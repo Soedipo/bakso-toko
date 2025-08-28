@@ -16,7 +16,7 @@ import { useCreateOrder } from "../../hooks/order/useCreateOrder";
 import { useNavigate } from "react-router-dom";
 import { ItemCard } from "../../components/ItemCard";
 import { useMediaQuery } from "../../hooks/libs/useMediaQuery";
-import { Drawer } from "../../components/Drawer";
+import { BottomDrawer } from "../../components/Drawer";
 
 const Cashier = () => {
 	const navigate = useNavigate();
@@ -161,7 +161,7 @@ const Cashier = () => {
 						</button>
 
 						{/* Mobile Cart Drawer */}
-						<Drawer show={menuOpen} onClose={() => setMenuOpen(false)}>
+						<BottomDrawer show={menuOpen} onClose={() => setMenuOpen(false)}>
 							<Cart
 								cartItems={cartItems}
 								onAddQty={addQty}
@@ -183,7 +183,7 @@ const Cashier = () => {
 								selectedMethod={selectedMethod}
 								setSelectedMethod={setSelectedMethod}
 							/>
-						</Drawer>
+						</BottomDrawer>
 					</>
 				)}
 			</main>

@@ -11,7 +11,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilter, faLeftLong, faRightLong } from "@fortawesome/free-solid-svg-icons";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { useMediaQuery } from "../../hooks/libs/useMediaQuery";
-import { Drawer } from "../../components/Drawer";
+import { BottomDrawer } from "../../components/Drawer";
 
 function OrderList() {
 	const isMd = useMediaQuery("(min-width: 768px)");
@@ -201,7 +201,7 @@ function OrderList() {
 									</div>
 								)
 							) : (
-								<Drawer show={showFilters} onClose={() => setShowFilters(false)}>
+								<BottomDrawer show={showFilters} onClose={() => setShowFilters(false)}>
 									<div className="px-4 pb-6 space-y-4">
 										<SearchBar
 											value={draftFilters.order_number}
@@ -248,7 +248,7 @@ function OrderList() {
 											</Button>
 										</div>
 									</div>
-								</Drawer>
+								</BottomDrawer>
 							)}
 						</div>
 					</div>

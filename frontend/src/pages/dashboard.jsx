@@ -11,6 +11,7 @@ import SalesLineChart from "../components/graph/SalesLineChart";
 import Table from "../components/Table";
 import SalesByPaymentMethodPieChart from "../components/graph/SalesByPaymentMethodPieChart";
 import { useSearchParams } from "react-router-dom";
+import { BottomDrawer } from "../components/Drawer";
 
 const Dashboard = () => {
 	const [selectedIds, setSelectedIds] = useState([]);
@@ -152,16 +153,8 @@ const Dashboard = () => {
 					</button>
 				</div>
 
-				{/* Filters Bubble */}
-				<div className="relative">
-					<div
-						className={clsx(
-							"absolute right-0 z-50 mt-2 w-[calc(100vw-13rem)] sm:w-80 lg:w-[48rem] bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl p-4 text-sm text-zinc-300 transition-all duration-300 ease-out origin-top",
-							showFilter
-								? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
-								: "opacity-0 scale-95 -translate-y-2 pointer-events-none"
-						)}
-					>
+				<BottomDrawer show={showFilter} onClose={() => setShowFilter(false)}>
+					<div className="px-4 pb-6 space-y-4">
 						<div className={clsx("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4")}>
 							{/* Cashier Name */}
 							<div className="sm:col-span-2 lg:col-span-1 flex flex-col">
@@ -169,7 +162,7 @@ const Dashboard = () => {
 								<input
 									type="text"
 									placeholder="e.g. John"
-									className="bg-zinc-700 text-white rounded px-2 py-1"
+									className="bg-zinc-200 text-gray-500 rounded px-2 py-1"
 									value={draftFilters.cashier_name || ""}
 									onChange={(e) => setDraftFilters((prev) => ({ ...prev, cashier_name: e.target.value }))}
 								/>
@@ -180,7 +173,7 @@ const Dashboard = () => {
 								<label className="mb-1">Start Date</label>
 								<input
 									type="date"
-									className="bg-zinc-700 text-white rounded px-2 py-1"
+									className="bg-zinc-200 text-gray-500 rounded px-2 py-1"
 									value={draftFilters.startDate}
 									onChange={(e) => setDraftFilters((prev) => ({ ...prev, startDate: e.target.value }))}
 								/>
@@ -189,7 +182,7 @@ const Dashboard = () => {
 								<label className="mb-1">End Date</label>
 								<input
 									type="date"
-									className="bg-zinc-700 text-white rounded px-2 py-1"
+									className="bg-zinc-200 text-gray-500 rounded px-2 py-1"
 									value={draftFilters.endDate || ""}
 									onChange={(e) => setDraftFilters((prev) => ({ ...prev, endDate: e.target.value }))}
 								/>
@@ -199,7 +192,7 @@ const Dashboard = () => {
 							<div className="flex flex-col">
 								<label className="mb-1">Payment Method</label>
 								<select
-									className="bg-zinc-700 text-white rounded px-2 py-1"
+									className="bg-zinc-200 text-gray-500 rounded px-2 py-1"
 									value={draftFilters.payment_method_id || ""}
 									onChange={(e) => setDraftFilters((prev) => ({ ...prev, payment_method_id: e.target.value }))}
 								>
@@ -213,7 +206,7 @@ const Dashboard = () => {
 							<div className="flex flex-col">
 								<label className="mb-1">Status</label>
 								<select
-									className="bg-zinc-700 text-white rounded px-2 py-1"
+									className="bg-zinc-200 text-gray-500 rounded px-2 py-1"
 									value={draftFilters.order_status_id || ""}
 									onChange={(e) => setDraftFilters((prev) => ({ ...prev, order_status_id: e.target.value }))}
 								>
@@ -226,15 +219,17 @@ const Dashboard = () => {
 						</div>
 						{/* Buttons */}
 						<div className="flex w-full gap-2 justify-end mt-3">
-							<button className="bg-green-600 hover:bg-green-700 text-white px-4 py-1 rounded" onClick={onApplyFilter}>
+							<button className="bg-green-600 hover:bg-green-700 text-gray-500 px-4 py-1 rounded" onClick={onApplyFilter}>
 								Apply
 							</button>
-							<button className="bg-zinc-600 hover:bg-zinc-700 text-white px-4 py-1 rounded" onClick={onResetFilter}>
+							<button className="bg-zinc-600 hover:bg-zinc-200 text-gray-500 px-4 py-1 rounded" onClick={onResetFilter}>
 								Reset
 							</button>
 						</div>
 					</div>
-				</div>
+				</BottomDrawer>
+
+				{/* Filters Bubble */}
 
 				{/* Table */}
 				<Table
