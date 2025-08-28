@@ -57,7 +57,7 @@ export const AccountBubble = ({ absoluteRight = true }) => {
 				className="flex max-w-32 items-center gap-2 p-3 hover:opacity-80 active:opacity-65 rounded transition-opacity duration-300"
 			>
 				<FontAwesomeIcon icon={faUserCircle} className="text-2xl text-white" />
-				<p className="font-medium text-xl text-white truncate">{user.username}</p>
+				<p className="font-medium text-xl text-white truncate hidden sm:block">{user.username}</p>
 			</button>
 
 			{open && (
