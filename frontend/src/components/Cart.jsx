@@ -79,9 +79,9 @@ export const Cart = ({
 			)}
 
 			{/* Total */}
-			<div className="flex h-[15%] justify-between items-center">
-				<div className="mt-4 2xl:text-xl xl:text-lg text-base font-semibold">Total: </div>
-				<div className="mt-4 2xl:text-xl xl:text-lg text-base font-semibold">{formatCurrency(total, "IDR")}</div>
+			<div className="flex my-4 sm:h-[15%] justify-between items-center">
+				<div className="2xl:text-xl xl:text-lg text-base font-semibold">Total: </div>
+				<div className="2xl:text-xl xl:text-lg text-base font-semibold">{formatCurrency(total, "IDR")}</div>
 			</div>
 
 			{/* Payment Method */}
@@ -97,11 +97,11 @@ export const Cart = ({
 			</div>
 
 			{/* Checkout Button */}
-			<div className="flex flex-col justify-end h-[15%]">
+			<div className="flex flex-col mt-3 justify-end sm:h-[15%]">
 				<Button
 					variant="primary"
 					size="md"
-					className="w-full mt-3 cursor-pointer"
+					className="w-full cursor-pointer"
 					onClick={onCheckout}
 					leftIcon={<FontAwesomeIcon icon={faShoppingCart} />}
 					disabled={cartItems.length === 0}
