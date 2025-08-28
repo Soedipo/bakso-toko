@@ -11,6 +11,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilter, faLeftLong, faRightLong } from "@fortawesome/free-solid-svg-icons";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { useMediaQuery } from "../../hooks/libs/useMediaQuery";
+import { Drawer } from "../../components/Drawer";
 
 function OrderList() {
 	const isMd = useMediaQuery("(min-width: 768px)");
@@ -79,28 +80,6 @@ function OrderList() {
 	} = useGetOrders(draftFilters);
 
 	const [orderList, setOrderList] = useState([]);
-
-	// Drawer states for mobile filter
-	const [dragStartY, setDragStartY] = useState(null);
-	const [dragOffset, setDragOffset] = useState(0);
-
-	const handlePointerDown = (e) => {
-		setDragStartY(e.clientY);
-	};
-
-	const handlePointerMove = (e) => {
-		if (dragStartY !== null) {
-			setDragOffset(Math.max(0, e.clientY - dragStartY));
-		}
-	};
-
-	const handlePointerUp = () => {
-		if (dragOffset > 100) {
-			setShowFilters(false);
-		}
-		setDragStartY(null);
-		setDragOffset(0);
-	};
 
 	// ✅ Format orders for UI
 	useEffect(() => {
@@ -175,50 +154,101 @@ function OrderList() {
 							</div>
 
 							{/* Filters Dropdown Desktop Table only */}
-							{isMd && showFilters && (
-								<div className="absolute top-8 right-0 mt-2 w-64 bg-white border rounded-lg shadow-xl p-3 z-50">
-									<SearchBar
-										value={draftFilters.order_number}
-										onChange={(v) => setDraftFilters((prev) => ({ ...prev, order_number: v }))}
-										placeholder="Search Order Number"
-										className="mb-3"
-									/>
+							{isMd ? (
+								showFilters && (
+									<div className="absolute top-8 right-0 mt-2 w-64 bg-white border rounded-lg shadow-xl p-3 z-50">
+										<SearchBar
+											value={draftFilters.order_number}
+											onChange={(v) => setDraftFilters((prev) => ({ ...prev, order_number: v }))}
+											placeholder="Search Order Number"
+											className="mb-3"
+										/>
 
-									<SearchBar
-										value={draftFilters.product_name}
-										onChange={(v) => setDraftFilters((prev) => ({ ...prev, product_name: v }))}
-										placeholder="Search Product"
-										className="mb-3"
-									/>
+										<SearchBar
+											value={draftFilters.product_name}
+											onChange={(v) => setDraftFilters((prev) => ({ ...prev, product_name: v }))}
+											placeholder="Search Product"
+											className="mb-3"
+										/>
 
-									<div className="mb-3">
-										<select
-											value={draftFilters.order_type_id}
-											onChange={(e) => setDraftFilters((prev) => ({ ...prev, order_type_id: e.target.value }))}
-											className="border rounded px-2 py-2 w-full text-sm"
-										>
-											<option value="">All Order Types</option>
-											<option value="1">Dine-In</option>
-											<option value="2">Takeaway</option>
-										</select>
+										<div className="mb-3">
+											<select
+												value={draftFilters.order_type_id}
+												onChange={(e) => setDraftFilters((prev) => ({ ...prev, order_type_id: e.target.value }))}
+												className="border rounded px-2 py-2 w-full text-sm"
+											>
+												<option value="">All Order Types</option>
+												<option value="1">Dine-In</option>
+												<option value="2">Takeaway</option>
+											</select>
+										</div>
+
+										<div className="flex justify-end gap-2">
+											<Button variant="danger" size="sm" onClick={() => setDraftFilters(defaultFilters)}>
+												Reset
+											</Button>
+											<Button
+												variant="primary"
+												size="sm"
+												onClick={() => {
+													setOrderFilter(draftFilters); // ✅ Apply here
+													setShowFilters(false);
+												}}
+											>
+												Apply
+											</Button>
+										</div>
 									</div>
+								)
+							) : (
+								<Drawer show={showFilters} onClose={() => setShowFilters(false)}>
+									<div className="px-4 pb-6 space-y-4">
+										<SearchBar
+											value={draftFilters.order_number}
+											onChange={(v) => setDraftFilters((prev) => ({ ...prev, order_number: v }))}
+											placeholder="Search Order Number"
+										/>
 
-									<div className="flex justify-end gap-2">
-										<Button variant="danger" size="sm" onClick={() => setDraftFilters(defaultFilters)}>
-											Reset
-										</Button>
-										<Button
-											variant="primary"
-											size="sm"
-											onClick={() => {
-												setOrderFilter(draftFilters); // ✅ Apply here
-												setShowFilters(false);
-											}}
-										>
-											Apply
-										</Button>
+										<SearchBar
+											value={draftFilters.product_name}
+											onChange={(v) => setDraftFilters((prev) => ({ ...prev, product_name: v }))}
+											placeholder="Search Product"
+										/>
+
+										<div>
+											<select
+												value={draftFilters.order_type_id}
+												onChange={(e) =>
+													setDraftFilters((prev) => ({
+														...prev,
+														order_type_id: e.target.value,
+													}))
+												}
+												className="border rounded px-3 py-2 w-full text-sm"
+											>
+												<option value="">All Order Types</option>
+												<option value="1">Dine-In</option>
+												<option value="2">Takeaway</option>
+											</select>
+										</div>
+
+										<div className="flex justify-end gap-2">
+											<Button variant="danger" size="sm" onClick={() => setDraftFilters(defaultFilters)}>
+												Reset
+											</Button>
+											<Button
+												variant="primary"
+												size="sm"
+												onClick={() => {
+													setOrderFilter(draftFilters);
+													setShowFilters(false);
+												}}
+											>
+												Apply
+											</Button>
+										</div>
 									</div>
-								</div>
+								</Drawer>
 							)}
 						</div>
 					</div>
@@ -264,77 +294,6 @@ function OrderList() {
 					</div>
 				</div>
 			</div>
-
-			{/* Filter Drawer (Mobile only) */}
-			{!isMd && (
-				<>
-					{showFilters && <div className="fixed inset-0 bg-black/40 z-20" onClick={() => setShowFilters(false)} />}
-					<div
-						className={`fixed inset-x-0 bottom-0 bg-white rounded-t-2xl shadow-lg transform transition-transform duration-300 z-30 md:hidden ${
-							showFilters ? "translate-y-0" : "translate-y-full"
-						}`}
-						style={{
-							touchAction: "none", // prevents browser scrolling interfering with drag
-							transform: `translateY(${showFilters ? dragOffset + "px" : "100%"})`,
-							transition: dragStartY === null ? "transform 0.4s ease" : "transform 0.05s ease",
-						}}
-						onPointerDown={handlePointerDown}
-						onPointerMove={handlePointerMove}
-						onPointerUp={handlePointerUp}
-					>
-						{/* Handle / Capsule */}
-						<div className="flex justify-center py-3">
-							<button
-								onClick={() => setShowFilters(false)}
-								className="w-12 h-1.5 bg-gray-400 rounded-full transition-transform active:scale-90"
-							/>
-						</div>
-
-						{/* Drawer Content */}
-						<div className="px-4 pb-6 space-y-4">
-							<SearchBar
-								value={draftFilters.order_number}
-								onChange={(v) => setDraftFilters((prev) => ({ ...prev, order_number: v }))}
-								placeholder="Search Order Number"
-							/>
-
-							<SearchBar
-								value={draftFilters.product_name}
-								onChange={(v) => setDraftFilters((prev) => ({ ...prev, product_name: v }))}
-								placeholder="Search Product"
-							/>
-
-							<div>
-								<select
-									value={draftFilters.order_type_id}
-									onChange={(e) => setDraftFilters((prev) => ({ ...prev, order_type_id: e.target.value }))}
-									className="border rounded px-3 py-2 w-full text-sm"
-								>
-									<option value="">All Order Types</option>
-									<option value="1">Dine-In</option>
-									<option value="2">Takeaway</option>
-								</select>
-							</div>
-
-							<div className="flex justify-end gap-2">
-								<Button variant="danger" size="sm" onClick={() => setDraftFilters(defaultFilters)}>
-									Reset
-								</Button>
-								<Button
-									variant="primary"
-									size="sm"
-									onClick={() => {
-										setOrderFilter(draftFilters); // ✅ Apply here
-										setShowFilters(false);
-									}}
-								>
-									Apply
-								</Button>
-							</div>
-						</div>
-					</div>
-				</>
-			)}
 		</main>
 	);
 }

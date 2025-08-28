@@ -9,13 +9,14 @@ import { filterProducts, formatCurrency } from "../../libs/utils";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { Button } from "../../components/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight, faShoppingCart } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRight, faL, faShoppingCart } from "@fortawesome/free-solid-svg-icons";
 import useGetCategories from "../../hooks/product/useGetCategories";
 import useGetProducts from "../../hooks/product/useGetProducts";
 import { useCreateOrder } from "../../hooks/order/useCreateOrder";
 import { useNavigate } from "react-router-dom";
 import { ItemCard } from "../../components/ItemCard";
 import { useMediaQuery } from "../../hooks/libs/useMediaQuery";
+import { Drawer } from "../../components/Drawer";
 
 const Cashier = () => {
 	const navigate = useNavigate();
@@ -31,29 +32,6 @@ const Cashier = () => {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [selectedMethod, setSelectedMethod] = useState();
 	const [selectedOrderType, setSelectedOrderType] = useState();
-	const [dragStartY, setDragStartY] = useState(null);
-	const [dragOffset, setDragOffset] = useState(0);
-
-	const handlePointerDown = (e) => {
-		setDragStartY(e.clientY || e.touches?.[0]?.clientY);
-	};
-
-	const handlePointerUp = () => {
-		if (dragOffset > 250) {
-			// threshold: if dragged down more than 100px, close
-			setMenuOpen(false);
-		}
-		setDragStartY(null);
-		setDragOffset(0);
-	};
-
-	const handlePointerMove = (e) => {
-		if (dragStartY === null) return;
-
-		const currentY = e.clientY || e.touches?.[0]?.clientY;
-		const offset = Math.max(0, currentY - dragStartY); // only drag downward
-		setDragOffset(offset);
-	};
 
 	const isMd = useMediaQuery("(min-width: 768px)");
 
@@ -169,7 +147,6 @@ const Cashier = () => {
 					/>
 				) : (
 					<>
-						{/* Mobile Cart Drawer */}
 						{/* Floating Cart Button for mobile */}
 						<button
 							onClick={() => setMenuOpen(true)}
@@ -183,28 +160,8 @@ const Cashier = () => {
 							)}
 						</button>
 
-						<div
-							className={`fixed inset-x-0 bottom-0 bg-gray-100 rounded-t-2xl shadow-lg transform transition-transform duration-300 z-30 md:hidden ${
-								menuOpen ? "translate-y-0" : "translate-y-full"
-							}`}
-							style={{
-								touchAction: "none", // prevents browser scrolling interfering with drag
-								transform: `translateY(${menuOpen ? dragOffset + "px" : 100 + "%"})`,
-								transition: dragStartY === null ? "transform 0.4s ease" : "transform 0.05s ease",
-							}}
-							onPointerDown={handlePointerDown}
-							onPointerMove={handlePointerMove}
-							onPointerUp={handlePointerUp}
-						>
-							{/* Handle / Capsule */}
-							<div className="flex justify-center py-3">
-								<button
-									onClick={() => setMenuOpen(false)}
-									className="w-12 h-1.5 bg-gray-400 rounded-full transition-transform active:scale-90"
-								/>
-							</div>
-
-							{/* Cart content */}
+						{/* Mobile Cart Drawer */}
+						<Drawer show={menuOpen} onClose={() => setMenuOpen(false)}>
 							<Cart
 								cartItems={cartItems}
 								onAddQty={addQty}
@@ -226,7 +183,7 @@ const Cashier = () => {
 								selectedMethod={selectedMethod}
 								setSelectedMethod={setSelectedMethod}
 							/>
-						</div>
+						</Drawer>
 					</>
 				)}
 			</main>
