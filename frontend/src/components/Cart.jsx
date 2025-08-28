@@ -97,7 +97,7 @@ export const Cart = ({
 			</div>
 
 			{/* Checkout Button */}
-			<div className="flex flex-col mt-3 justify-end sm:h-[15%]">
+			<div className="flex flex-col mt-3 justify-end">
 				<Button
 					variant="primary"
 					size="md"
