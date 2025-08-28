@@ -102,11 +102,6 @@ function OrderList() {
 		setDragOffset(0);
 	};
 
-	// ✅ Sync filters → API hook
-	useEffect(() => {
-		setOrderFilter(draftFilters);
-	}, [draftFilters, setOrderFilter]);
-
 	// ✅ Format orders for UI
 	useEffect(() => {
 		if (!Array.isArray(orders)) {
@@ -179,7 +174,7 @@ function OrderList() {
 								</Button>
 							</div>
 
-							{/* Filters Dropdown */}
+							{/* Filters Dropdown Desktop Table only */}
 							{isMd && showFilters && (
 								<div className="absolute top-8 right-0 mt-2 w-64 bg-white border rounded-lg shadow-xl p-3 z-50">
 									<SearchBar
@@ -208,15 +203,19 @@ function OrderList() {
 										</select>
 									</div>
 
-									<div className="flex justify-end">
+									<div className="flex justify-end gap-2">
+										<Button variant="danger" size="sm" onClick={() => setDraftFilters(defaultFilters)}>
+											Reset
+										</Button>
 										<Button
-											variant="danger"
+											variant="primary"
 											size="sm"
 											onClick={() => {
-												setDraftFilters(defaultFilters);
+												setOrderFilter(draftFilters); // ✅ Apply here
+												setShowFilters(false);
 											}}
 										>
-											Clear
+											Apply
 										</Button>
 									</div>
 								</div>
@@ -317,15 +316,19 @@ function OrderList() {
 								</select>
 							</div>
 
-							<div className="flex justify-end">
+							<div className="flex justify-end gap-2">
+								<Button variant="danger" size="sm" onClick={() => setDraftFilters(defaultFilters)}>
+									Reset
+								</Button>
 								<Button
-									variant="danger"
+									variant="primary"
 									size="sm"
 									onClick={() => {
-										setDraftFilters(defaultFilters);
+										setOrderFilter(draftFilters); // ✅ Apply here
+										setShowFilters(false);
 									}}
 								>
-									Clear
+									Apply
 								</Button>
 							</div>
 						</div>
