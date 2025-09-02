@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { ConfirmModal } from "./ConfirmModal";
 import { Button } from "./Button";
 import { useUpdateOrderStatus } from "../hooks/order/useUpdateOrderStatus ";
+import { useMediaQuery } from "../hooks/libs/useMediaQuery";
 
 export default function OrderCard({
 	name = "",
@@ -20,8 +21,8 @@ export default function OrderCard({
 	const [showDetails, setShowDetails] = useState(false);
 	const [showConfirm, setShowConfirm] = useState(false);
 	const [confirmType, setConfirmType] = useState("complete");
-
 	const { updateStatus, loading } = useUpdateOrderStatus();
+	const isMd = useMediaQuery("(min-width: 768px)");
 
 	const displayItems = items.slice(0, 3);
 	const extraItemCount = items.length - displayItems.length;
@@ -51,7 +52,7 @@ export default function OrderCard({
 	};
 
 	const handleShowDetails = () => {
-		if (extraItemCount > 0) {
+		if ((extraItemCount > 0 && isMd) || !isMd) {
 			setShowDetails((prev) => !prev);
 		}
 	};
