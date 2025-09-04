@@ -13,8 +13,6 @@ app.use(cors("/{*any}"));
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/images/products", express.static(path.join(process.cwd(), "images/products")));
-
 app.use("/api-v1", routes);
 
 app.use("/{*any}", (req, res) => {

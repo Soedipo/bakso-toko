@@ -3,7 +3,8 @@ import { pool } from "../libs/database.js";
 import fs from "fs";
 import path from "path";
 import { productSchema } from "../libs/validationSchemas.js";
-
+import { supabase } from "../libs/supabase.js";
+import crypto from "crypto";
 
 // Get Products
 export const getAllProducts = async (req, res) => {
@@ -442,11 +443,10 @@ const multerFilter = (req, file, cb) => {
 };
 
 export const upload = multer({
-	storage: multerStorage,
+	storage: multer.memoryStorage(),
 	fileFilter: multerFilter,
 });
 
-// Upload image controller
 export const uploadProductImage = async (req, res) => {
 	const { productId } = req?.body;
 
@@ -458,45 +458,53 @@ export const uploadProductImage = async (req, res) => {
 		return res.status(400).json({ status: "failed", message: "No file uploaded." });
 	}
 
-	const imageFilename = req.file.filename;
+	const fileExt = path.extname(req.file.originalname);
+	const fileCode = `${productId}${fileExt}`;
+	const fileName = crypto.createHash("md5").update(fileCode).digest("hex");
 
 	try {
-		// Retrieve the existing image filename (if any)
-		const currentProduct = await pool.query({
-			text: `SELECT image FROM productss WHERE uuid = $1`,
+		// ✅ check if product exists
+		const checkProduct = await pool.query({
+			text: `SELECT uuid, name FROM productss WHERE uuid = $1`,
 			values: [productId],
 		});
 
-		const currentImage = currentProduct.rows[0]?.image;
-
-		// Delete the old image file if it exists
-		if (currentImage) {
-			const oldImagePath = path.join(process.cwd(), "images/products", currentImage);
-
-			fs.promises
-				.unlink(oldImagePath)
-				.then(() => {
-					console.log(`Deleted old image: ${oldImagePath}`);
-				})
-				.catch((unlinkError) => {
-					console.warn(`Could not delete old image: ${unlinkError.message}`);
-				});
+		if (checkProduct.rows.length === 0) {
+			return res.status(404).json({
+				status: "failed",
+				message: "Product not found.",
+			});
 		}
 
+		// ✅ bucket = "images", folder = "products"
+		const { error: uploadError } = await supabase.storage
+			.from("images")
+			.upload(`products/${fileName}`, req.file.buffer, {
+				contentType: req.file.mimetype,
+				upsert: true,
+			});
+
+		if (uploadError) throw uploadError;
+
+		// ✅ get public URL
+		const { data } = supabase.storage.from("images").getPublicUrl(`products/${fileName}`);
+		const publicUrl = data.publicUrl;
+
+		// ✅ update DB
 		const result = await pool.query({
 			text: `UPDATE productss 
-			SET image = $1
-			WHERE uuid = $2 
-			RETURNING name`,
-			values: [imageFilename, productId],
+             SET image = $1
+             WHERE uuid = $2 
+             RETURNING name`,
+			values: [fileName, productId],
 		});
 
 		res.status(200).json({
 			status: "success",
 			message: "Image uploaded successfully.",
 			product: result.rows[0].name,
-			filename: imageFilename,
-			imageUrl: `/images/products/${imageFilename}`,
+			filename: fileName,
+			imageUrl: publicUrl,
 		});
 	} catch (error) {
 		console.error(error);
@@ -509,25 +517,30 @@ export const deleteProductImage = async (req, res) => {
 	const { uuid } = req.params;
 
 	try {
+		// 🔎 1. Check if product exists and has an image
 		const result = await pool.query({
 			text: `SELECT image FROM productss WHERE uuid = $1`,
 			values: [uuid],
 		});
 
-		const imageFilename = result.rows[0]?.image;
-
-		if (!imageFilename) {
-			return res.status(404).json({ status: "failed", message: "Image not found in database." });
+		if (result.rowCount === 0) {
+			return res.status(404).json({ status: "failed", message: "Product not found." });
 		}
 
-		const imagePath = path.join(process.cwd(), "images/products", imageFilename);
+		const imageFilename = result.rows[0]?.image;
+		if (!imageFilename) {
+			return res.status(404).json({ status: "failed", message: "No image associated with this product." });
+		}
 
-		// Delete file
-		fs.unlink(imagePath, (err) => {
-			if (err) console.warn("File not found or already deleted:", err.message);
-		});
+		// 🗑 2. Delete image from Supabase Storage
+		const { error: deleteError } = await supabase.storage.from("images").remove([`products/${imageFilename}`]);
 
-		// Clear DB field
+		if (deleteError) {
+			console.error(deleteError);
+			return res.status(500).json({ status: "failed", message: "Failed to delete image from storage." });
+		}
+
+		// 🗑 3. Clear image field in DB
 		await pool.query({
 			text: `UPDATE productss SET image = NULL WHERE uuid = $1`,
 			values: [uuid],
@@ -537,5 +550,28 @@ export const deleteProductImage = async (req, res) => {
 	} catch (err) {
 		console.error(err);
 		res.status(500).json({ status: "failed", message: "Failed to delete image." });
+	}
+};
+
+export const getProductImage = async (req, res) => {
+	const { filename } = req.params;
+
+	try {
+		// ✅ fetch from Supabase storage (bucket: images/products)
+		const { data, error } = await supabase.storage.from("images").download(`products/${filename}`);
+
+		if (error || !data) {
+			return res.status(404).json({ status: "failed", message: "Image not found" });
+		}
+
+		// Convert ReadableStream → Buffer
+		const buffer = Buffer.from(await data.arrayBuffer());
+
+		// Optional: detect MIME type (if needed use 'mime-types' package)
+		res.setHeader("Content-Type", "image/jpeg"); // or dynamic based on filename
+		res.send(buffer);
+	} catch (err) {
+		console.error(err);
+		res.status(500).json({ status: "failed", message: "Error retrieving image" });
 	}
 };
