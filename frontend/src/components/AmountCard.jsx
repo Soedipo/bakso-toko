@@ -1,5 +1,4 @@
-import { icon } from "@fortawesome/fontawesome-svg-core";
-import { faHelicopter, faMoneyBill } from "@fortawesome/free-solid-svg-icons";
+import { faMoneyBill } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { LoadingSpinner } from "./LoadingSpinner";
 

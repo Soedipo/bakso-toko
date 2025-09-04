@@ -1,25 +1,21 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { FilterButtons } from "../../components/FilterButtons";
 import { SearchBar } from "../../components/SearchBar";
 import { Cart } from "../../components/Cart";
-import { AccountBubble } from "../../components/AccountBubble";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 
 import { filterProducts, formatCurrency } from "../../libs/utils";
 import { ConfirmModal } from "../../components/ConfirmModal";
-import { Button } from "../../components/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight, faL, faShoppingCart } from "@fortawesome/free-solid-svg-icons";
+import { faShoppingCart } from "@fortawesome/free-solid-svg-icons";
 import useGetCategories from "../../hooks/product/useGetCategories";
 import useGetProducts from "../../hooks/product/useGetProducts";
 import { useCreateOrder } from "../../hooks/order/useCreateOrder";
-import { useNavigate } from "react-router-dom";
 import { ItemCard } from "../../components/ItemCard";
 import { useMediaQuery } from "../../hooks/libs/useMediaQuery";
 import { BottomDrawer } from "../../components/Drawer";
 
 const Cashier = () => {
-	const navigate = useNavigate();
 	const { categories, loadingFilter } = useGetCategories();
 	const { products, loadingProduct } = useGetProducts();
 	const { createOrder, loading: loadingCreateOrder } = useCreateOrder({ onSuccess: () => setCartItems([]) });

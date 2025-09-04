@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import { Button } from "./Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faMinus, faPenToSquare } from "@fortawesome/free-solid-svg-icons";

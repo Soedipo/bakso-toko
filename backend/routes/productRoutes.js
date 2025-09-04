@@ -10,6 +10,7 @@ import {
 	editProduct,
 	getAllCategories,
 	getAllProducts,
+	getProductImage,
 	upload,
 	uploadProductImage,
 } from "../controllers/productController.js";
@@ -31,6 +32,7 @@ router.patch("/category/:uuid", authMiddleware, editCategory);
 router.delete("/category/:uuid", authMiddleware, deleteCategory);
 
 // Product Image
+router.get("/image/:filename", getProductImage);
 router.post("/upload-image", authMiddleware, upload.single("image"), uploadProductImage);
 router.post("/delete-image/:uuid", authMiddleware, deleteProductImage);
 

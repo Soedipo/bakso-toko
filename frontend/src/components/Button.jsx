@@ -1,9 +1,6 @@
-import React from "react";
 import clsx from "clsx";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
-import { fa } from "zod/v4/locales";
-import { custom } from "zod";
 
 export const Button = ({
 	base = "primary",

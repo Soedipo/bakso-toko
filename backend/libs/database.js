@@ -1,5 +1,4 @@
 import pg from "pg";
-import decrypt from "dotenv";
 import dotenv from "dotenv";
 import fs from "fs";
 

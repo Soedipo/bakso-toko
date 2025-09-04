@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { LinkToButton } from "./LinkToButton";
-import useStore from "../hooks/store/useStore";
 import { AccountBubble } from "./AccountBubble";
 import clsx from "clsx";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";

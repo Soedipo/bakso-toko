@@ -1,11 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { SideNav } from "../../components/SideNav";
 import { RegisterSchema } from "../../constants/schema";
 import api from "../../libs/apiCall";
-import { toast } from "sonner";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { notify } from "../../libs/notify";
