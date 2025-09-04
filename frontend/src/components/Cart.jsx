@@ -3,7 +3,6 @@ import { CartItemCard } from "./CartItemCard";
 import { Button } from "./Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faShoppingCart } from "@fortawesome/free-solid-svg-icons";
-import OrderWrapper from "./OrderWrapper";
 import { formatCurrency } from "../libs/utils";
 import PaymentMethodCard from "./PaymentMethodCard";
 
