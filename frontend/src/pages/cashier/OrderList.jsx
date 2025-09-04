@@ -63,11 +63,11 @@ function OrderList() {
 		}
 	};
 
-	// 🔹 Single source of truth
 	const [draftFilters, setDraftFilters] = useState(initialFilters);
 	const [showFilters, setShowFilters] = useState(false);
 	const [startDate, setStartDate] = useState(initialFilters.startDate);
 	const [endDate, setEndDate] = useState(initialFilters.endDate);
+	const [orderList, setOrderList] = useState([]);
 
 	const {
 		orders,
@@ -79,7 +79,15 @@ function OrderList() {
 		setFilters: setOrderFilter,
 	} = useGetOrders(draftFilters);
 
-	const [orderList, setOrderList] = useState([]);
+	const handleApply = () => {
+		setOrderFilter(draftFilters); // ✅ Apply here
+		setShowFilters(false);
+	};
+
+	const handleReset = () => {
+		setDraftFilters(defaultFilters);
+		handleApply();
+	};
 
 	// ✅ Format orders for UI
 	useEffect(() => {
@@ -184,17 +192,10 @@ function OrderList() {
 										</div>
 
 										<div className="flex justify-end gap-2">
-											<Button variant="danger" size="sm" onClick={() => setDraftFilters(defaultFilters)}>
+											<Button variant="danger" size="sm" onClick={() => handleReset()}>
 												Reset
 											</Button>
-											<Button
-												variant="primary"
-												size="sm"
-												onClick={() => {
-													setOrderFilter(draftFilters); // ✅ Apply here
-													setShowFilters(false);
-												}}
-											>
+											<Button variant="primary" size="sm" onClick={() => handleApply()}>
 												Apply
 											</Button>
 										</div>
@@ -233,7 +234,7 @@ function OrderList() {
 										</div>
 
 										<div className="flex justify-end gap-2">
-											<Button variant="danger" size="sm" onClick={() => setDraftFilters(defaultFilters)}>
+											<Button variant="danger" size="sm" onClick={() => handleReset()}>
 												Reset
 											</Button>
 											<Button
