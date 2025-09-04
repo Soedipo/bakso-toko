@@ -1,6 +1,5 @@
 import { useState } from "react";
 import api from "../../libs/apiCall";
-import { toast } from "sonner";
 import { checkAuth } from "../../libs/utils";
 import { notify } from "../../libs/notify";
 

@@ -1,14 +1,9 @@
-import {
-	createBrowserRouter,
-	RouterProvider,
-	Navigate,
-} from "react-router-dom";
+import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Register from "./pages/auth/register";
 import Login from "./pages/auth/login";
 import Product from "./pages/product";
 import Category from "./pages/category";
-import Account from "./pages/account/account";
 import Cashier from "./pages/cashier";
 import useStore from "./hooks/store/useStore";
 import { Toaster } from "sonner";
@@ -74,16 +69,6 @@ function App() {
 						<RoleRoute allowedRoles={["admin"]}>
 							<AdminLayout>
 								<Category />
-							</AdminLayout>
-						</RoleRoute>
-					),
-				},
-				{
-					path: "account",
-					element: (
-						<RoleRoute allowedRoles={["admin"]}>
-							<AdminLayout>
-								<Account />
 							</AdminLayout>
 						</RoleRoute>
 					),

@@ -1,7 +1,4 @@
-import React from "react";
 import { toast } from "sonner";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimeline, faTimes, faX } from "@fortawesome/free-solid-svg-icons";
 
 export function notify({ mode = "info", title, description, duration = 3000 }) {
 	const modes = {

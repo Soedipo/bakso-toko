@@ -1,15 +1,11 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
 import useStore from "../../hooks/store/useStore";
 import { LoginSchema } from "../../constants/schema";
 import { useEffect } from "react";
-import { toast } from "sonner";
-import { tr } from "zod/v4/locales";
 import api from "../../libs/apiCall";
-import { faSpinner } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { notify } from "../../libs/notify";
 
