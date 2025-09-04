@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Button } from "./Button";
+import { LoadingSpinner } from "./LoadingSpinner";
 
 export const ConfirmModal = ({
 	title = "",
@@ -12,6 +13,7 @@ export const ConfirmModal = ({
 	confirmCallback = () => {},
 	cancelCallback = () => {},
 	widthClass = "w-96", // e.g., "w-96", "w-[500px]"
+	isLoading = false,
 }) => {
 	const modalRef = useRef(null);
 
@@ -52,12 +54,18 @@ export const ConfirmModal = ({
 				<h3 className="text-xl font-semibold mb-4 text-gray-900">{title}</h3>
 				<p className="mb-6 text-gray-800">{description}</p>
 				<div className="flex justify-center gap-2">
-					<Button variant="danger" type={cancelType} onClick={cancelCallback}>
-						{cancelButtonTag}
-					</Button>
-					<Button variant="success" type={confirmType} onClick={confirmCallback}>
-						{confirmButtonTag}
-					</Button>
+					{isLoading ? (
+						<LoadingSpinner className="text-gray-800" />
+					) : (
+						<>
+							<Button variant="danger" type={cancelType} onClick={cancelCallback}>
+								{cancelButtonTag}
+							</Button>
+							<Button variant="success" type={confirmType} onClick={confirmCallback}>
+								{confirmButtonTag}
+							</Button>
+						</>
+					)}
 				</div>
 			</div>
 		</div>

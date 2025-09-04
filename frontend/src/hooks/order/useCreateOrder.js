@@ -5,6 +5,7 @@ import { notify } from "../../libs/notify";
 
 export const useCreateOrder = ({ onSuccess, onClose } = {}) => {
 	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState(null);
 
 	const createOrder = async (payload, reset) => {
 		try {
@@ -15,6 +16,7 @@ export const useCreateOrder = ({ onSuccess, onClose } = {}) => {
 			reset?.();
 			onClose?.();
 		} catch (error) {
+			setError(error?.response?.data?.message || "Failed to create order");
 			notify({ mode: "error", description: error?.response?.data?.message || "Failed to create order" });
 			checkAuth(error?.response?.data?.status || error.status);
 		} finally {
@@ -22,5 +24,5 @@ export const useCreateOrder = ({ onSuccess, onClose } = {}) => {
 		}
 	};
 
-	return { createOrder, loading };
+	return { createOrder, loading, error };
 };

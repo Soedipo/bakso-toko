@@ -18,7 +18,7 @@ import { BottomDrawer } from "../../components/Drawer";
 const Cashier = () => {
 	const { categories, loadingFilter } = useGetCategories();
 	const { products, loadingProduct } = useGetProducts();
-	const { createOrder, loading: loadingCreateOrder } = useCreateOrder({ onSuccess: () => setCartItems([]) });
+	const { createOrder, loading: loadingCreateOrder, error } = useCreateOrder({ onSuccess: () => setCartItems([]) });
 
 	const [filteredItems, setFilteredItems] = useState([]);
 	const [cartItems, setCartItems] = useState([]);
@@ -86,10 +86,16 @@ const Cashier = () => {
 				description={`Total: ${formatCurrency(total, "IDR")}`}
 				visible={showCheckout}
 				confirmCallback={() => {
-					checkoutCart();
-					setShowCheckout(false);
+					if (!error) {
+						checkoutCart();
+						setShowCheckout(false);
+						setMenuOpen(false);
+						setSelectedMethod(null);
+						setSelectedOrderType(null);
+					}
 				}}
 				cancelCallback={() => setShowCheckout(false)}
+				isLoading={loadingCreateOrder}
 			/>
 
 			<main className="flex flex-1 flex-col md:flex-row gap-4 p-2 md:p-4 overflow-hidden relative">
@@ -168,7 +174,6 @@ const Cashier = () => {
 								}
 								onCheckout={() => {
 									setShowCheckout(true);
-									setMenuOpen(false);
 								}}
 								methods={[
 									{ id: 1, name: "Cash" },
