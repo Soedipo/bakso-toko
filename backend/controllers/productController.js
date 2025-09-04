@@ -420,6 +420,14 @@ export const deleteCategory = async (req, res) => {
 };
 
 // Product Image Controller
+const multerFilter = (req, file, cb) => {
+	if (!file.originalname.match(/.(png|jpg|jpeg)$/)) {
+		// upload only png and jpg format
+		return cb(new Error("Please upload a Image"));
+	}
+	cb(null, true);
+};
+
 export const upload = multer({
 	storage: multer.memoryStorage(),
 	fileFilter: multerFilter,
