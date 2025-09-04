@@ -420,28 +420,6 @@ export const deleteCategory = async (req, res) => {
 };
 
 // Product Image Controller
-/// Storage configuration
-const multerStorage = multer.diskStorage({
-	destination: function (req, file, cb) {
-		const uploadPath = "images/products/";
-		if (!fs.existsSync(uploadPath)) {
-			fs.mkdirSync(uploadPath, { recursive: true });
-		}
-		cb(null, uploadPath);
-	},
-	filename: function (req, file, cb) {
-		cb(null, `image-${Date.now()}` + path.extname(file.originalname));
-	},
-});
-
-const multerFilter = (req, file, cb) => {
-	if (!file.originalname.match(/.(png|jpg|jpeg)$/)) {
-		// upload only png and jpg format
-		return cb(new Error("Please upload a Image"));
-	}
-	cb(null, true);
-};
-
 export const upload = multer({
 	storage: multer.memoryStorage(),
 	fileFilter: multerFilter,
