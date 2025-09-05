@@ -9,11 +9,13 @@ const { Pool } = pg;
 let sslConfig = false;
 
 if (process.env.DB_SSL === "require") {
-	if (process.env.DB_CA_CERT) {
+	if (process.env.DB_CA_CERT_PATH || process.env.DB_CA_CERT_BASE64) {
 		// Use CA cert if provided
 		sslConfig = {
 			rejectUnauthorized: true,
-			ca: fs.readFileSync(process.env.DB_CA_CERT).toString(),
+			ca: process.env.DB_CA_CERT_PATH
+				? fs.readFileSync(process.env.DB_CA_CERT_PATH).toString()
+				: Buffer.from(process.env.DB_CA_CERT_BASE64, 'base64').toString('utf-8'),
 		};
 	} else {
 		// Fallback: accept any cert (less secure)
