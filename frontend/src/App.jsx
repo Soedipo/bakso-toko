@@ -1,5 +1,5 @@
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
-import Dashboard from "./pages/Dashboard";
+import Dashboard from "./pages/dashboard";
 import Register from "./pages/auth/register";
 import Login from "./pages/auth/login";
 import Product from "./pages/product";
