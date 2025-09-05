@@ -5,13 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon index.js",
+    "vercel": "node vercel.js",
     "prod": "node index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "pos",
+    "backend"
+  ],
+  "author": "Soediponegoro",
   "license": "ISC",
-  "description": "",
+  "description": "This is a POS backend created to support it's POS Frontend",
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
     "bcrypt": "^6.0.0",
@@ -22,6 +26,7 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.1",
     "pg": "^8.16.3",
+    "serverless-http": "^4.0.0",
     "uuid": "^11.1.0",
     "yup": "^1.6.1"
   },
