@@ -114,6 +114,10 @@ function OrderList() {
 		setOrderList(mappedOrders);
 	}, [orders]);
 
+	const onStatusChange = (orderId, newStatus) => {
+		setOrderList((prev) => prev.map((order) => (order.orderId === orderId ? { ...order, status: newStatus } : order)));
+	};
+
 	return (
 		<main className="flex flex-col flex-1 bg-gray-100 overflow-hidden relative">
 			<div className="flex flex-col w-full h-full overflow-y-auto p-2 sm:p-4 lg:p-6">
@@ -291,7 +295,10 @@ function OrderList() {
 					)}
 
 					<div className="w-full grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-6 items-start">
-						{!loading && orderList.map((order, idx) => <OrderCard key={order.orderId || idx} {...order} />)}
+						{!loading &&
+							orderList.map((order, idx) => (
+								<OrderCard key={order.orderId || idx} {...order} onStatusChange={onStatusChange} />
+							))}
 					</div>
 				</div>
 			</div>
