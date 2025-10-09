@@ -2,8 +2,11 @@ import { Button } from "./Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faMinus, faPenToSquare } from "@fortawesome/free-solid-svg-icons";
 import { formatCurrency } from "../libs/utils";
+import { useStore } from "zustand";
 
 export const CartItemCard = ({ item, onAddQty, onRemoveQty, onSetQty, onSetNote }) => {
+	const { user } = useStore((state) => state);
+	
 	const handleQtyChange = (e) => {
 		const qty = parseInt(e.target.value);
 		if (!isNaN(qty) && qty >= 1) {
@@ -18,7 +21,7 @@ export const CartItemCard = ({ item, onAddQty, onRemoveQty, onSetQty, onSetNote 
 			<div className="w-full flex bg-gray-50 p-3">
 				{item.image ? (
 					<img
-						src={import.meta.env.VITE_IMAGE_URL + item.image}
+						src={import.meta.env.VITE_IMAGE_URL + item.image + "?t=" + user?.token}
 						alt={item.name}
 						className="w-16 h-16 mr-3 object-cover rounded-lg border"
 					/>

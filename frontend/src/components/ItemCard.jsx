@@ -1,15 +1,18 @@
 import React from "react";
 import { Button } from "./Button";
 import { formatCurrency } from "../libs/utils";
+import useStore from "../hooks/store/useStore";
 
 export const ItemCard = ({ item, onAdd, className = "" }) => {
+	const { user } = useStore((state) => state);
+
 	return (
 		<div
 			className={`flex w-full min-w-0 items-start gap-3 bg-white border rounded-xl p-3 shadow hover:shadow-md transition ${className}`}
 		>
 			{item.image ? (
 				<img
-					src={import.meta.env.VITE_IMAGE_URL + item.image}
+					src={import.meta.env.VITE_IMAGE_URL + item.image + "?t=" + user?.token}
 					alt={item.name}
 					className="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-lg border"
 				/>

@@ -7,6 +7,7 @@ import { Input } from "./Input";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { useCreateProduct } from "../hooks/product/useCreateProduct";
 import { useEditProduct } from "../hooks/product/useEditProduct";
+import useStore from "../hooks/store/useStore";
 
 export const ProductFormModal = ({
 	mode = "create", // "create" | "edit"
@@ -17,6 +18,7 @@ export const ProductFormModal = ({
 }) => {
 	const isEdit = mode === "edit";
 
+	const { user } = useStore((state) => state);
 	const { addProduct, loading: loadingCreate } = useCreateProduct({ onSuccess, onClose });
 	const { editProduct, loading: loadingEdit } = useEditProduct({ onSuccess, onClose });
 
@@ -93,7 +95,7 @@ export const ProductFormModal = ({
 				<label className="font-medium">Image</label>
 				{isEdit && initialData?.image && (
 					<img
-						src={`${import.meta.env.VITE_IMAGE_URL}${initialData.image}`}
+						src={import.meta.env.VITE_IMAGE_URL + initialData.image + "?t=" + user?.token}
 						alt="Current"
 						className="h-20 w-20 object-cover border rounded-md mt-2"
 					/>

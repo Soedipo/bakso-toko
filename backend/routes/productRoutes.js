@@ -15,6 +15,7 @@ import {
 	uploadProductImage,
 } from "../controllers/productController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
+import imageAuthMiddleware from "../middleware/imageAuthMiddleware.js";
 
 const router = express.Router();
 
@@ -32,7 +33,7 @@ router.patch("/category/:uuid", authMiddleware, editCategory);
 router.delete("/category/:uuid", authMiddleware, deleteCategory);
 
 // Product Image
-router.get("/image/:filename", authMiddleware, getProductImage);
+router.get("/image/:filename", imageAuthMiddleware, getProductImage);
 router.post("/upload-image", authMiddleware, upload.single("image"), uploadProductImage);
 router.post("/delete-image/:uuid", authMiddleware, deleteProductImage);
 
