@@ -13,7 +13,7 @@ A full-stack Point of Sale (POS) web application designed for a local bakso (Ind
 **Live Demo** → [https://pondok-jajanan-pos.vercel.app](https://pondok-jajanan-pos.vercel.app)
 
 > - 💡 This project serves as a comprehensive portfolio demonstration of full-stack development capabilities, showcasing modern React architecture, RESTful API design, secure authentication, and efficient state management.
-> - ⚠️ The project is still under development, especially the UI/UX part. I take a lot of time to design something (it’s honestly harder for me to design than to code 🥲), and yes... my wife has to approve it first 😗
+> - ⚠️ I'm aware this project still needs more development, especially the UI/UX part. I take a lot of time to design something (it’s honestly harder for me to design than to code 🥲), and yes... my wife has to approve it first 😗
 > - 💬 If you have any suggestions or spot something that can be improved, feel free to contact me or open an issue!
 
 ---
