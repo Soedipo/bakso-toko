@@ -257,5 +257,5 @@ Dynamics 365 CE Technical Consultant delivering end-to-end solutions for interna
 ---
 
 <div align="center">
-[⬆ Back to Top](#-bakso-toko--pos-system)
+  ～ありがとう～
 </div>
